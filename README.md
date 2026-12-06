@@ -33,13 +33,66 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] Docker + deployment
 - [ ] Later: playlist input, background music bed, auto-publish to YouTube / Instagram
 
+## Features
+- YouTube link **or** file upload (MP4, MOV, MKV, WEBM)
+- Whisper transcription with word timestamps: Hindi, Gujarati, English or auto
+- Smart highlight picking: hook words (EN/HI/GU), questions, numbers, speech pace, audio energy
+- Optional AI picker (Ollama / OpenAI / Groq / Gemini, any OpenAI-compatible API) with automatic fallback
+- Face-tracked crop, or blurred-background card layout
+- 9:16, 4:5 and 1:1 output
+- Word-by-word captions: karaoke, boxed or minimal; bottom, middle or top
+- Hook title overlay, SRT export, auto title + description + hashtags
+- Review step: edit start/end and titles before rendering
+- Web UI, REST API, CLI, Docker
+
 ## Quick start
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
+Open http://localhost:8000, paste a YouTube link, and hit **Make Shorts**.
 FFmpeg must be installed and on your `PATH`.
+
+### Docker
+```bash
+docker compose up --build
+```
+
+### CLI
+```bash
+python -m app.cli "https://youtu.be/VIDEO_ID" -n 3 -l hi -a 9:16 -c karaoke -o out/
+python -m app.cli talk.mp4 --layout card --captions boxed
+```
+
+## API
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/jobs` | Start from a YouTube link: `{"url": "...", "clips": 3, "language": "hi"}` |
+| POST | `/jobs/upload` | Multipart `file` + `options` (JSON) |
+| GET | `/jobs/{id}` | Status, progress, suggested clips |
+| POST | `/jobs/{id}/render` | Render suggested clips, or send edited `clips: [{start, end, title}]` |
+| GET | `/jobs/{id}/clips/{n}/video` | Download MP4 |
+| GET | `/jobs/{id}/clips/{n}/srt` | Download subtitles |
+| GET | `/health` | Health + FFmpeg check |
+
+Interactive docs at `/docs`.
+
+## Configuration
+Environment variables (or `.env`):
+
+| Variable | Default | Notes |
+|---|---|---|
+| `REELCUT_STORAGE_DIR` | `storage` | Where jobs and clips are kept |
+| `REELCUT_WHISPER_MODEL` | `small` | `tiny`, `base`, `small`, `medium`, `large-v3` |
+| `REELCUT_LLM_BASE_URL` | – | e.g. `http://localhost:11434/v1` for Ollama |
+| `REELCUT_LLM_API_KEY` | – | Needed for hosted APIs |
+| `REELCUT_LLM_MODEL` | `qwen2.5:7b` | Any chat model |
+
+## Development
+```bash
+pytest -q
+```
 
 ## License
 MIT
