@@ -13,7 +13,11 @@ def face_focus_x(video: Path, start: float, end: float, samples: int = 12) -> fl
     """
     import cv2  # optional heavy dependency
 
+    if not hasattr(cv2, "CascadeClassifier"):  # OpenCV 5 moved Haar cascades out
+        return None
     cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    if not Path(video).exists():
+        return None
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         return None
