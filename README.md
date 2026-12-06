@@ -17,7 +17,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] YouTube download service (yt-dlp)
 - [x] Transcription service (Whisper)
 - [x] Highlight / clip selection
-- [ ] Vertical render + captions (FFmpeg)
+- [x] Vertical render + captions (FFmpeg)
 - [ ] Jobs API (submit link, poll status, download clips)
 - [ ] Simple web UI
 - [ ] Docker + deployment
