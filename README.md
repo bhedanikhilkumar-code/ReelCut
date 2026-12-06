@@ -25,7 +25,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] Caption styles (karaoke, boxed, minimal), position, font size
 - [x] Hook title overlay on each clip
 - [x] SRT export per clip
-- [ ] Auto title, description and hashtags per clip
+- [x] Auto title, description and hashtags per clip
 - [ ] Review shortlist / manual timestamps before render
 - [ ] Jobs API with live progress (submit, poll, download)
 - [ ] Web UI: paste link or upload, previews, one-click downloads
