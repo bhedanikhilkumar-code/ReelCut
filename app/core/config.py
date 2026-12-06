@@ -13,5 +13,12 @@ class Settings(BaseSettings):
     whisper_model: str = "small"
     default_language: str = "hi"  # hi, gu, en
 
+    # Optional LLM for highlight picking + titles (any OpenAI-compatible API:
+    # Ollama http://localhost:11434/v1, OpenAI, Groq, Gemini's OpenAI endpoint ...)
+    llm_base_url: str | None = None
+    llm_api_key: str | None = None
+    llm_model: str = "qwen2.5:7b"
+    llm_timeout: float = 120.0
+
 
 settings = Settings()
