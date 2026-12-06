@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ReelCut – Long video to Shorts</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262a35; --text:#e8eaf0; --muted:#8a90a2; --accent:#ffcc00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Noto Sans",sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:880px; margin:0 auto; padding:28px 16px 60px; }
+  h1 { margin:0 0 4px; font-size:28px; } h1 span { color:var(--accent); }
+  p.sub { margin:0 0 24px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tabs button { flex:1; }
+  input, select { width:100%; padding:10px 12px; background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:10px; font-size:15px; }
+  label { font-size:13px; color:var(--muted); display:block; margin:10px 0 4px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  button { padding:11px 16px; border:0; border-radius:10px; font-weight:600; font-size:15px; cursor:pointer; background:#262a35; color:var(--text); }
+  button.primary { background:var(--accent); color:#111; width:100%; margin-top:14px; }
+  button.active { outline:2px solid var(--accent); }
+  .bar { height:10px; background:#0f1115; border-radius:99px; overflow:hidden; border:1px solid var(--line); }
+  .bar > div { height:100%; width:0; background:var(--accent); transition:width .4s; }
+  .clips { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
+  .clip video { width:100%; border-radius:10px; background:#000; }
+  .clip h3 { font-size:15px; margin:8px 0 4px; }
+  .tags { color:var(--muted); font-size:13px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  a.dl { color:var(--accent); font-size:14px; margin-right:12px; }
+  .err { color:#ff6b6b; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Reel<span>Cut</span> ✂️</h1>
+  <p class="sub">Long YouTube video → vertical Shorts with Hindi / Gujarati / English captions.</p>
+
+  <section class="card" id="form">
+    <div class="tabs">
+      <button id="tabLink" class="active" type="button">YouTube link</button>
+      <button id="tabFile" type="button">Upload file</button>
+    </div>
+    <div id="linkBox"><input id="url" placeholder="https://www.youtube.com/watch?v=..." /></div>
+    <div id="fileBox" class="hidden"><input id="file" type="file" accept=".mp4,.mov,.mkv,.webm" /></div>
+
+    <div class="grid">
+      <div><label>Language</label><select id="language">
+        <option value="auto">Auto detect</option><option value="hi">Hindi</option>
+        <option value="gu">Gujarati</option><option value="en">English</option></select></div>
+      <div><label>Clips</label><input id="clips" type="number" min="1" max="10" value="3" /></div>
+      <div><label>Min sec</label><input id="min_len" type="number" value="20" /></div>
+      <div><label>Max sec</label><input id="max_len" type="number" value="60" /></div>
+      <div><label>Format</label><select id="aspect">
+        <option>9:16</option><option>4:5</option><option>1:1</option></select></div>
+      <div><label>Framing</label><select id="layout">
+        <option value="auto">Auto (follow face)</option><option value="card">Blurred card</option>
+        <option value="crop">Crop</option></select></div>
+      <div><label>Captions</label><select id="caption_style">
+        <option value="karaoke">Karaoke</option><option value="boxed">Boxed</option>
+        <option value="minimal">Minimal</option><option value="none">None</option></select></div>
+      <div><label>Caption position</label><select id="caption_position">
+        <option value="bottom">Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></div>
+    </div>
+    <label><input id="hook_title" type="checkbox" checked style="width:auto" /> Hook title on top</label>
+    <label><input id="review" type="checkbox" style="width:auto" /> Let me review clips before rendering</label>
+    <button class="primary" id="go">Make Shorts</button>
+    <p class="err" id="formErr"></p>
+  </section>
+
+  <section class="card hidden" id="progress">
+    <div class="row" style="justify-content:space-between"><strong id="status">Queued</strong><span id="pct" style="text-align:right">0%</span></div>
+    <p class="tags" id="msg"></p>
+    <div class="bar"><div id="barFill"></div></div>
+  </section>
+
+  <section class="card hidden" id="review">
+    <h2 style="margin-top:0;font-size:18px">Suggested clips</h2>
+    <div id="reviewList"></div>
+    <button class="primary" id="renderBtn">Render these clips</button>
+  </section>
+
+  <section class="hidden" id="results"><div class="clips" id="clipGrid"></div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let mode = "link", jobId = null, timer = null;
+
+$("tabLink").onclick = () => setMode("link");
+$("tabFile").onclick = () => setMode("file");
+function setMode(m) {
+  mode = m;
+  $("tabLink").classList.toggle("active", m === "link");
+  $("tabFile").classList.toggle("active", m === "file");
+  $("linkBox").classList.toggle("hidden", m !== "link");
+  $("fileBox").classList.toggle("hidden", m !== "file");
+}
+
+function options() {
+  const o = {};
+  for (const k of ["language","aspect","layout","caption_style","caption_position"]) o[k] = $(k).value;
+  for (const k of ["clips","min_len","max_len"]) o[k] = Number($(k).value);
+  o.hook_title = $("hook_title").checked; o.review = $("review").checked;
+  return o;
+}
+
+$("go").onclick = async () => {
+  $("formErr").textContent = "";
+  let res;
+  try {
+    if (mode === "link") {
+      res = await fetch("/jobs", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ url: $("url").value.trim(), ...options() }) });
+    } else {
+      const f = $("file").files[0];
+      if (!f) throw new Error("Choose a video file first");
+      const fd = new FormData(); fd.append("file", f); fd.append("options", JSON.stringify(options()));
+      res = await fetch("/jobs/upload", { method:"POST", body: fd });
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+    jobId = data.id; show("progress"); hide("review"); hide("results"); poll();
+  } catch (e) { $("formErr").textContent = e.message; }
+};
+
+function show(id){ $(id).classList.remove("hidden"); } function hide(id){ $(id).classList.add("hidden"); }
+
+async function poll() {
+  clearTimeout(timer);
+  const job = await (await fetch(`/jobs/${jobId}`)).json();
+  $("status").textContent = job.status.replace("_"," ");
+  $("pct").textContent = job.progress + "%"; $("barFill").style.width = job.progress + "%";
+  $("msg").textContent = job.error ? "Error: " + job.error : job.message;
+  if (job.status === "awaiting_review") return showReview(job);
+  if (job.status === "done") return showResults(job);
+  if (job.status === "failed") return;
+  timer = setTimeout(poll, 2000);
+}
+
+const fmt = (s) => Number(s).toFixed(1);
+function showReview(job) {
+  show("review");
+  $("reviewList").innerHTML = job.clips.map((c, i) => `
+    <div class="card" style="background:#0f1115">
+      <div class="row">
+        <div><label>Start (s)</label><input data-i="${i}" data-k="start" value="${fmt(c.start)}" /></div>
+        <div><label>End (s)</label><input data-i="${i}" data-k="end" value="${fmt(c.end)}" /></div>
+      </div>
+      <label>Title</label><input data-i="${i}" data-k="title" value="${(c.title||"").replace(/"/g,"&quot;")}" />
+      <p class="tags">${c.text}</p>
+    </div>`).join("");
+}
+
+$("renderBtn").onclick = async () => {
+  const clips = [];
+  document.querySelectorAll("#reviewList input").forEach((el) => {
+    const i = Number(el.dataset.i); clips[i] = clips[i] || {};
+    clips[i][el.dataset.k] = el.dataset.k === "title" ? el.value : Number(el.value);
+  });
+  await fetch(`/jobs/${jobId}/render`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ clips }) });
+  hide("review"); poll();
+};
+
+function showResults(job) {
+  show("results");
+  $("clipGrid").innerHTML = job.clips.map((c) => `
+    <div class="card clip">
+      <video src="${c.video_url}" controls playsinline preload="metadata"></video>
+      <h3>${c.title || "Clip " + (c.index + 1)}</h3>
+      <p class="tags">${(c.hashtags || []).join(" ")}</p>
+      <a class="dl" href="${c.video_url}" download>Download MP4</a>
+      <a class="dl" href="${c.srt_url}" download>SRT</a>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>

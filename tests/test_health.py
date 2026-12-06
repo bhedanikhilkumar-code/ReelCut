@@ -12,3 +12,9 @@ def test_health_ok():
     assert body["status"] == "ok"
     assert body["app"] == "ReelCut"
     assert "ffmpeg" in body
+
+
+def test_web_ui_served():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "ReelCut" in res.text and "Make Shorts" in res.text
