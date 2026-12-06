@@ -13,7 +13,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 
 ## Roadmap
 - [x] Project setup
-- [ ] FastAPI skeleton + health check
+- [x] FastAPI skeleton + health check
 - [ ] YouTube download service (yt-dlp)
 - [ ] Transcription service (Whisper)
 - [ ] Highlight / clip selection
