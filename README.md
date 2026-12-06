@@ -22,9 +22,9 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [ ] Audio-energy scoring + optional LLM highlight picker (Ollama / OpenAI-compatible / Gemini) with heuristic fallback
 - [ ] Face-tracked smart crop (auto), plus blurred "card" layout
 - [ ] Aspect ratios: 9:16, 4:5, 1:1
-- [ ] Caption styles (karaoke, boxed, minimal), position, font size
-- [ ] Hook title overlay on each clip
-- [ ] SRT export per clip
+- [x] Caption styles (karaoke, boxed, minimal), position, font size
+- [x] Hook title overlay on each clip
+- [x] SRT export per clip
 - [ ] Auto title, description and hashtags per clip
 - [ ] Review shortlist / manual timestamps before render
 - [ ] Jobs API with live progress (submit, poll, download)
