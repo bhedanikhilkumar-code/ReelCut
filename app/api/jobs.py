@@ -1,0 +1,89 @@
+"""Jobs API: submit a link or upload, poll progress, review, download clips."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from pydantic import ValidationError
+
+from app import pipeline
+from app.core import store
+from app.core.models import Job, JobCreate, JobOptions, JobStatus, RenderRequest
+from app.services.downloader import is_youtube_url
+
+router = APIRouter(prefix="/jobs", tags=["jobs"])
+ALLOWED_UPLOADS = {".mp4", ".mov", ".mkv", ".webm"}
+
+
+def _get(job_id: str) -> Job:
+    job = store.get(job_id)
+    if job is None:
+        raise HTTPException(404, "Job not found")
+    return job
+
+
+@router.post("", response_model=Job, status_code=202)
+def create_job(body: JobCreate, tasks: BackgroundTasks) -> Job:
+    if not is_youtube_url(body.url):
+        raise HTTPException(422, "Please send a valid YouTube link")
+    job = store.create(body.url, JobOptions(**body.model_dump(exclude={"url"})))
+    tasks.add_task(pipeline.run, job)
+    return job
+
+
+@router.post("/upload", response_model=Job, status_code=202)
+def upload_job(
+    tasks: BackgroundTasks,
+    file: UploadFile = File(...),
+    options: str = Form("{}", description="JobOptions as JSON"),
+) -> Job:
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in ALLOWED_UPLOADS:
+        raise HTTPException(422, f"Unsupported file type {suffix or '?'}; use {sorted(ALLOWED_UPLOADS)}")
+    try:
+        opts = JobOptions.model_validate_json(options)
+    except ValidationError as exc:
+        raise HTTPException(422, exc.errors(include_url=False)) from exc
+    job = store.create(f"upload:{file.filename}", opts)
+    pipeline.save_upload(job, file.file, file.filename or "upload.mp4")
+    store.update(job, title=Path(file.filename or "upload").stem)
+    tasks.add_task(pipeline.run, job)
+    return job
+
+
+@router.get("/{job_id}", response_model=Job)
+def get_job(job_id: str) -> Job:
+    return _get(job_id)
+
+
+@router.post("/{job_id}/render", response_model=Job, status_code=202)
+def render_job(job_id: str, body: RenderRequest, tasks: BackgroundTasks) -> Job:
+    job = _get(job_id)
+    if job.status not in (JobStatus.awaiting_review, JobStatus.done):
+        raise HTTPException(409, f"Job is {job.status.value}; wait until clips are suggested")
+    if body.clips:
+        for c in body.clips:
+            if c.end <= c.start:
+                raise HTTPException(422, "Each clip needs end > start")
+    store.update(job, status=JobStatus.rendering, message="Queued for rendering")
+    tasks.add_task(pipeline.run_render, job, body.clips)
+    return job
+
+
+def _clip_file(job_id: str, n: int, ext: str) -> Path:
+    job = _get(job_id)
+    path = store.job_dir(job.id) / "clips" / f"clip_{n}.{ext}"
+    if not path.exists():
+        raise HTTPException(404, "Clip not rendered yet")
+    return path
+
+
+@router.get("/{job_id}/clips/{n}/video")
+def clip_video(job_id: str, n: int) -> FileResponse:
+    return FileResponse(_clip_file(job_id, n, "mp4"), media_type="video/mp4", filename=f"reelcut_{job_id}_{n}.mp4")
+
+
+@router.get("/{job_id}/clips/{n}/srt")
+def clip_srt(job_id: str, n: int) -> FileResponse:
+    return FileResponse(_clip_file(job_id, n, "srt"), media_type="application/x-subrip", filename=f"reelcut_{job_id}_{n}.srt")
