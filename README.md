@@ -30,7 +30,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] Jobs API with live progress (submit, poll, download)
 - [x] Web UI: paste link or upload, previews, one-click downloads
 - [x] CLI (`python -m app.cli <url-or-file>`)
-- [ ] Docker + deployment
+- [x] Docker + deployment
 - [ ] Later: playlist input, background music bed, auto-publish to YouTube / Instagram
 
 ## Quick start

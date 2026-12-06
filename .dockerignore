@@ -1,0 +1,6 @@
+.git
+.venv
+storage
+out
+__pycache__
+tests

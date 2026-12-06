@@ -1,0 +1,15 @@
+services:
+  reelcut:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - reelcut-data:/data
+    environment:
+      REELCUT_WHISPER_MODEL: small
+      # Optional local LLM via Ollama for smarter highlight picking:
+      # REELCUT_LLM_BASE_URL: http://host.docker.internal:11434/v1
+      # REELCUT_LLM_MODEL: qwen2.5:7b
+
+volumes:
+  reelcut-data:
