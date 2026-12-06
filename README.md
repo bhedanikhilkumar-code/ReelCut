@@ -29,7 +29,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] Review shortlist / manual timestamps before render
 - [x] Jobs API with live progress (submit, poll, download)
 - [x] Web UI: paste link or upload, previews, one-click downloads
-- [ ] CLI (`python -m reelcut <url>`)
+- [x] CLI (`python -m app.cli <url-or-file>`)
 - [ ] Docker + deployment
 - [ ] Later: playlist input, background music bed, auto-publish to YouTube / Instagram
 
