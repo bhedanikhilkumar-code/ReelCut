@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from app.services.audio import window_energy
 from app.services.transcriber import Segment, Transcript
 
 HOOK_WORDS = {
@@ -74,12 +75,18 @@ def select_clips(
     count: int = 3,
     min_len: float = 20.0,
     max_len: float = 60.0,
+    energy: list[float] | None = None,
 ) -> list[Clip]:
-    """Return up to ``count`` best non-overlapping clips, sorted by start time."""
-    candidates = [
-        Clip(start=s, end=e, score=score_text(t, e - s), text=t)
-        for s, e, t in _windows(transcript.segments, min_len, max_len)
-    ]
+    """Return up to ``count`` best non-overlapping clips, sorted by start time.
+
+    ``energy`` (per-second loudness 0..1) adds up to 2 points for lively audio.
+    """
+    candidates = []
+    for s, e, t in _windows(transcript.segments, min_len, max_len):
+        score = score_text(t, e - s)
+        if energy:
+            score += round(2.0 * window_energy(energy, s, e), 3)
+        candidates.append(Clip(start=s, end=e, score=score, text=t))
     candidates.sort(key=lambda c: c.score, reverse=True)
 
     chosen: list[Clip] = []
