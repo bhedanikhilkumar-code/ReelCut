@@ -11,3 +11,24 @@ Reference projects studied (open source, MIT-style ideas, no code copied):
 3. select: slide 20-60s windows aligned to sentence boundaries; score with hooks (questions, numbers, superlatives, Hindi/Gujarati hook words), speech density, filler penalty; pick top N non-overlapping
 4. render: ffmpeg trim, 9:16 with blurred background + centered original, burn ASS captions (word-by-word highlight)
 5. jobs API: POST /jobs {url, language, clips}, GET /jobs/{id}, GET /jobs/{id}/clips/{n}
+
+## Feature parity with reference projects
+| Feature | Seen in | ReelCut |
+|---|---|---|
+| YouTube + local file input | autoclip-ai, clipper, Shortsmith | YouTube done, upload planned |
+| Word-level Whisper transcription | all | done |
+| Rule-based highlight scoring | autoclip-ai, clipforge, Shortsmith | done (+ Hindi/Gujarati hooks) |
+| LLM highlight picking with fallback | clipforge, miscoshorts, verticlip | planned |
+| Audio energy / scene signals | yt-shorts-generator, Shortsmith | planned |
+| Face-tracked 9:16 crop | kakha13, clipforge, verticlip | planned |
+| Blurred-background card layout | autoclip-ai, verticlip | done |
+| Multiple aspect ratios | clipper, RahulPant1/clipforge | planned |
+| Animated word-by-word captions | all | done |
+| Caption styles | verticlip | planned |
+| SRT export | Shortsmith | planned |
+| Title / description / hashtags | clipforge, Clip-Cuter, miscoshorts | planned |
+| Approve shortlist before render | long-video-to-shorts, miscoshorts | planned |
+| Web UI with progress + previews | Shortsmith, clipyyy, Clip-Cuter | planned |
+| CLI | kakha13, clipyyy | planned |
+| Docker | clipyyy | planned |
+| Music bed, auto-publish, playlists | clipper, verticlip | later |

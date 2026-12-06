@@ -16,11 +16,22 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] FastAPI skeleton + health check
 - [x] YouTube download service (yt-dlp)
 - [x] Transcription service (Whisper)
-- [x] Highlight / clip selection
+- [x] Highlight / clip selection (heuristic scorer)
 - [x] Vertical render + captions (FFmpeg)
-- [ ] Jobs API (submit link, poll status, download clips)
-- [ ] Simple web UI
+- [ ] Local file upload (MP4 / MOV / MKV / WEBM) besides YouTube links
+- [ ] Audio-energy scoring + optional LLM highlight picker (Ollama / OpenAI-compatible / Gemini) with heuristic fallback
+- [ ] Face-tracked smart crop (auto), plus blurred "card" layout
+- [ ] Aspect ratios: 9:16, 4:5, 1:1
+- [ ] Caption styles (karaoke, boxed, minimal), position, font size
+- [ ] Hook title overlay on each clip
+- [ ] SRT export per clip
+- [ ] Auto title, description and hashtags per clip
+- [ ] Review shortlist / manual timestamps before render
+- [ ] Jobs API with live progress (submit, poll, download)
+- [ ] Web UI: paste link or upload, previews, one-click downloads
+- [ ] CLI (`python -m reelcut <url>`)
 - [ ] Docker + deployment
+- [ ] Later: playlist input, background music bed, auto-publish to YouTube / Instagram
 
 ## Quick start
 ```bash
