@@ -1,0 +1,49 @@
+"""Very small job store: in memory, mirrored to storage/<id>/job.json."""
+from __future__ import annotations
+
+import threading
+import uuid
+from pathlib import Path
+
+from app.core.config import settings
+from app.core.models import Job, JobOptions
+
+_lock = threading.Lock()
+_jobs: dict[str, Job] = {}
+
+
+def job_dir(job_id: str) -> Path:
+    d = settings.storage_dir / job_id
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def create(source: str, options: JobOptions) -> Job:
+    job = Job(id=uuid.uuid4().hex[:12], source=source, options=options)
+    save(job)
+    return job
+
+
+def save(job: Job) -> None:
+    with _lock:
+        _jobs[job.id] = job
+        (job_dir(job.id) / "job.json").write_text(job.model_dump_json(indent=2), encoding="utf-8")
+
+
+def get(job_id: str) -> Job | None:
+    with _lock:
+        if job_id in _jobs:
+            return _jobs[job_id]
+    path = settings.storage_dir / job_id / "job.json"
+    if path.exists():
+        job = Job.model_validate_json(path.read_text(encoding="utf-8"))
+        _jobs[job_id] = job
+        return job
+    return None
+
+
+def update(job: Job, **fields) -> Job:
+    for k, v in fields.items():
+        setattr(job, k, v)
+    save(job)
+    return job

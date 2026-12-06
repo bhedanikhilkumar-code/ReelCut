@@ -1,0 +1,131 @@
+"""End-to-end ReelCut pipeline: ingest -> transcribe -> select -> render."""
+from __future__ import annotations
+
+import logging
+import shutil
+from pathlib import Path
+
+from app.core import store
+from app.core.config import settings
+from app.core.models import ClipOut, ClipSpan, Job, JobStatus
+from app.services import audio, captions, downloader, face_tracker, metadata, renderer
+from app.services.ai_picker import pick_clips
+from app.services.selector import Clip
+from app.services.transcriber import Transcript, transcribe
+
+log = logging.getLogger(__name__)
+
+
+def _source_path(job: Job) -> Path:
+    return store.job_dir(job.id) / "source.mp4"
+
+
+def analyse(job: Job) -> Job:
+    """Download (if needed), transcribe and pick clips."""
+    d = store.job_dir(job.id)
+    src = _source_path(job)
+    opts = job.options
+
+    if not src.exists():
+        store.update(job, status=JobStatus.downloading, progress=5, message="Downloading video")
+        result = downloader.download_video(job.source, d)
+        store.update(job, title=result.title)
+
+    store.update(job, status=JobStatus.transcribing, progress=25, message="Transcribing speech")
+    wav = audio.extract_wav(src, d / "audio.wav")
+    transcript = transcribe(wav, language=opts.language, model_size=settings.whisper_model)
+    transcript.to_json(d / "transcript.json")
+    energy = audio.loudness_per_second(wav)
+
+    store.update(job, status=JobStatus.selecting, progress=55, message="Finding the best moments")
+    clips, method = pick_clips(transcript, opts.clips, opts.min_len, opts.max_len, energy)
+    outs = []
+    for i, c in enumerate(clips):
+        meta = metadata.generate_meta(c.text, transcript.language)
+        outs.append(ClipOut(index=i, start=c.start, end=c.end, score=c.score, text=c.text, **meta.as_dict()))
+    store.update(job, clips=outs, method=method)
+    return job
+
+
+def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
+    """Render the job's clips (or user-edited ``spans``)."""
+    d = store.job_dir(job.id)
+    opts = job.options
+    transcript = Transcript.from_json(d / "transcript.json")
+
+    if spans:
+        clips = []
+        for i, s in enumerate(spans):
+            text = " ".join(seg.text for seg in transcript.segments if seg.end > s.start and seg.start < s.end)
+            meta = metadata.generate_meta(text, transcript.language)
+            if s.title:
+                meta.title = s.title
+            clips.append(ClipOut(index=i, start=s.start, end=s.end, score=0, text=text, **meta.as_dict()))
+        job.clips = clips
+
+    store.update(job, status=JobStatus.rendering, progress=70, message="Rendering clips")
+    w, h = renderer.output_size(opts.aspect)
+    out_dir = d / "clips"
+    out_dir.mkdir(exist_ok=True)
+    for n, clip in enumerate(job.clips):
+        layout, crop_x = (opts.layout, 0.5)
+        if opts.layout in ("auto", "crop"):
+            found, x = face_tracker.choose_layout(_source_path(job), clip.start, clip.end)
+            layout, crop_x = (found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)
+        words = captions.clip_words(transcript, clip.start, clip.end)
+        ass = None
+        if opts.caption_style != "none":
+            ass = captions.write_ass(
+                words, out_dir / f"clip_{n}.ass", width=w, height=h, style=opts.caption_style,
+                position=opts.caption_position, font_size=opts.font_size,
+                title=clip.title if opts.hook_title else None,
+            )
+        captions.write_srt(words, out_dir / f"clip_{n}.srt")
+        renderer.render_clip(_source_path(job), out_dir / f"clip_{n}.mp4", clip.start, clip.end, ass,
+                             aspect=opts.aspect, layout=layout, crop_x=crop_x)
+        clip.layout = layout
+        clip.video_url = f"/jobs/{job.id}/clips/{n}/video"
+        clip.srt_url = f"/jobs/{job.id}/clips/{n}/srt"
+        store.update(job, progress=70 + int(30 * (n + 1) / len(job.clips)), message=f"Rendered clip {n + 1}")
+
+    return store.update(job, status=JobStatus.done, progress=100, message="Done")
+
+
+def run(job: Job) -> Job:
+    try:
+        analyse(job)
+        if job.options.review:
+            return store.update(job, status=JobStatus.awaiting_review, progress=60,
+                                message="Review the suggested clips, then render")
+        return render(job)
+    except Exception as exc:  # noqa: BLE001 - report any failure on the job
+        log.exception("Job %s failed", job.id)
+        return store.update(job, status=JobStatus.failed, error=str(exc), message="Failed")
+
+
+def run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
+    try:
+        return render(job, spans)
+    except Exception as exc:  # noqa: BLE001
+        log.exception("Render for job %s failed", job.id)
+        return store.update(job, status=JobStatus.failed, error=str(exc), message="Failed")
+
+
+def save_upload(job: Job, fileobj, filename: str) -> Path:
+    """Store an uploaded file as the job's source.mp4 (remuxed to mp4 if needed)."""
+    d = store.job_dir(job.id)
+    raw = d / ("upload" + Path(filename).suffix.lower())
+    with raw.open("wb") as fh:
+        shutil.copyfileobj(fileobj, fh)
+    if raw.suffix == ".mp4":
+        raw.rename(_source_path(job))
+    else:
+        import subprocess
+
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "libx264",
+                        "-preset", "veryfast", "-c:a", "aac", str(_source_path(job))], check=True)
+        raw.unlink(missing_ok=True)
+    return _source_path(job)
+
+
+__all__ = ["run", "run_render", "analyse", "render", "save_upload", "Clip"]

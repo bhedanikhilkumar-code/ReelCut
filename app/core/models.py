@@ -1,0 +1,79 @@
+"""Pydantic models shared by the API, pipeline and CLI."""
+from __future__ import annotations
+
+from enum import Enum
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class JobStatus(str, Enum):
+    queued = "queued"
+    downloading = "downloading"
+    transcribing = "transcribing"
+    selecting = "selecting"
+    awaiting_review = "awaiting_review"
+    rendering = "rendering"
+    done = "done"
+    failed = "failed"
+
+
+class JobOptions(BaseModel):
+    language: Literal["hi", "gu", "en", "auto"] = "auto"
+    clips: int = Field(3, ge=1, le=10)
+    min_len: float = Field(20, ge=5, le=120)
+    max_len: float = Field(60, ge=10, le=180)
+    aspect: Literal["9:16", "4:5", "1:1"] = "9:16"
+    layout: Literal["auto", "card", "crop"] = "auto"
+    caption_style: Literal["karaoke", "boxed", "minimal", "none"] = "karaoke"
+    caption_position: Literal["bottom", "middle", "top"] = "bottom"
+    font_size: int = Field(78, ge=30, le=140)
+    hook_title: bool = True
+    review: bool = False  # stop after picking so the user can approve/edit clips
+
+    @model_validator(mode="after")
+    def _check_lengths(self):
+        if self.min_len >= self.max_len:
+            raise ValueError("min_len must be smaller than max_len")
+        return self
+
+
+class JobCreate(JobOptions):
+    url: str
+
+
+class ClipSpan(BaseModel):
+    start: float = Field(ge=0)
+    end: float = Field(gt=0)
+    title: str | None = None
+
+
+class RenderRequest(BaseModel):
+    clips: list[ClipSpan] | None = None  # None = render the suggested clips as-is
+
+
+class ClipOut(BaseModel):
+    index: int
+    start: float
+    end: float
+    score: float
+    text: str
+    title: str | None = None
+    description: str | None = None
+    hashtags: list[str] = []
+    layout: str | None = None
+    video_url: str | None = None
+    srt_url: str | None = None
+
+
+class Job(BaseModel):
+    id: str
+    status: JobStatus = JobStatus.queued
+    progress: int = 0
+    message: str = ""
+    source: str
+    title: str = ""
+    options: JobOptions
+    method: str | None = None
+    clips: list[ClipOut] = []
+    error: str | None = None
