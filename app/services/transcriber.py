@@ -1,0 +1,83 @@
+"""Speech-to-text with faster-whisper, keeping word-level timestamps."""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+SUPPORTED_LANGUAGES = {"hi", "gu", "en", "auto"}
+
+
+@dataclass
+class Word:
+    start: float
+    end: float
+    text: str
+
+
+@dataclass
+class Segment:
+    start: float
+    end: float
+    text: str
+    words: list[Word] = field(default_factory=list)
+
+
+@dataclass
+class Transcript:
+    language: str
+    duration: float
+    segments: list[Segment]
+
+    def to_json(self, path: Path) -> None:
+        path.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+
+    @classmethod
+    def from_json(cls, path: Path) -> "Transcript":
+        data = json.loads(path.read_text(encoding="utf-8"))
+        segments = [
+            Segment(
+                start=s["start"],
+                end=s["end"],
+                text=s["text"],
+                words=[Word(**w) for w in s.get("words", [])],
+            )
+            for s in data["segments"]
+        ]
+        return cls(language=data["language"], duration=data["duration"], segments=segments)
+
+
+@lru_cache(maxsize=2)
+def _load_model(model_size: str):
+    from faster_whisper import WhisperModel  # heavy import, load lazily
+
+    return WhisperModel(model_size, device="auto", compute_type="int8")
+
+
+def transcribe(audio_path: Path, language: str = "auto", model_size: str = "small") -> Transcript:
+    """Transcribe ``audio_path`` and return segments with word timestamps.
+
+    ``language`` is ``hi`` (Hindi), ``gu`` (Gujarati), ``en`` or ``auto``.
+    """
+    if language not in SUPPORTED_LANGUAGES:
+        raise ValueError(f"Unsupported language '{language}', use one of {sorted(SUPPORTED_LANGUAGES)}")
+
+    model = _load_model(model_size)
+    raw_segments, info = model.transcribe(
+        str(audio_path),
+        language=None if language == "auto" else language,
+        word_timestamps=True,
+        vad_filter=True,
+    )
+
+    segments: list[Segment] = []
+    for seg in raw_segments:
+        words = [
+            Word(start=round(w.start, 3), end=round(w.end, 3), text=w.word.strip())
+            for w in (seg.words or [])
+            if w.word.strip()
+        ]
+        segments.append(Segment(start=round(seg.start, 3), end=round(seg.end, 3), text=seg.text.strip(), words=words))
+
+    return Transcript(language=info.language, duration=float(info.duration), segments=segments)
