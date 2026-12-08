@@ -10,7 +10,7 @@ from pathlib import Path
 from app import pipeline
 from app.core import store
 from app.core.models import JobOptions, JobStatus
-from app.services.downloader import is_youtube_url
+from app.services.downloader import is_playlist_url, is_youtube_url, list_playlist
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,12 +26,27 @@ def build_parser() -> argparse.ArgumentParser:
                    choices=["karaoke", "boxed", "minimal", "none"])
     p.add_argument("--position", dest="caption_position", default="bottom", choices=["bottom", "middle", "top"])
     p.add_argument("--no-title", dest="hook_title", action="store_false")
+    p.add_argument("--max-videos", type=int, default=5, help="videos to take from a playlist")
     p.add_argument("-o", "--out", type=Path, default=Path("out"), help="folder for finished clips")
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if is_playlist_url(args.source):
+        videos = list_playlist(args.source, args.max_videos)
+        print(f"Playlist: {len(videos)} videos")
+        failed = 0
+        base_out = args.out
+        for i, v in enumerate(videos, start=1):
+            print(f"[{i}/{len(videos)}] {v['title']}")
+            args.source, args.out = v["url"], base_out / f"video_{i:02d}"
+            failed += process(args) != 0
+        return 1 if failed == len(videos) else 0
+    return process(args)
+
+
+def process(args: argparse.Namespace) -> int:
     opts = JobOptions(**{k: v for k, v in vars(args).items() if k in JobOptions.model_fields})
 
     local = Path(args.source)

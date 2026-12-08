@@ -31,10 +31,12 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] Web UI: paste link or upload, previews, one-click downloads
 - [x] CLI (`python -m app.cli <url-or-file>`)
 - [x] Docker + deployment
-- [ ] Later: playlist input, background music bed, auto-publish to YouTube / Instagram
+- [x] Playlist input (API + CLI)
+- [ ] Background music bed with auto-ducking
+- [ ] Auto-publish to YouTube Shorts
 
 ## Features
-- YouTube link **or** file upload (MP4, MOV, MKV, WEBM)
+- YouTube link, **playlist**, or file upload (MP4, MOV, MKV, WEBM)
 - Whisper transcription with word timestamps: Hindi, Gujarati, English or auto
 - Smart highlight picking: hook words (EN/HI/GU), questions, numbers, speech pace, audio energy
 - Optional AI picker (Ollama / OpenAI / Groq / Gemini, any OpenAI-compatible API) with automatic fallback
@@ -70,6 +72,7 @@ python -m app.cli talk.mp4 --layout card --captions boxed
 |---|---|---|
 | POST | `/jobs` | Start from a YouTube link: `{"url": "...", "clips": 3, "language": "hi"}` |
 | POST | `/jobs/upload` | Multipart `file` + `options` (JSON) |
+| POST | `/jobs/playlist` | One job per video: `{"url": "...list=...", "max_videos": 5}` |
 | GET | `/jobs/{id}` | Status, progress, suggested clips |
 | POST | `/jobs/{id}/render` | Render suggested clips, or send edited `clips: [{start, end, title}]` |
 | GET | `/jobs/{id}/clips/{n}/video` | Download MP4 |

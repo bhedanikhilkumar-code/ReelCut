@@ -58,3 +58,41 @@ def download_video(url: str, out_dir: Path, max_height: int = 1080) -> DownloadR
         duration=float(info.get("duration") or 0),
         video_id=info.get("id", ""),
     )
+
+
+PLAYLIST_RE = re.compile(r"^(https?://)?(www\.|m\.)?youtube\.com/(playlist\?|watch\?.*&)list=([\w-]{10,})")
+
+
+def is_playlist_url(url: str) -> bool:
+    return bool(PLAYLIST_RE.match(url.strip()))
+
+
+def playlist_id(url: str) -> str | None:
+    m = PLAYLIST_RE.match(url.strip())
+    return m.group(4) if m else None
+
+
+def list_playlist(url: str, limit: int = 10) -> list[dict]:
+    """Return ``[{"url", "title"}]`` for up to ``limit`` videos in a playlist (no download)."""
+    pid = playlist_id(url)
+    if pid is None:
+        raise DownloadError(f"Not a YouTube playlist URL: {url}")
+    opts = {"extract_flat": "in_playlist", "playlistend": limit, "quiet": True, "no_warnings": True}
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(f"https://www.youtube.com/playlist?list={pid}", download=False)
+    except yt_dlp.utils.DownloadError as exc:  # pragma: no cover - network
+        raise DownloadError(str(exc)) from exc
+    return entries_to_videos(info.get("entries") or [], limit)
+
+
+def entries_to_videos(entries: list[dict], limit: int) -> list[dict]:
+    videos = []
+    for e in entries:
+        vid = e.get("id")
+        if not vid or e.get("title") in ("[Private video]", "[Deleted video]"):
+            continue
+        videos.append({"url": f"https://www.youtube.com/watch?v={vid}", "title": e.get("title", "")})
+        if len(videos) >= limit:
+            break
+    return videos

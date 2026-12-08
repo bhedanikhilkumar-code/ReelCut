@@ -42,6 +42,16 @@ class JobCreate(JobOptions):
     url: str
 
 
+class PlaylistCreate(JobOptions):
+    url: str
+    max_videos: int = Field(5, ge=1, le=25)
+
+
+class PlaylistJobs(BaseModel):
+    playlist_id: str
+    jobs: list["Job"]
+
+
 class ClipSpan(BaseModel):
     start: float = Field(ge=0)
     end: float = Field(gt=0)
@@ -77,3 +87,6 @@ class Job(BaseModel):
     method: str | None = None
     clips: list[ClipOut] = []
     error: str | None = None
+
+
+PlaylistJobs.model_rebuild()

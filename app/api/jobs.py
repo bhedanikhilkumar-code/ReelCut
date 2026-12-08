@@ -9,7 +9,8 @@ from pydantic import ValidationError
 
 from app import pipeline
 from app.core import store
-from app.core.models import Job, JobCreate, JobOptions, JobStatus, RenderRequest
+from app.core.models import Job, JobCreate, JobOptions, JobStatus, PlaylistCreate, PlaylistJobs, RenderRequest
+from app.services import downloader
 from app.services.downloader import is_youtube_url
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -30,6 +31,28 @@ def create_job(body: JobCreate, tasks: BackgroundTasks) -> Job:
     job = store.create(body.url, JobOptions(**body.model_dump(exclude={"url"})))
     tasks.add_task(pipeline.run, job)
     return job
+
+
+@router.post("/playlist", response_model=PlaylistJobs, status_code=202)
+def create_playlist_jobs(body: PlaylistCreate, tasks: BackgroundTasks) -> PlaylistJobs:
+    """Start one job per video in a playlist (up to ``max_videos``)."""
+    pid = downloader.playlist_id(body.url)
+    if pid is None:
+        raise HTTPException(422, "Please send a YouTube playlist link (with list=...)")
+    try:
+        videos = downloader.list_playlist(body.url, body.max_videos)
+    except downloader.DownloadError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    if not videos:
+        raise HTTPException(404, "No public videos found in this playlist")
+    opts = JobOptions(**body.model_dump(exclude={"url", "max_videos"}))
+    jobs = []
+    for v in videos:
+        job = store.create(v["url"], opts)
+        store.update(job, title=v["title"])
+        tasks.add_task(pipeline.run, job)
+        jobs.append(job)
+    return PlaylistJobs(playlist_id=pid, jobs=jobs)
 
 
 @router.post("/upload", response_model=Job, status_code=202)
