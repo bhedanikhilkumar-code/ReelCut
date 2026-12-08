@@ -10,8 +10,8 @@ from pydantic import ValidationError
 
 from app import pipeline
 from app.core import store
-from app.core.models import Job, JobCreate, JobOptions, JobStatus, PlaylistCreate, PlaylistJobs, RenderRequest
-from app.services import downloader
+from app.core.models import Job, JobCreate, JobOptions, JobStatus, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest
+from app.services import downloader, publisher
 from app.services.downloader import is_youtube_url
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -111,6 +111,26 @@ def clip_video(job_id: str, n: int) -> FileResponse:
 @router.get("/{job_id}/clips/{n}/srt")
 def clip_srt(job_id: str, n: int) -> FileResponse:
     return FileResponse(_clip_file(job_id, n, "srt"), media_type="application/x-subrip", filename=f"reelcut_{job_id}_{n}.srt")
+
+
+@router.post("/{job_id}/clips/{n}/publish", response_model=Job)
+def publish_clip(job_id: str, n: int, body: PublishRequest) -> Job:
+    """Upload one rendered clip to the connected YouTube channel as a Short."""
+    job = _get(job_id)
+    if n < 0 or n >= len(job.clips):
+        raise HTTPException(404, "No such clip")
+    if not publisher.is_authorized():
+        raise HTTPException(409, "YouTube is not connected; run `python -m app.cli auth-youtube` first")
+    clip = job.clips[n]
+    try:
+        result = publisher.upload_short(
+            _clip_file(job_id, n, "mp4"), clip.title or job.title, clip.description or "",
+            clip.hashtags, body.privacy, job.options.language,
+        )
+    except publisher.PublishError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    clip.youtube_url = result.url
+    return store.update(job)
 
 
 music_router = APIRouter(prefix="/music", tags=["music"])

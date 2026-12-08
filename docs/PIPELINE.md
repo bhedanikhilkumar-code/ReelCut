@@ -31,4 +31,4 @@ Reference projects studied (open source, MIT-style ideas, no code copied):
 | Web UI with progress + previews | Shortsmith, clipyyy, Clip-Cuter | planned |
 | CLI | kakha13, clipyyy | planned |
 | Docker | clipyyy | planned |
-| Music bed, auto-publish, playlists | clipper, verticlip | later |
+| Music bed, auto-publish, playlists | clipper, verticlip | done |

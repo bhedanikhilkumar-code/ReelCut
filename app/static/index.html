@@ -188,7 +188,16 @@ function showResults(job) {
       <p class="tags">${(c.hashtags || []).join(" ")}</p>
       <a class="dl" href="${c.video_url}" download>Download MP4</a>
       <a class="dl" href="${c.srt_url}" download>SRT</a>
+      ${c.youtube_url ? `<a class="dl" href="${c.youtube_url}" target="_blank">On YouTube</a>`
+        : `<button data-n="${c.index}" class="pub" style="margin-top:8px;width:100%">Publish to YouTube (private)</button>`}
     </div>`).join("");
+  document.querySelectorAll("button.pub").forEach((b) => b.onclick = async () => {
+    b.disabled = true; b.textContent = "Uploading...";
+    const res = await fetch(`/jobs/${jobId}/clips/${b.dataset.n}/publish`, { method:"POST",
+      headers:{"Content-Type":"application/json"}, body: JSON.stringify({ privacy: "private" }) });
+    const data = await res.json();
+    if (res.ok) showResults(data); else { b.textContent = data.detail || "Publish failed"; }
+  });
 }
 </script>
 </body>

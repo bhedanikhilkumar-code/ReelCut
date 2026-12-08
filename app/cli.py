@@ -10,6 +10,7 @@ from pathlib import Path
 from app import pipeline
 from app.core import store
 from app.core.models import JobOptions, JobStatus
+from app.services import publisher
 from app.services.downloader import is_playlist_url, is_youtube_url, list_playlist
 
 
@@ -29,11 +30,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--music", type=Path, help="background music file (auto-ducked under speech)")
     p.add_argument("--music-volume", type=float, default=0.12)
     p.add_argument("--max-videos", type=int, default=5, help="videos to take from a playlist")
+    p.add_argument("--publish", choices=["private", "unlisted", "public"],
+                   help="upload each clip to YouTube Shorts with this privacy")
     p.add_argument("-o", "--out", type=Path, default=Path("out"), help="folder for finished clips")
     return p
 
 
+def auth_youtube(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="reelcut auth-youtube")
+    p.add_argument("--client-secrets", type=Path, required=True)
+    args = p.parse_args(argv)
+    path = publisher.authorize(args.client_secrets)
+    print(f"YouTube connected. Token saved to {path}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "auth-youtube":
+        return auth_youtube(argv[1:])
     args = build_parser().parse_args(argv)
     if is_playlist_url(args.source):
         videos = list_playlist(args.source, args.max_videos)
@@ -78,6 +93,14 @@ def process(args: argparse.Namespace) -> int:
         for ext in ("mp4", "srt"):
             shutil.copy(clips_dir / f"clip_{c.index}.{ext}", args.out / f"clip_{c.index + 1}.{ext}")
         print(f"  clip_{c.index + 1}.mp4  {c.start:.1f}-{c.end:.1f}s  {c.title}")
+        if args.publish:
+            try:
+                res = publisher.upload_short(args.out / f"clip_{c.index + 1}.mp4", c.title or "", c.description or "",
+                                             c.hashtags, args.publish, job.options.language)
+                c.youtube_url = res.url
+                print(f"    published: {res.url}")
+            except publisher.PublishError as exc:
+                print(f"    publish failed: {exc}", file=sys.stderr)
     (args.out / "clips.json").write_text(
         json.dumps([c.model_dump() for c in job.clips], ensure_ascii=False, indent=2), encoding="utf-8"
     )

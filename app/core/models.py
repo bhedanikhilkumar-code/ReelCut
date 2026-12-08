@@ -64,6 +64,10 @@ class RenderRequest(BaseModel):
     clips: list[ClipSpan] | None = None  # None = render the suggested clips as-is
 
 
+class PublishRequest(BaseModel):
+    privacy: Literal["private", "unlisted", "public"] = "private"
+
+
 class ClipOut(BaseModel):
     index: int
     start: float
@@ -76,6 +80,7 @@ class ClipOut(BaseModel):
     layout: str | None = None
     video_url: str | None = None
     srt_url: str | None = None
+    youtube_url: str | None = None
 
 
 class Job(BaseModel):

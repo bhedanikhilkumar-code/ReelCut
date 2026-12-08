@@ -33,7 +33,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] Docker + deployment
 - [x] Playlist input (API + CLI)
 - [x] Background music bed with auto-ducking
-- [ ] Auto-publish to YouTube Shorts
+- [x] Auto-publish to YouTube Shorts
 
 ## Features
 - YouTube link, **playlist**, or file upload (MP4, MOV, MKV, WEBM)
@@ -46,6 +46,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - Hook title overlay, SRT export, auto title + description + hashtags
 - Background music that loops and ducks automatically when someone speaks
 - Review step: edit start/end and titles before rendering
+- One-click publish to YouTube Shorts (private, unlisted or public)
 - Web UI, REST API, CLI, Docker
 
 ## Quick start
@@ -79,9 +80,20 @@ python -m app.cli talk.mp4 --layout card --captions boxed
 | GET | `/jobs/{id}/clips/{n}/video` | Download MP4 |
 | GET | `/jobs/{id}/clips/{n}/srt` | Download subtitles |
 | POST / GET | `/music` | Upload a music track / list tracks, then pass `"music": "name.mp3"` in job options |
+| POST | `/jobs/{id}/clips/{n}/publish` | Upload a clip to YouTube Shorts: `{"privacy": "private"}` |
 | GET | `/health` | Health + FFmpeg check |
 
 Interactive docs at `/docs`.
+
+## Publish to YouTube
+1. In Google Cloud Console, enable **YouTube Data API v3** and create an OAuth client of type **Desktop app**. Download `client_secret.json`.
+2. Connect once:
+   ```bash
+   python -m app.cli auth-youtube --client-secrets client_secret.json
+   ```
+3. Use **Publish** in the web UI, the API above, or `--publish private|unlisted|public` in the CLI.
+
+New Google Cloud projects upload as private until the app passes YouTube's audit, so start with `private`.
 
 ## Configuration
 Environment variables (or `.env`):
