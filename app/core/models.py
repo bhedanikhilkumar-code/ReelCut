@@ -30,6 +30,8 @@ class JobOptions(BaseModel):
     font_size: int = Field(78, ge=30, le=140)
     hook_title: bool = True
     review: bool = False  # stop after picking so the user can approve/edit clips
+    music: str | None = Field(None, description="name of a track uploaded via POST /music")
+    music_volume: float = Field(0.12, ge=0.0, le=1.0)
 
     @model_validator(mode="after")
     def _check_lengths(self):

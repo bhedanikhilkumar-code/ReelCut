@@ -26,6 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
                    choices=["karaoke", "boxed", "minimal", "none"])
     p.add_argument("--position", dest="caption_position", default="bottom", choices=["bottom", "middle", "top"])
     p.add_argument("--no-title", dest="hook_title", action="store_false")
+    p.add_argument("--music", type=Path, help="background music file (auto-ducked under speech)")
+    p.add_argument("--music-volume", type=float, default=0.12)
     p.add_argument("--max-videos", type=int, default=5, help="videos to take from a playlist")
     p.add_argument("-o", "--out", type=Path, default=Path("out"), help="folder for finished clips")
     return p
@@ -47,7 +49,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def process(args: argparse.Namespace) -> int:
-    opts = JobOptions(**{k: v for k, v in vars(args).items() if k in JobOptions.model_fields})
+    fields = {k: v for k, v in vars(args).items() if k in JobOptions.model_fields}
+    if args.music:
+        shutil.copy(args.music, pipeline.music_dir() / args.music.name)
+        fields["music"] = args.music.name
+    opts = JobOptions(**fields)
 
     local = Path(args.source)
     if local.exists():

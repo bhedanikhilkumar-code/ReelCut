@@ -67,6 +67,9 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
     w, h = renderer.output_size(opts.aspect)
     out_dir = d / "clips"
     out_dir.mkdir(exist_ok=True)
+    music = music_path(opts.music) if opts.music else None
+    if opts.music and music is None:
+        raise FileNotFoundError(f"Music track not found: {opts.music}")
     for n, clip in enumerate(job.clips):
         layout, crop_x = (opts.layout, 0.5)
         if opts.layout in ("auto", "crop"):
@@ -82,13 +85,28 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             )
         captions.write_srt(words, out_dir / f"clip_{n}.srt")
         renderer.render_clip(_source_path(job), out_dir / f"clip_{n}.mp4", clip.start, clip.end, ass,
-                             aspect=opts.aspect, layout=layout, crop_x=crop_x)
+                             aspect=opts.aspect, layout=layout, crop_x=crop_x,
+                             music=music, music_volume=opts.music_volume)
         clip.layout = layout
         clip.video_url = f"/jobs/{job.id}/clips/{n}/video"
         clip.srt_url = f"/jobs/{job.id}/clips/{n}/srt"
         store.update(job, progress=70 + int(30 * (n + 1) / len(job.clips)), message=f"Rendered clip {n + 1}")
 
     return store.update(job, status=JobStatus.done, progress=100, message="Done")
+
+
+MUSIC_EXTS = {".mp3", ".m4a", ".wav", ".aac", ".ogg"}
+
+
+def music_dir() -> Path:
+    d = settings.storage_dir / "music"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def music_path(name: str) -> Path | None:
+    path = music_dir() / Path(name).name  # no path traversal
+    return path if path.exists() and path.suffix.lower() in MUSIC_EXTS else None
 
 
 def run(job: Job) -> Job:

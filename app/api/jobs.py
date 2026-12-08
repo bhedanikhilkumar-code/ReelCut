@@ -1,6 +1,7 @@
 """Jobs API: submit a link or upload, poll progress, review, download clips."""
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
@@ -110,3 +111,21 @@ def clip_video(job_id: str, n: int) -> FileResponse:
 @router.get("/{job_id}/clips/{n}/srt")
 def clip_srt(job_id: str, n: int) -> FileResponse:
     return FileResponse(_clip_file(job_id, n, "srt"), media_type="application/x-subrip", filename=f"reelcut_{job_id}_{n}.srt")
+
+
+music_router = APIRouter(prefix="/music", tags=["music"])
+
+
+@music_router.get("")
+def list_music() -> list[str]:
+    return sorted(p.name for p in pipeline.music_dir().iterdir() if p.suffix.lower() in pipeline.MUSIC_EXTS)
+
+
+@music_router.post("", status_code=201)
+def upload_music(file: UploadFile = File(...)) -> dict:
+    name = Path(file.filename or "").name
+    if Path(name).suffix.lower() not in pipeline.MUSIC_EXTS:
+        raise HTTPException(422, f"Use one of {sorted(pipeline.MUSIC_EXTS)}")
+    with (pipeline.music_dir() / name).open("wb") as fh:
+        shutil.copyfileobj(file.file, fh)
+    return {"name": name}

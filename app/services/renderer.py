@@ -58,15 +58,43 @@ def build_filter(
     return graph + "[v]"
 
 
+def build_audio_filter(music_volume: float = 0.12, has_voice: bool = True) -> str:
+    """Mix a looping music bed under the voice and duck it while someone talks."""
+    if not has_voice:
+        return f"[1:a]volume={music_volume:.3f}[a]"
+    return (
+        f"[0:a]asplit=2[voice][key];"
+        f"[1:a]volume={music_volume:.3f}[bed];"
+        f"[bed][key]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[ducked];"
+        f"[voice][ducked]amix=inputs=2:duration=first:normalize=0[a]"
+    )
+
+
+def has_audio(path: Path) -> bool:
+    proc = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True,
+    )
+    return bool(proc.stdout.strip())
+
+
 def build_command(
     source: Path, out: Path, start: float, end: float, subtitles: Path | None,
     aspect: AspectRatio = "9:16", layout: Layout = "card", crop_x: float = 0.5,
+    music: Path | None = None, music_volume: float = 0.12, has_voice: bool = True,
 ) -> list[str]:
+    graph = build_filter(subtitles, aspect, layout, crop_x)
+    inputs = ["-ss", f"{start:.3f}", "-to", f"{end:.3f}", "-i", str(source)]
+    audio_map = ["-map", "0:a?"]
+    if music is not None:
+        inputs += ["-stream_loop", "-1", "-i", str(music)]
+        graph += ";" + build_audio_filter(music_volume, has_voice)
+        audio_map = ["-map", "[a]", "-t", f"{end - start:.3f}"]
     return [
         "ffmpeg", "-y", "-loglevel", "error",
-        "-ss", f"{start:.3f}", "-to", f"{end:.3f}", "-i", str(source),
-        "-filter_complex", build_filter(subtitles, aspect, layout, crop_x),
-        "-map", "[v]", "-map", "0:a?",
+        *inputs,
+        "-filter_complex", graph,
+        "-map", "[v]", *audio_map,
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
         "-c:a", "aac", "-b:a", "128k",
         "-movflags", "+faststart",
@@ -77,11 +105,13 @@ def build_command(
 def render_clip(
     source: Path, out: Path, start: float, end: float, subtitles: Path | None = None,
     aspect: AspectRatio = "9:16", layout: Layout = "card", crop_x: float = 0.5,
+    music: Path | None = None, music_volume: float = 0.12,
 ) -> Path:
     if shutil.which("ffmpeg") is None:
         raise RenderError("ffmpeg is not installed or not on PATH")
     out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = build_command(source, out, start, end, subtitles, aspect, layout, crop_x)
+    voice = has_audio(source) if music is not None else True
+    cmd = build_command(source, out, start, end, subtitles, aspect, layout, crop_x, music, music_volume, voice)
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0 or not out.exists():
         raise RenderError(proc.stderr.strip() or "ffmpeg failed")

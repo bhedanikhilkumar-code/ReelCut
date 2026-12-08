@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
 from app.api.health import router as health_router
+from app.api.jobs import music_router
 from app.api.jobs import router as jobs_router
 from app.core.config import settings
 
@@ -21,6 +22,7 @@ def create_app() -> FastAPI:
     settings.storage_dir.mkdir(parents=True, exist_ok=True)
     app.include_router(health_router)
     app.include_router(jobs_router)
+    app.include_router(music_router)
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:

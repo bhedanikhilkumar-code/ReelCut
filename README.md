@@ -32,7 +32,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - [x] CLI (`python -m app.cli <url-or-file>`)
 - [x] Docker + deployment
 - [x] Playlist input (API + CLI)
-- [ ] Background music bed with auto-ducking
+- [x] Background music bed with auto-ducking
 - [ ] Auto-publish to YouTube Shorts
 
 ## Features
@@ -44,6 +44,7 @@ Turn long YouTube videos into vertical **Shorts / Reels** with auto-generated
 - 9:16, 4:5 and 1:1 output
 - Word-by-word captions: karaoke, boxed or minimal; bottom, middle or top
 - Hook title overlay, SRT export, auto title + description + hashtags
+- Background music that loops and ducks automatically when someone speaks
 - Review step: edit start/end and titles before rendering
 - Web UI, REST API, CLI, Docker
 
@@ -77,6 +78,7 @@ python -m app.cli talk.mp4 --layout card --captions boxed
 | POST | `/jobs/{id}/render` | Render suggested clips, or send edited `clips: [{start, end, title}]` |
 | GET | `/jobs/{id}/clips/{n}/video` | Download MP4 |
 | GET | `/jobs/{id}/clips/{n}/srt` | Download subtitles |
+| POST / GET | `/music` | Upload a music track / list tracks, then pass `"music": "name.mp3"` in job options |
 | GET | `/health` | Health + FFmpeg check |
 
 Interactive docs at `/docs`.
