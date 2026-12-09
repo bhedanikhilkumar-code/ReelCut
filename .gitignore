@@ -19,3 +19,6 @@ storage/
 .vscode/
 .idea/
 .DS_Store
+packaging/ffmpeg/
+build/
+dist/
