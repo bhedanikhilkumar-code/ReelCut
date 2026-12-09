@@ -42,7 +42,7 @@
       <button id="tabLink" class="active" type="button">YouTube link</button>
       <button id="tabFile" type="button">Upload file</button>
     </div>
-    <div id="linkBox"><input id="url" placeholder="https://www.youtube.com/watch?v=..." /></div>
+    <div id="linkBox"><input id="url" placeholder="YouTube video or playlist link" /></div>
     <div id="fileBox" class="hidden"><input id="file" type="file" accept=".mp4,.mov,.mkv,.webm" /></div>
 
     <div class="grid">
@@ -73,6 +73,7 @@
     <p class="err" id="formErr"></p>
   </section>
 
+  <section class="card hidden" id="playlist"><h3>Playlist videos</h3><div id="plList"></div></section>
   <section class="card hidden" id="progress">
     <div class="row" style="justify-content:space-between"><strong id="status">Queued</strong><span id="pct" style="text-align:right">0%</span></div>
     <p class="tags" id="msg"></p>
@@ -114,6 +115,20 @@ $("go").onclick = async () => {
   $("formErr").textContent = "";
   let res;
   try {
+    const isList = mode === "link" && /[?&]list=/.test($("url").value);
+    if (isList) {
+      res = await fetch("/jobs/playlist", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ url: $("url").value.trim(), max_videos: 5, ...options() }) });
+      const pl = await res.json();
+      if (!res.ok) throw new Error(typeof pl.detail === "string" ? pl.detail : JSON.stringify(pl.detail));
+      $("plList").innerHTML = pl.jobs.map((j, i) =>
+        `<button type="button" class="plItem" data-id="${j.id}" style="display:block;width:100%;margin:4px 0">${i + 1}. ${j.title || j.source}</button>`).join("");
+      document.querySelectorAll("button.plItem").forEach((b) => b.onclick = () => {
+        jobId = b.dataset.id; show("progress"); hide("review"); hide("results"); poll();
+      });
+      show("playlist"); jobId = pl.jobs[0].id; show("progress"); hide("review"); hide("results"); poll();
+      return;
+    }
     if (mode === "link") {
       res = await fetch("/jobs", { method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({ url: $("url").value.trim(), ...options() }) });
