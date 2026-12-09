@@ -47,3 +47,16 @@ def update(job: Job, **fields) -> Job:
         setattr(job, k, v)
     save(job)
     return job
+
+
+def recent(limit: int = 10) -> list[Job]:
+    """Newest jobs first, read from disk so they survive restarts."""
+    if not settings.storage_dir.exists():
+        return []
+    files = sorted(settings.storage_dir.glob("*/job.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    jobs = []
+    for f in files[:limit]:
+        job = get(f.parent.name)
+        if job is not None:
+            jobs.append(job)
+    return jobs

@@ -26,6 +26,12 @@ def _get(job_id: str) -> Job:
     return job
 
 
+@router.get("", response_model=list[Job])
+def list_jobs(limit: int = 10) -> list[Job]:
+    """Recent jobs, newest first (shown as "Recent" in the web UI)."""
+    return store.recent(max(1, min(limit, 50)))
+
+
 @router.post("", response_model=Job, status_code=202)
 def create_job(body: JobCreate, tasks: BackgroundTasks) -> Job:
     if not is_youtube_url(body.url):
