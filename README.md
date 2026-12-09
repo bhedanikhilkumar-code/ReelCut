@@ -17,7 +17,7 @@ Paste a YouTube link (or pick a video from your phone/computer) → ReelCut find
 - ✅ Catchy title, description and hashtags for every clip
 - ✅ Optional background music that gets quieter when someone talks
 - ✅ Check and edit clips before they are made
-- ✅ Download each clip, or **publish straight to your YouTube channel**
+- ✅ Download each clip, or **publish straight to YouTube Shorts and Instagram Reels**
 
 ---
 
@@ -98,10 +98,33 @@ Clips upload as **private** first, so you can check them in YouTube Studio befor
 
 ---
 
+## Post directly to Instagram Reels (optional)
+
+You need an Instagram **Professional account** (Business or Creator) that is **linked to a Facebook Page**.
+(Instagram app → Settings → Account type and tools → Switch to professional account. Then link a Facebook Page under Accounts Center.)
+
+**A. Get your access token (about 5 minutes)**
+1. Open [developers.facebook.com/apps](https://developers.facebook.com/apps), click **Create app**, choose **Other → Business**, and give it a name.
+2. Open the [Graph API Explorer](https://developers.facebook.com/tools/explorer/), pick your app at the top right.
+3. Under **Permissions**, add: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`.
+4. Click **Generate Access Token**, log in, choose your Page and Instagram account, then copy the token.
+
+**B. Connect inside ReelCut**
+1. In the **Instagram account** box at the top of the page, paste the token and click **Connect Instagram**.
+2. You'll see **Connected ✓ @yourname**. Every finished clip now has a **Publish to Instagram Reels** button.
+
+The token from step A lasts about 1 hour. To stay connected for 60 days, open **Keep me connected for 60 days** and also paste your **App ID** and **App secret** (your app → **App settings → Basic**).
+
+⚠️ Instagram posts are **public** right away. ReelCut asks you to confirm before posting.
+
+---
+
 ## Common problems
 
 | Problem | Fix |
 |---|---|
+| Instagram: "No Business/Creator account found" | Switch to a professional account and link it to a Facebook Page, then make a new token with all 4 permissions |
+| Instagram: token expired | Make a new token (step A4), or use the 60-day option |
 | Google says "Access blocked" | Add your Gmail under **Test users** on the OAuth consent screen (step A3) |
 | "Windows protected your PC" | Click **More info** → **Run anyway** |
 | "Python is not installed" | Reinstall Python and tick **Add Python to PATH** |

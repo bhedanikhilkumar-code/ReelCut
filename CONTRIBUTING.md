@@ -64,6 +64,10 @@ Run `python -m app.cli -h` for every flag.
 | POST | `/youtube/client` | Upload the OAuth client JSON (Desktop app) |
 | GET | `/youtube/connect` → `/youtube/callback` | Google sign-in (loopback redirect to 127.0.0.1, PKCE) |
 | POST | `/youtube/disconnect` | Remove the saved token |
+| GET | `/instagram/status` | `{connected, username, mode}` |
+| POST | `/instagram/connect` | `{token, app_id?, app_secret?}`; finds the linked IG professional account |
+| POST | `/instagram/disconnect` | Forget the token |
+| POST | `/jobs/{id}/clips/{n}/instagram` | Publish a clip as a Reel: `{"share_to_feed": true}` |
 | GET | `/health` | Health + FFmpeg check |
 
 ## Configuration
@@ -77,6 +81,11 @@ Environment variables (or a `.env` file):
 | `REELCUT_LLM_BASE_URL` | – | e.g. `http://localhost:11434/v1` for Ollama |
 | `REELCUT_LLM_API_KEY` | – | Needed for hosted APIs |
 | `REELCUT_LLM_MODEL` | `qwen2.5:7b` | Any chat model |
+| `REELCUT_PUBLIC_URL` | – | Only for Instagram Login tokens: public address of this server so Meta can fetch clips |
+
+## Instagram publishing notes
+`app/services/instagram.py` follows Meta's Content Publishing flow: REELS container → upload → poll `status_code` → `media_publish` → permalink.
+Facebook Login tokens (graph.facebook.com) can send local files with the resumable upload on `rupload.facebook.com`. Instagram Login tokens (graph.instagram.com, start with `IG`) cannot, so they need `REELCUT_PUBLIC_URL`. Tests use `httpx.MockTransport`; no real Meta calls.
 
 ## Windows installer
 `.github/workflows/release.yml` builds `ReelCut-Setup-<version>.exe` on `windows-latest`:
@@ -93,10 +102,9 @@ PyInstaller (`packaging/reelcut.spec`, entry `packaging/launcher.py` → `app/de
 - Open PRs as drafts until CI is green.
 
 ## Roadmap
-Done: YouTube / playlist / file input, Whisper captions (Hindi, Gujarati, English), heuristic + audio + LLM highlight picking, face-tracked crop and card layout, 9:16 / 4:5 / 1:1, caption styles, hook title, SRT, auto metadata, review step, jobs API, web UI, CLI, Docker, music bed with auto-ducking, YouTube Shorts publish, Windows installer.
+Done: YouTube / playlist / file input, Whisper captions (Hindi, Gujarati, English), heuristic + audio + LLM highlight picking, face-tracked crop and card layout, 9:16 / 4:5 / 1:1, caption styles, hook title, SRT, auto metadata, review step, jobs API, web UI, CLI, Docker, music bed with auto-ducking, YouTube Shorts publish, Windows installer, Instagram Reels publish.
 
 Ideas (PRs welcome):
-- [ ] Instagram Reels publish
 - [ ] Hosted demo / one-click deploy
 - [ ] B-roll and emoji overlays
 - [ ] Speaker diarization for podcasts
