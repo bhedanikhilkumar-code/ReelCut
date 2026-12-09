@@ -50,6 +50,71 @@ def authorize(client_secrets: Path, port: int = 0) -> Path:
     return token_path()
 
 
+# --- Connect from the web UI ------------------------------------------------
+# The user uploads the client_secret.json from Google Cloud once, then clicks
+# "Connect YouTube". Google redirects back to /youtube/callback on this computer.
+
+_pending: dict[str, object] = {}  # OAuth state -> Flow (keeps the PKCE verifier)
+
+
+def client_path() -> Path:
+    return settings.storage_dir / "youtube_client.json"
+
+
+def has_client() -> bool:
+    return client_path().exists()
+
+
+def save_client(raw: bytes) -> None:
+    """Validate and store an OAuth client file downloaded from Google Cloud."""
+    import json
+
+    try:
+        data = json.loads(raw)
+    except ValueError as exc:
+        raise PublishError("That file is not valid JSON. Download the OAuth client file again.") from exc
+    conf = data.get("installed") or data.get("web") if isinstance(data, dict) else None
+    if not conf or not conf.get("client_id") or not conf.get("client_secret"):
+        raise PublishError("This is not an OAuth client file. Create a 'Desktop app' OAuth client and download it.")
+    client_path().parent.mkdir(parents=True, exist_ok=True)
+    client_path().write_bytes(raw)
+
+
+def _flow(redirect_uri: str):
+    import os
+
+    from google_auth_oauthlib.flow import Flow
+
+    os.environ.setdefault("OAUTHLIB_INSECURE_TRANSPORT", "1")  # callback is plain http on localhost
+    return Flow.from_client_secrets_file(str(client_path()), SCOPES, redirect_uri=redirect_uri)
+
+
+def start_auth(redirect_uri: str) -> str:
+    """Return Google's consent URL for the browser to open."""
+    if not has_client():
+        raise PublishError("Upload your client_secret.json first.")
+    flow = _flow(redirect_uri)
+    url, state = flow.authorization_url(access_type="offline", prompt="consent", include_granted_scopes="true")
+    _pending[state] = flow
+    return url
+
+
+def finish_auth(state: str, code: str) -> None:
+    flow = _pending.pop(state, None)
+    if flow is None:
+        raise PublishError("This sign-in link expired. Click Connect YouTube again.")
+    try:
+        flow.fetch_token(code=code)
+    except Exception as exc:
+        raise PublishError(f"Google sign-in failed: {exc}") from exc
+    token_path().parent.mkdir(parents=True, exist_ok=True)
+    token_path().write_text(flow.credentials.to_json(), encoding="utf-8")
+
+
+def disconnect() -> None:
+    token_path().unlink(missing_ok=True)
+
+
 def _service():
     if not is_authorized():
         raise PublishError("YouTube is not connected. Run: python -m app.cli auth-youtube --client-secrets client_secret.json")

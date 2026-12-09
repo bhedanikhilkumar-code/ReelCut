@@ -37,6 +37,18 @@
   <h1>Reel<span>Cut</span> ✂️</h1>
   <p class="sub">Long YouTube video → vertical Shorts with Hindi / Gujarati / English captions.</p>
 
+  <section class="card" id="yt">
+    <h3 style="margin-top:0">YouTube channel</h3>
+    <p id="ytStatus">Checking...</p>
+    <div id="ytClientBox" class="hidden">
+      <label>Step 1: upload your client_secret.json (see the README)</label>
+      <input id="ytClient" type="file" accept=".json" />
+    </div>
+    <button type="button" id="ytConnect" class="hidden">Connect YouTube</button>
+    <button type="button" id="ytDisconnect" class="hidden">Disconnect</button>
+    <p class="err" id="ytErr"></p>
+  </section>
+
   <section class="card" id="form">
     <div class="tabs">
       <button id="tabLink" class="active" type="button">YouTube link</button>
@@ -155,6 +167,26 @@ $("musicFile").onchange = async () => {
   if (res.ok) loadMusic((await res.json()).name); else $("formErr").textContent = "Music upload failed";
 };
 loadMusic();
+
+async function loadYouTube() {
+  const st = await (await fetch("/youtube/status")).json();
+  $("ytStatus").textContent = st.connected ? "Connected ✓ Finished clips get a Publish button."
+    : st.has_client ? "Step 2: click Connect YouTube and sign in with your channel's Google account."
+    : "Not connected. Connect once to publish clips straight to YouTube Shorts.";
+  $("ytClientBox").classList.toggle("hidden", st.connected || st.has_client);
+  $("ytConnect").classList.toggle("hidden", st.connected || !st.has_client);
+  $("ytDisconnect").classList.toggle("hidden", !st.connected);
+}
+$("ytClient").onchange = async () => {
+  const f = $("ytClient").files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("file", f);
+  const res = await fetch("/youtube/client", { method:"POST", body: fd });
+  $("ytErr").textContent = res.ok ? "" : (await res.json()).detail;
+  loadYouTube();
+};
+$("ytConnect").onclick = () => { location.href = "/youtube/connect"; };
+$("ytDisconnect").onclick = async () => { await fetch("/youtube/disconnect", { method:"POST" }); loadYouTube(); };
+loadYouTube();
 
 function show(id){ $(id).classList.remove("hidden"); } function hide(id){ $(id).classList.add("hidden"); }
 

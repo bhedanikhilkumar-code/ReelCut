@@ -120,7 +120,7 @@ def publish_clip(job_id: str, n: int, body: PublishRequest) -> Job:
     if n < 0 or n >= len(job.clips):
         raise HTTPException(404, "No such clip")
     if not publisher.is_authorized():
-        raise HTTPException(409, "YouTube is not connected; run `python -m app.cli auth-youtube` first")
+        raise HTTPException(409, "YouTube is not connected yet. Use Connect YouTube at the top of the page.")
     clip = job.clips[n]
     try:
         result = publisher.upload_short(
