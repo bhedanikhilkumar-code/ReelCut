@@ -81,17 +81,18 @@ Open the folder in a terminal, run `docker compose up`, then open **http://local
 
 ## Post directly to YouTube (optional)
 
-ReelCut can upload clips to your own channel with one click. This needs a free one-time setup with Google:
+ReelCut can upload clips to your own channel with one click. Set it up once (about 5 minutes):
 
-1. Go to [console.cloud.google.com](https://console.cloud.google.com/), create a project, and turn on **YouTube Data API v3**.
-2. Under **Credentials**, create an **OAuth client ID** of type **Desktop app** and download the file. Rename it to `client_secret.json` and put it in the ReelCut folder.
-3. In the ReelCut folder, open a terminal (Windows: type `cmd` in the folder's address bar) and run:
-   ```
-   .venv\Scripts\python -m app.cli auth-youtube --client-secrets client_secret.json
-   ```
-   (Mac/Linux: `.venv/bin/python -m app.cli auth-youtube --client-secrets client_secret.json`. This step currently needs the ZIP/Python version.)
-   Sign in with your YouTube account in the browser window that opens.
-4. Done! Each finished clip now has a **Publish to YouTube** button.
+**A. Get your Google key file**
+1. Open [console.cloud.google.com](https://console.cloud.google.com/) and create a new project (any name, like "ReelCut").
+2. Search for **YouTube Data API v3** and click **Enable**.
+3. Go to **APIs & Services → OAuth consent screen**: choose **External**, fill in the app name and your email, and under **Test users** add the Gmail you use for YouTube.
+4. Go to **Credentials → Create credentials → OAuth client ID**, choose **Desktop app**, then click **Download JSON**.
+
+**B. Connect inside ReelCut**
+1. At the top of the ReelCut page, in the **YouTube channel** box, upload that JSON file.
+2. Click **Connect YouTube** and sign in with your channel's Google account. If Google says the app isn't verified, click **Continue** (it's your own app).
+3. You'll see **Connected ✓**. Every finished clip now has a **Publish to YouTube** button.
 
 Clips upload as **private** first, so you can check them in YouTube Studio before making them public.
 
@@ -101,6 +102,7 @@ Clips upload as **private** first, so you can check them in YouTube Studio befor
 
 | Problem | Fix |
 |---|---|
+| Google says "Access blocked" | Add your Gmail under **Test users** on the OAuth consent screen (step A3) |
 | "Windows protected your PC" | Click **More info** → **Run anyway** |
 | "Python is not installed" | Reinstall Python and tick **Add Python to PATH** |
 | "FFmpeg is missing" | Windows: run `start.bat` again. Mac: `brew install ffmpeg` |

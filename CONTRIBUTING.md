@@ -60,6 +60,10 @@ Run `python -m app.cli -h` for every flag.
 | GET | `/jobs/{id}/clips/{n}/srt` | Download subtitles |
 | POST / GET | `/music` | Upload a music track / list tracks; pass `"music": "name.mp3"` in job options |
 | POST | `/jobs/{id}/clips/{n}/publish` | Upload a clip to YouTube Shorts: `{"privacy": "private"}` |
+| GET | `/youtube/status` | `{connected, has_client}` |
+| POST | `/youtube/client` | Upload the OAuth client JSON (Desktop app) |
+| GET | `/youtube/connect` → `/youtube/callback` | Google sign-in (loopback redirect to 127.0.0.1, PKCE) |
+| POST | `/youtube/disconnect` | Remove the saved token |
 | GET | `/health` | Health + FFmpeg check |
 
 ## Configuration

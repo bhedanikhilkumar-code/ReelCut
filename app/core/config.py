@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_prefix="REELCUT_")
 
     app_name: str = "ReelCut"
-    version: str = "0.2.0"
+    version: str = "0.3.0"
     storage_dir: Path = Path("storage")
     whisper_model: str = "small"
     default_language: str = "hi"  # hi, gu, en
