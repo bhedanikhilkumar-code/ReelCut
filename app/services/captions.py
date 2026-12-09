@@ -1,10 +1,14 @@
 """Caption builders: word-by-word ASS subtitles (several styles) and SRT export."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Literal
 
 from app.services.transcriber import Transcript, Word
+
+# Nirmala UI ships with Windows and covers Hindi, Gujarati and Latin text.
+DEFAULT_FONT = "Nirmala UI" if sys.platform == "win32" else "Noto Sans"
 
 CaptionStyle = Literal["karaoke", "boxed", "minimal"]
 CaptionPosition = Literal["bottom", "middle", "top"]
@@ -75,7 +79,7 @@ def build_ass(
     height: int = 1920,
     style: CaptionStyle = "karaoke",
     position: CaptionPosition = "bottom",
-    font: str = "Noto Sans",
+    font: str = DEFAULT_FONT,
     font_size: int = 78,
     max_words: int = 3,
     title: str | None = None,
