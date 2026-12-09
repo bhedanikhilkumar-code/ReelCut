@@ -1,0 +1,94 @@
+# Contributing to ReelCut
+
+Thanks for helping! This file is for developers. If you just want to make Shorts, read the [README](README.md).
+
+## How it works
+Download (yt-dlp) → transcribe (faster-whisper, word timestamps) → pick highlights (heuristic + audio energy, optional LLM) → find faces (OpenCV) → render (FFmpeg: crop/card layout, captions, music) → title, description, hashtags → optional YouTube upload.
+
+Full design and the feature-parity table with other open-source clippers: [docs/PIPELINE.md](docs/PIPELINE.md).
+
+## Project layout
+```
+app/
+  main.py              FastAPI app factory, serves the web UI at /
+  cli.py               command line (python -m app.cli)
+  pipeline.py          runs a job end to end
+  api/jobs.py          /jobs, /jobs/playlist, /jobs/upload, /music routes
+  core/                config (env vars), models, job store
+  services/            downloader, transcriber, selector, audio, faces,
+                       captions, renderer, llm, ai_picker, metadata, publisher
+  static/index.html    the web UI (plain HTML + JS, no build step)
+tests/                 pytest suite
+docs/PIPELINE.md       architecture notes
+```
+
+## Dev setup
+Needs Python 3.11+ and FFmpeg on your `PATH`.
+```bash
+git clone https://github.com/bhedanikhilkumar-code/ReelCut.git && cd ReelCut
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt pytest
+uvicorn app.main:app --reload
+```
+Interactive API docs: http://localhost:8000/docs
+
+## Tests
+```bash
+pytest -q
+```
+All tests must pass before you push. CI (GitHub Actions, `.github/workflows/ci.yml`) runs them on every push and PR. Tests never hit the network: downloads, Whisper, LLM and YouTube calls are mocked.
+
+## CLI
+```bash
+python -m app.cli "https://youtu.be/VIDEO_ID" -n 3 -l hi -a 9:16 -c karaoke -o out/
+python -m app.cli talk.mp4 --layout card --captions boxed --music lofi.mp3
+python -m app.cli "https://www.youtube.com/playlist?list=PL..." --max-videos 5
+python -m app.cli auth-youtube --client-secrets client_secret.json
+python -m app.cli talk.mp4 --publish private
+```
+Run `python -m app.cli -h` for every flag.
+
+## API
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/jobs` | Start from a YouTube link: `{"url": "...", "clips": 3, "language": "hi"}` |
+| POST | `/jobs/upload` | Multipart `file` + `options` (JSON) |
+| POST | `/jobs/playlist` | One job per video: `{"url": "...list=...", "max_videos": 5}` |
+| GET | `/jobs/{id}` | Status, progress, suggested clips |
+| POST | `/jobs/{id}/render` | Render suggested clips, or send edited `clips: [{start, end, title}]` |
+| GET | `/jobs/{id}/clips/{n}/video` | Download MP4 |
+| GET | `/jobs/{id}/clips/{n}/srt` | Download subtitles |
+| POST / GET | `/music` | Upload a music track / list tracks; pass `"music": "name.mp3"` in job options |
+| POST | `/jobs/{id}/clips/{n}/publish` | Upload a clip to YouTube Shorts: `{"privacy": "private"}` |
+| GET | `/health` | Health + FFmpeg check |
+
+## Configuration
+Environment variables (or a `.env` file):
+
+| Variable | Default | Notes |
+|---|---|---|
+| `REELCUT_STORAGE_DIR` | `storage` | Where jobs, clips, music and the YouTube token live |
+| `REELCUT_WHISPER_MODEL` | `small` | `tiny`, `base`, `small`, `medium`, `large-v3` |
+| `REELCUT_DEFAULT_LANGUAGE` | `hi` | `hi`, `gu`, `en` or `auto` |
+| `REELCUT_LLM_BASE_URL` | – | e.g. `http://localhost:11434/v1` for Ollama |
+| `REELCUT_LLM_API_KEY` | – | Needed for hosted APIs |
+| `REELCUT_LLM_MODEL` | `qwen2.5:7b` | Any chat model |
+
+## Commit and PR rules
+- One logical change per commit, using [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `build:`, `refactor:`, with a short body saying what and why.
+- Add or update tests with every feature or fix.
+- Keep user-facing docs in `README.md` simple (no code); put developer details here.
+- Open PRs as drafts until CI is green.
+
+## Roadmap
+Done: YouTube / playlist / file input, Whisper captions (Hindi, Gujarati, English), heuristic + audio + LLM highlight picking, face-tracked crop and card layout, 9:16 / 4:5 / 1:1, caption styles, hook title, SRT, auto metadata, review step, jobs API, web UI, CLI, Docker, music bed with auto-ducking, YouTube Shorts publish.
+
+Ideas (PRs welcome):
+- [ ] Instagram Reels publish
+- [ ] Hosted demo / one-click deploy
+- [ ] Windows installer (bundled Python + FFmpeg)
+- [ ] B-roll and emoji overlays
+- [ ] Speaker diarization for podcasts
+
+## License
+By contributing you agree your code is released under the MIT License.
