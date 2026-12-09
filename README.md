@@ -55,12 +55,32 @@ Open the folder in a terminal, run `docker compose up`, then open **http://local
 
 ## How to make Shorts
 
-1. **Add your video**
-   - **YouTube link** tab: paste a video link, or a playlist link (ReelCut takes the first 5 videos).
-   - **Upload file** tab: choose a video from your computer.
-2. **Choose settings** (the defaults are fine to start)
+1. **Add your video**: paste a YouTube link in the big box (or tap **Paste**), or drag a video file onto it / click **browse files**.
+   A playlist link is spotted automatically; choose how many of its videos to use (3, 5 or 10).
+2. **Pick the basics**: **Language** (Auto, हिंदी, ગુજરાતી, English), **Format** and **How many clips**.
+   - **9:16** for Shorts, Reels and Stories. **4:5** for Instagram feed. **1:1** square.
+3. **More settings** (optional, ReelCut remembers your choices next time)
    | Setting | What it means |
    |---|---|
+   | Caption style | Tap a preview: **Karaoke** highlights each word, **Boxed** puts text on a dark box, **Minimal** is plain text, or **No captions** |
+   | Caption position / size | Where the captions sit and how big they are |
+   | Framing | **Auto** follows the speaker's face. **Blurred background card** fits the whole video. **Centre crop** cuts the middle |
+   | Clip length | Shortest and longest clip in seconds. Shorts must be **60 seconds or less** |
+   | Background music | Pick a song, or tap **＋** to add one. The slider sets how loud it is |
+   | Hook title on top | A big catchy headline for the first seconds |
+   | Let me check clips first | Change start/end times and titles, or untick clips you don't want, before they are made |
+   Tap **Reset to defaults** anytime.
+4. Click **Make Shorts**. You'll see each step: Download → Listen → Pick moments → Make clips.
+   A 10-minute video usually takes a few minutes; the very first run also downloads the speech model.
+   If something fails, ReelCut tells you why in plain words and gives a **Try again** button.
+5. **Get your clips**: the best one is marked **⭐ Best moment**. For each clip you can
+   download the **Video**, copy the **Caption** (title + hashtags) in one tap, get **Subtitles (.srt)**,
+   or post it to YouTube or Instagram. **Download all** saves every clip.
+6. Your past videos are listed under **Recent**; click one to open it again.
+
+Tip: the 🌓 button at the top switches between light and dark mode.
+
+---|---|
    | Language | Language spoken in the video. Not sure? Pick **Auto detect** |
    | Clips | How many Shorts you want (1 to 10) |
    | Min sec / Max sec | Shortest and longest clip length. Shorts must be **60 seconds or less** |
@@ -90,9 +110,9 @@ ReelCut can upload clips to your own channel with one click. Set it up once (abo
 4. Go to **Credentials → Create credentials → OAuth client ID**, choose **Desktop app**, then click **Download JSON**.
 
 **B. Connect inside ReelCut**
-1. At the top of the ReelCut page, in the **YouTube channel** box, upload that JSON file.
+1. Click **Accounts** at the top right of ReelCut. In the **YouTube Shorts** card, click **Upload client_secret.json** and choose that file.
 2. Click **Connect YouTube** and sign in with your channel's Google account. If Google says the app isn't verified, click **Continue** (it's your own app).
-3. You'll see **Connected ✓**. Every finished clip now has a **Publish to YouTube** button.
+3. The card shows **Connected** and the dot next to Accounts turns green. Every finished clip has a **Publish to YouTube** button (uploads as Private).
 
 Clips upload as **private** first, so you can check them in YouTube Studio before making them public.
 
@@ -110,8 +130,8 @@ You need an Instagram **Professional account** (Business or Creator) that is **l
 4. Click **Generate Access Token**, log in, choose your Page and Instagram account, then copy the token.
 
 **B. Connect inside ReelCut**
-1. In the **Instagram account** box at the top of the page, paste the token and click **Connect Instagram**.
-2. You'll see **Connected ✓ @yourname**. Every finished clip now has a **Publish to Instagram Reels** button.
+1. Click **Accounts** at the top right. In the **Instagram Reels** card, paste the token and click **Connect Instagram**.
+2. The card shows **Connected** and **Posting as @yourname**. Every finished clip has a **Post as Reel** button.
 3. Click it and confirm. Uploading takes 1 to 2 minutes, then the button turns into an **On Instagram** link to your new Reel.
 
 Tip: for your first try, post a short, safe test clip.

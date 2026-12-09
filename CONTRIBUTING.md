@@ -51,6 +51,7 @@ Run `python -m app.cli -h` for every flag.
 ## API
 | Method | Path | What it does |
 |---|---|---|
+| GET | `/jobs?limit=10` | Recent jobs, newest first (web UI "Recent") |
 | POST | `/jobs` | Start from a YouTube link: `{"url": "...", "clips": 3, "language": "hi"}` |
 | POST | `/jobs/upload` | Multipart `file` + `options` (JSON) |
 | POST | `/jobs/playlist` | One job per video: `{"url": "...list=...", "max_videos": 5}` |
@@ -82,6 +83,9 @@ Environment variables (or a `.env` file):
 | `REELCUT_LLM_API_KEY` | – | Needed for hosted APIs |
 | `REELCUT_LLM_MODEL` | `qwen2.5:7b` | Any chat model |
 | `REELCUT_PUBLIC_URL` | – | Only for Instagram Login tokens: public address of this server so Meta can fetch clips |
+
+## Web UI notes
+`app/static/index.html` is a single dependency-free page (no build step). Settings are kept in `localStorage` (`rc-settings`), theme in `rc-theme`. Accounts live in a slide-over drawer; publish actions use a `<dialog>` confirm and toasts. `tests/test_recent_jobs.py` guards that the account loaders run at boot.
 
 ## Instagram publishing notes
 `app/services/instagram.py` follows Meta's Content Publishing flow: REELS container → upload → poll `status_code` → `media_publish` → permalink.
