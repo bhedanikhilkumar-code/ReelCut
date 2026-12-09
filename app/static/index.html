@@ -2,295 +2,732 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>ReelCut – Long video to Shorts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<title>ReelCut – Long video to Shorts &amp; Reels</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>" />
 <style>
-  :root { --bg:#0f1115; --card:#171a21; --line:#262a35; --text:#e8eaf0; --muted:#8a90a2; --accent:#ffcc00; }
+  :root {
+    --bg:#0c0d11; --bg2:#12141a; --card:#171a22; --card2:#1d2029; --line:#2a2e3a;
+    --text:#eef0f5; --muted:#949ab0; --accent:#ffcc00; --accent-ink:#141414;
+    --ok:#3ddc97; --warn:#ffb020; --bad:#ff6470; --yt:#ff3b3b; --ig:#e1306c;
+    --r:16px; --r-sm:10px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --bg:#f5f6fa; --bg2:#eceef4; --card:#ffffff; --card2:#f3f4f8; --line:#dfe2ea;
+    --text:#151821; --muted:#5e6478; --accent:#f5b800; --shadow:0 8px 24px rgba(20,24,40,.08);
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,"Noto Sans",sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:880px; margin:0 auto; padding:28px 16px 60px; }
-  h1 { margin:0 0 4px; font-size:28px; } h1 span { color:var(--accent); }
-  p.sub { margin:0 0 24px; color:var(--muted); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
-  .tabs { display:flex; gap:8px; margin-bottom:12px; }
-  .tabs button { flex:1; }
-  input, select { width:100%; padding:10px 12px; background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:10px; font-size:15px; }
-  label { font-size:13px; color:var(--muted); display:block; margin:10px 0 4px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
-  button { padding:11px 16px; border:0; border-radius:10px; font-weight:600; font-size:15px; cursor:pointer; background:#262a35; color:var(--text); }
-  button.primary { background:var(--accent); color:#111; width:100%; margin-top:14px; }
-  button.active { outline:2px solid var(--accent); }
-  .bar { height:10px; background:#0f1115; border-radius:99px; overflow:hidden; border:1px solid var(--line); }
-  .bar > div { height:100%; width:0; background:var(--accent); transition:width .4s; }
-  .clips { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; }
-  .clip video { width:100%; border-radius:10px; background:#000; }
-  .clip h3 { font-size:15px; margin:8px 0 4px; }
-  .tags { color:var(--muted); font-size:13px; }
-  .row { display:flex; gap:8px; } .row > * { flex:1; }
-  a.dl { color:var(--accent); font-size:14px; margin-right:12px; }
-  .err { color:#ff6b6b; }
-  .hidden { display:none; }
+  html { scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans",sans-serif; background:var(--bg); color:var(--text); }
+  a { color:inherit; }
+  button, input, select { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .hidden { display:none !important; }
+  .muted { color:var(--muted); }
+  .small { font-size:13px; }
+
+  /* top bar */
+  header.top { position:sticky; top:0; z-index:20; backdrop-filter:blur(12px); background:color-mix(in srgb, var(--bg) 82%, transparent); border-bottom:1px solid var(--line); }
+  header.top .in { max-width:1080px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:10px; }
+  .logo { font-weight:800; font-size:20px; letter-spacing:-.3px; display:flex; align-items:center; gap:8px; text-decoration:none; }
+  .logo b { color:var(--accent); }
+  .spacer { flex:1; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-size:13px; font-weight:600; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); }
+  .dot.on { background:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+  .iconbtn { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+
+  main { max-width:1080px; margin:0 auto; padding:24px 16px 80px; }
+  .hero { text-align:center; padding:18px 0 8px; }
+  .hero h1 { font-size:clamp(26px, 5vw, 42px); line-height:1.1; margin:0 0 8px; letter-spacing:-.8px; }
+  .hero h1 span { background:linear-gradient(90deg, var(--accent), #ff7a59); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { margin:0 auto 22px; max-width:560px; }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; box-shadow:var(--shadow); }
+  .stack > * + * { margin-top:16px; }
+
+  /* source box */
+  .source { max-width:760px; margin:0 auto; }
+  .drop { position:relative; border:2px dashed var(--line); border-radius:var(--r); padding:8px; transition:border-color .2s, background .2s; }
+  .drop.drag { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
+  .urlrow { display:flex; gap:8px; }
+  .urlrow input { flex:1; min-width:0; padding:14px 16px; font-size:16px; border-radius:12px; border:1px solid var(--line); background:var(--bg2); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 18px; border-radius:12px; border:1px solid var(--line); background:var(--card2); font-weight:650; cursor:pointer; white-space:nowrap; text-decoration:none; }
+  .btn:hover { filter:brightness(1.08); }
+  .btn:disabled { opacity:.55; cursor:not-allowed; filter:none; }
+  .btn.primary { background:var(--accent); color:var(--accent-ink); border-color:transparent; }
+  .btn.ghost { background:transparent; }
+  .btn.yt { background:var(--yt); color:#fff; border-color:transparent; }
+  .btn.ig { background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af); color:#fff; border-color:transparent; }
+  .btn.sm { padding:8px 12px; font-size:13px; border-radius:10px; }
+  .btn.block { width:100%; }
+  .hint { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 6px 2px; font-size:13px; color:var(--muted); }
+  .linklike { background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; background:var(--card2); border:1px solid var(--line); font-size:12px; font-weight:600; }
+  .file-chosen { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:var(--bg2); border:1px solid var(--line); }
+  .file-chosen .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+
+  /* quick settings */
+  .quick { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:16px; text-align:left; }
+  .field label, .lbl { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin:0 0 6px; }
+  .seg { display:flex; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px; }
+  .seg button { flex:1; border:0; background:transparent; padding:8px 6px; border-radius:9px; cursor:pointer; font-weight:600; font-size:13px; color:var(--muted); }
+  .seg button[aria-pressed="true"] { background:var(--card); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .stepper { display:flex; align-items:center; background:var(--bg2); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .stepper button { width:42px; height:40px; border:0; background:transparent; cursor:pointer; font-size:18px; }
+  .stepper output { flex:1; text-align:center; font-weight:700; }
+  select, input[type=number], input[type=text], input[type=password], input:not([type]) { width:100%; padding:10px 12px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; }
+
+  details.more { margin-top:14px; border-top:1px solid var(--line); padding-top:10px; text-align:left; }
+  details.more > summary { cursor:pointer; font-weight:650; list-style:none; display:flex; align-items:center; gap:8px; padding:6px 0; }
+  details.more > summary::-webkit-details-marker { display:none; }
+  details.more > summary::before { content:"▸"; transition:transform .2s; }
+  details.more[open] > summary::before { transform:rotate(90deg); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-top:10px; }
+  .styles { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .style-tile { border:1px solid var(--line); border-radius:12px; background:#111; color:#fff; padding:14px 6px 8px; cursor:pointer; text-align:center; font-size:12px; }
+  .style-tile[aria-pressed="true"] { outline:2px solid var(--accent); }
+  .style-tile .sample { font-weight:800; font-size:15px; display:block; margin-bottom:6px; min-height:24px; }
+  .style-tile .name { display:block; }
+  .s-karaoke .sample em { color:var(--accent); font-style:normal; }
+  .s-boxed .sample span { background:rgba(0,0,0,.85); display:inline-block; padding:1px 6px; border-radius:4px; border:1px solid #444; }
+  .s-minimal .sample { font-weight:500; }
+  .toggle { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--bg2); border:1px solid var(--line); cursor:pointer; }
+  .toggle span { flex:1; } .toggle small { display:block; color:var(--muted); }
+  .cta { margin-top:18px; }
+  .cta .btn { width:100%; padding:16px; font-size:17px; }
+  .err { color:var(--bad); font-size:14px; margin:8px 0 0; min-height:0; }
+
+  /* progress */
+  .steps { display:flex; gap:6px; margin:14px 0 12px; }
+  .step { flex:1; text-align:center; font-size:12px; color:var(--muted); }
+  .step i { display:block; height:6px; border-radius:99px; background:var(--line); margin-bottom:6px; overflow:hidden; position:relative; }
+  .step.done i { background:var(--ok); }
+  .step.now i { background:var(--accent); }
+  .step.now i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); animation:shine 1.2s infinite; }
+  .step.now { color:var(--text); font-weight:700; }
+  @keyframes shine { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+  .prog-head { display:flex; align-items:center; gap:10px; }
+  .prog-head h2 { margin:0; font-size:18px; flex:1; }
+  .spinner { width:20px; height:20px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .bar { height:8px; background:var(--bg2); border-radius:99px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg, var(--accent), #ff7a59); transition:width .5s; }
+  .failbox { margin-top:12px; padding:12px; border-radius:12px; background:color-mix(in srgb, var(--bad) 12%, transparent); border:1px solid color-mix(in srgb, var(--bad) 40%, transparent); }
+
+  /* playlist */
+  .plist { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+  .plist button { flex:0 0 auto; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .plist button[aria-pressed="true"] { border-color:var(--accent); }
+
+  /* review */
+  .rv { display:grid; grid-template-columns:auto 1fr; gap:12px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--bg2); }
+  .rv.off { opacity:.5; }
+  .rv .times { display:flex; gap:8px; align-items:end; flex-wrap:wrap; }
+  .rv .times > div { width:110px; }
+  .rv .quote { font-size:13px; color:var(--muted); margin:8px 0 0; max-height:4.5em; overflow:auto; }
+
+  /* results */
+  .res-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:28px 0 12px; }
+  .res-head h2 { margin:0; font-size:22px; flex:1; }
+  .clips { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:18px; }
+  .clip { padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .phone { position:relative; border-radius:14px; overflow:hidden; background:#000; }
+  .phone video { width:100%; display:block; aspect-ratio:var(--ar, 9 / 16); max-height:540px; object-fit:contain; background:#000; }
+  .badge { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.7); color:#fff; font-size:12px; font-weight:700; padding:4px 9px; border-radius:99px; }
+  .badge.best { background:var(--accent); color:var(--accent-ink); }
+  .dur { left:auto; right:10px; }
+  .clip h3 { margin:0; font-size:16px; line-height:1.3; }
+  .tags { color:var(--muted); font-size:13px; margin:0; word-break:break-word; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .actions .full { grid-column:1 / -1; }
+  .done-link { display:flex; align-items:center; justify-content:center; gap:6px; padding:9px; border-radius:10px; font-weight:650; font-size:13px; background:color-mix(in srgb, var(--ok) 14%, transparent); color:var(--ok); text-decoration:none; }
+
+  /* recent */
+  .recent { margin-top:36px; }
+  .recent h2 { font-size:16px; margin:0 0 10px; }
+  .rlist { display:grid; gap:8px; }
+  .ritem { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); cursor:pointer; text-align:left; width:100%; }
+  .ritem .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+
+  /* drawer */
+  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:40; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px, 100%); background:var(--bg); border-left:1px solid var(--line); z-index:41; padding:18px; overflow:auto; transform:translateX(100%); transition:transform .25s ease; }
+  .drawer.open { transform:none; }
+  .drawer h2 { margin:0; font-size:20px; flex:1; }
+  .acct-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .acct-head h3 { margin:0; font-size:16px; flex:1; }
+  .status { font-size:12px; font-weight:700; padding:3px 9px; border-radius:99px; background:var(--card2); color:var(--muted); }
+  .status.on { background:color-mix(in srgb, var(--ok) 16%, transparent); color:var(--ok); }
+  .drawer details summary { cursor:pointer; font-size:13px; color:var(--muted); margin:8px 0; }
+  ol.how { padding-left:18px; margin:6px 0 10px; font-size:13px; color:var(--muted); }
+
+  /* modal + toast */
+  dialog { border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--text); padding:20px; width:min(420px, 92vw); }
+  dialog::backdrop { background:rgba(0,0,0,.55); }
+  dialog h3 { margin:0 0 6px; }
+  dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+  #toasts { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:60; display:grid; gap:8px; width:min(440px, 92vw); }
+  .toast { padding:12px 14px; border-radius:12px; background:var(--card2); border:1px solid var(--line); box-shadow:var(--shadow); font-weight:600; animation:up .25s ease; }
+  .toast.bad { border-color:var(--bad); } .toast.ok { border-color:var(--ok); }
+  @keyframes up { from { transform:translateY(10px); opacity:0; } }
+
+  @media (max-width:560px) {
+    .urlrow { flex-direction:column; }
+    .styles { grid-template-columns:repeat(2, 1fr); }
+    .pill .lbltext { display:none; }
+    .rv { grid-template-columns:1fr; }
+  }
 </style>
 </head>
 <body>
+<header class="top">
+  <div class="in">
+    <a class="logo" href="/" aria-label="ReelCut home">✂️ <span>Reel<b>Cut</b></span></a>
+    <div class="spacer"></div>
+    <button class="pill" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="drawer">
+      <span class="dot" id="ytDot" title="YouTube"></span><span class="dot" id="igDot" title="Instagram"></span>
+      <span class="lbltext">Accounts</span>
+    </button>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">🌓</button>
+  </div>
+</header>
+
 <main>
-  <h1>Reel<span>Cut</span> ✂️</h1>
-  <p class="sub">Long YouTube video → vertical Shorts with Hindi / Gujarati / English captions.</p>
+  <section class="hero">
+    <h1>Long video in. <span>Viral Shorts out.</span></h1>
+    <p class="muted">Paste a YouTube link or drop a video. ReelCut finds the best moments, frames them vertically and adds Hindi, Gujarati or English captions.</p>
+  </section>
+
+  <section class="card source" id="form" aria-label="Make Shorts">
+    <div class="drop" id="drop">
+      <div class="urlrow" id="linkBox">
+        <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="Paste a YouTube video or playlist link" aria-label="YouTube link" />
+        <button class="btn" id="pasteBtn" type="button">📋 Paste</button>
+      </div>
+      <div class="file-chosen hidden" id="fileBox">
+        <span aria-hidden="true">🎬</span><span class="name" id="fileName"></span>
+        <span class="muted small" id="fileSize"></span>
+        <button class="btn sm ghost" id="clearFile" type="button" aria-label="Remove file">✕</button>
+      </div>
+      <div class="hint">
+        <span id="srcHint">or drop a video file here · <button class="linklike" id="browseBtn" type="button">browse files</button></span>
+        <span class="chip hidden" id="plChip">📃 Playlist: first <select id="plMax" style="width:auto;padding:2px 6px;margin:0 4px"><option>3</option><option selected>5</option><option>10</option></select> videos</span>
+      </div>
+      <input id="file" type="file" accept=".mp4,.mov,.mkv,.webm,video/*" class="hidden" />
+    </div>
+
+    <div class="quick">
+      <div class="field"><span class="lbl" id="lblLang">Language</span>
+        <div class="seg" role="group" aria-labelledby="lblLang" data-key="language">
+          <button type="button" data-v="auto">Auto</button><button type="button" data-v="hi">हिंदी</button>
+          <button type="button" data-v="gu">ગુજરાતી</button><button type="button" data-v="en">English</button>
+        </div></div>
+      <div class="field"><span class="lbl" id="lblFmt">Format</span>
+        <div class="seg" role="group" aria-labelledby="lblFmt" data-key="aspect">
+          <button type="button" data-v="9:16" title="Shorts, Reels, Stories">▯ 9:16</button>
+          <button type="button" data-v="4:5" title="Instagram feed">▭ 4:5</button>
+          <button type="button" data-v="1:1" title="Square">◻ 1:1</button>
+        </div></div>
+      <div class="field"><span class="lbl" id="lblClips">How many clips</span>
+        <div class="stepper" role="group" aria-labelledby="lblClips">
+          <button type="button" id="clipsMinus" aria-label="Fewer clips">−</button>
+          <output id="clipsOut" aria-live="polite">3</output>
+          <button type="button" id="clipsPlus" aria-label="More clips">+</button>
+        </div></div>
+    </div>
+
+    <details class="more" id="more">
+      <summary>More settings <span class="muted small" id="moreSummary"></span></summary>
+      <span class="lbl" style="margin-top:12px">Caption style</span>
+      <div class="styles" role="group" aria-label="Caption style" data-key="caption_style">
+        <button type="button" class="style-tile s-karaoke" data-v="karaoke"><span class="sample">Word <em>by</em> word</span><span class="name">Karaoke</span></button>
+        <button type="button" class="style-tile s-boxed" data-v="boxed"><span class="sample"><span>Boxed</span></span><span class="name">Boxed</span></button>
+        <button type="button" class="style-tile s-minimal" data-v="minimal"><span class="sample">Simple text</span><span class="name">Minimal</span></button>
+        <button type="button" class="style-tile" data-v="none"><span class="sample">—</span><span class="name">No captions</span></button>
+      </div>
+      <div class="grid">
+        <div class="field"><label for="caption_position">Caption position</label>
+          <select id="caption_position"><option value="bottom">Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></div>
+        <div class="field"><label for="font_size">Caption size <span id="fsOut" class="muted"></span></label>
+          <input id="font_size" type="range" min="40" max="120" step="2" /></div>
+        <div class="field"><label for="layout">Framing</label>
+          <select id="layout"><option value="auto">Auto – follow the speaker's face</option><option value="card">Blurred background card</option><option value="crop">Centre crop</option></select></div>
+        <div class="field"><span class="lbl">Clip length (seconds)</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="min_len" type="number" min="5" max="120" aria-label="Shortest clip in seconds" />
+            <span class="muted">to</span>
+            <input id="max_len" type="number" min="10" max="180" aria-label="Longest clip in seconds" />
+          </div></div>
+        <div class="field"><label for="music">Background music</label>
+          <div style="display:flex;gap:8px"><select id="music"><option value="">None</option></select>
+          <button class="btn sm" type="button" id="musicAdd" title="Add a music file">＋</button></div>
+          <input id="musicFile" type="file" accept=".mp3,.m4a,.wav,.aac,.ogg" class="hidden" /></div>
+        <div class="field"><label for="music_volume">Music volume <span id="mvOut" class="muted"></span></label>
+          <input id="music_volume" type="range" min="0" max="0.5" step="0.02" /></div>
+      </div>
+      <div class="grid">
+        <label class="toggle"><input id="hook_title" type="checkbox" /><span>Hook title on top<small>Big headline for the first seconds</small></span></label>
+        <label class="toggle"><input id="review" type="checkbox" /><span>Let me check clips first<small>Edit start, end and titles before rendering</small></span></label>
+      </div>
+      <p class="small" style="margin:12px 0 0"><button class="linklike" id="resetBtn" type="button">Reset to defaults</button></p>
+    </details>
+
+    <div class="cta"><button class="btn primary" id="go" type="button">✂️ Make Shorts</button></div>
+    <p class="err" id="formErr" role="alert"></p>
+  </section>
+
+  <section class="card hidden" id="playlist" style="margin-top:18px">
+    <span class="lbl">Playlist videos</span><div class="plist" id="plList"></div>
+  </section>
+
+  <section class="card hidden" id="progress" style="margin-top:18px" aria-live="polite">
+    <div class="prog-head"><div class="spinner" id="spin"></div><h2 id="status">Starting…</h2><strong id="pct">0%</strong></div>
+    <div class="steps" id="steps">
+      <div class="step" data-s="downloading"><i></i>Download</div>
+      <div class="step" data-s="transcribing"><i></i>Listen</div>
+      <div class="step" data-s="selecting"><i></i>Pick moments</div>
+      <div class="step" data-s="rendering"><i></i>Make clips</div>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <p class="muted small" id="msg" style="margin:10px 0 0"></p>
+    <div class="failbox hidden" id="failBox">
+      <strong>Something went wrong.</strong>
+      <p class="small" id="failMsg" style="margin:6px 0 10px"></p>
+      <button class="btn sm" type="button" id="retryBtn">Try again</button>
+    </div>
+  </section>
+
+  <section class="hidden" id="review" style="margin-top:18px">
+    <div class="res-head"><h2>Check your clips</h2><span class="muted small">Untick a clip to skip it</span></div>
+    <div class="stack" id="reviewList"></div>
+    <div class="cta"><button class="btn primary" id="renderBtn" type="button">🎬 Make these clips</button></div>
+  </section>
+
+  <section class="hidden" id="results">
+    <div class="res-head"><h2 id="resTitle">Your Shorts are ready 🎉</h2>
+      <button class="btn sm" type="button" id="dlAll">⬇ Download all</button>
+      <button class="btn sm ghost" type="button" id="newBtn">＋ New video</button></div>
+    <div class="clips" id="clipGrid"></div>
+  </section>
+
+  <section class="recent hidden" id="recentBox">
+    <h2>Recent</h2><div class="rlist" id="recentList"></div>
+  </section>
+</main>
+
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="acct-head" style="margin-bottom:16px"><h2 id="drawerTitle">Accounts</h2>
+    <button class="iconbtn" id="closeDrawer" type="button" aria-label="Close">✕</button></div>
+  <p class="muted small" style="margin-top:0">Connect once, then post any clip with one tap. Your keys stay on this computer.</p>
 
   <section class="card" id="yt">
-    <h3 style="margin-top:0">YouTube channel</h3>
-    <p id="ytStatus">Checking...</p>
+    <div class="acct-head"><span aria-hidden="true">▶️</span><h3>YouTube Shorts</h3><span class="status" id="ytBadge">…</span></div>
+    <p class="small muted" id="ytStatus" style="margin:0 0 10px"></p>
     <div id="ytClientBox" class="hidden">
-      <label>Step 1: upload your client_secret.json (see the README)</label>
-      <input id="ytClient" type="file" accept=".json" />
+      <ol class="how"><li>Make a Google key file (steps in the README).</li><li>Upload it here.</li><li>Click Connect and sign in.</li></ol>
+      <button class="btn sm block" type="button" id="ytPick">⬆ Upload client_secret.json</button>
+      <input id="ytClient" type="file" accept=".json" class="hidden" />
     </div>
-    <button type="button" id="ytConnect" class="hidden">Connect YouTube</button>
-    <button type="button" id="ytDisconnect" class="hidden">Disconnect</button>
+    <button type="button" class="btn yt block hidden" id="ytConnect">Connect YouTube</button>
+    <button type="button" class="btn sm ghost block hidden" id="ytDisconnect">Disconnect</button>
     <p class="err" id="ytErr"></p>
   </section>
 
-  <section class="card" id="ig">
-    <h3 style="margin-top:0">Instagram account</h3>
-    <p id="igStatus">Checking...</p>
+  <section class="card" id="ig" style="margin-top:14px">
+    <div class="acct-head"><span aria-hidden="true">📸</span><h3>Instagram Reels</h3><span class="status" id="igBadge">…</span></div>
+    <p class="small muted" id="igStatus" style="margin:0 0 10px"></p>
     <div id="igBox" class="hidden">
-      <label>Access token (see the README)</label>
-      <input id="igToken" type="password" placeholder="Paste your token" />
-      <details><summary>Keep me connected for 60 days (optional)</summary>
-        <label>Meta App ID</label><input id="igAppId" />
-        <label>Meta App secret</label><input id="igAppSecret" type="password" />
+      <ol class="how"><li>Professional (Business/Creator) account linked to a Facebook Page.</li><li>Get a token from Graph API Explorer (steps in the README).</li><li>Paste it below.</li></ol>
+      <label class="lbl" for="igToken">Access token</label>
+      <input id="igToken" type="password" placeholder="Paste your token" autocomplete="off" />
+      <details><summary>Stay connected for 60 days (optional)</summary>
+        <label class="lbl" for="igAppId">Meta App ID</label><input id="igAppId" />
+        <label class="lbl" for="igAppSecret" style="margin-top:8px">Meta App secret</label><input id="igAppSecret" type="password" autocomplete="off" />
       </details>
-      <button type="button" id="igConnect">Connect Instagram</button>
+      <button type="button" class="btn ig block" id="igConnect" style="margin-top:10px">Connect Instagram</button>
     </div>
-    <button type="button" id="igDisconnect" class="hidden">Disconnect</button>
+    <button type="button" class="btn sm ghost block hidden" id="igDisconnect">Disconnect</button>
     <p class="err" id="igErr"></p>
   </section>
+</aside>
 
-  <section class="card" id="form">
-    <div class="tabs">
-      <button id="tabLink" class="active" type="button">YouTube link</button>
-      <button id="tabFile" type="button">Upload file</button>
-    </div>
-    <div id="linkBox"><input id="url" placeholder="YouTube video or playlist link" /></div>
-    <div id="fileBox" class="hidden"><input id="file" type="file" accept=".mp4,.mov,.mkv,.webm" /></div>
+<dialog id="confirmDlg">
+  <h3 id="cfTitle"></h3><p class="muted" id="cfBody" style="margin:0"></p>
+  <div class="row"><button class="btn" value="cancel" id="cfNo" type="button">Cancel</button><button class="btn primary" id="cfYes" type="button">OK</button></div>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
 
-    <div class="grid">
-      <div><label>Language</label><select id="language">
-        <option value="auto">Auto detect</option><option value="hi">Hindi</option>
-        <option value="gu">Gujarati</option><option value="en">English</option></select></div>
-      <div><label>Clips</label><input id="clips" type="number" min="1" max="10" value="3" /></div>
-      <div><label>Min sec</label><input id="min_len" type="number" value="20" /></div>
-      <div><label>Max sec</label><input id="max_len" type="number" value="60" /></div>
-      <div><label>Format</label><select id="aspect">
-        <option>9:16</option><option>4:5</option><option>1:1</option></select></div>
-      <div><label>Framing</label><select id="layout">
-        <option value="auto">Auto (follow face)</option><option value="card">Blurred card</option>
-        <option value="crop">Crop</option></select></div>
-      <div><label>Captions</label><select id="caption_style">
-        <option value="karaoke">Karaoke</option><option value="boxed">Boxed</option>
-        <option value="minimal">Minimal</option><option value="none">None</option></select></div>
-      <div><label>Caption position</label><select id="caption_position">
-        <option value="bottom">Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></div>
-      <div><label>Background music</label><select id="music"><option value="">None</option></select></div>
-      <div><label>Music volume</label><input id="music_volume" type="number" step="0.02" min="0" max="1" value="0.12" /></div>
-    </div>
-    <label>Add a music track (mp3 / m4a / wav)</label>
-    <input id="musicFile" type="file" accept=".mp3,.m4a,.wav,.aac,.ogg" />
-    <label><input id="hook_title" type="checkbox" checked style="width:auto" /> Hook title on top</label>
-    <label><input id="review" type="checkbox" style="width:auto" /> Let me review clips before rendering</label>
-    <button class="primary" id="go">Make Shorts</button>
-    <p class="err" id="formErr"></p>
-  </section>
-
-  <section class="card hidden" id="playlist"><h3>Playlist videos</h3><div id="plList"></div></section>
-  <section class="card hidden" id="progress">
-    <div class="row" style="justify-content:space-between"><strong id="status">Queued</strong><span id="pct" style="text-align:right">0%</span></div>
-    <p class="tags" id="msg"></p>
-    <div class="bar"><div id="barFill"></div></div>
-  </section>
-
-  <section class="card hidden" id="review">
-    <h2 style="margin-top:0;font-size:18px">Suggested clips</h2>
-    <div id="reviewList"></div>
-    <button class="primary" id="renderBtn">Render these clips</button>
-  </section>
-
-  <section class="hidden" id="results"><div class="clips" id="clipGrid"></div></section>
-</main>
 <script>
 const $ = (id) => document.getElementById(id);
-let mode = "link", jobId = null, timer = null;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const show = (id) => $(id).classList.remove("hidden");
+const hide = (id) => $(id).classList.add("hidden");
+const mmss = (s) => { s = Math.max(0, Number(s) || 0); const m = Math.floor(s / 60); return `${m}:${(s % 60).toFixed(1).padStart(4, "0")}`; };
+const parseTime = (v) => { v = String(v).trim(); if (v.includes(":")) { const [m, s] = v.split(":"); return Number(m) * 60 + Number(s); } return Number(v); };
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  let data = null; try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    const d = data && data.detail;
+    throw new Error(typeof d === "string" ? d : Array.isArray(d) ? d.map((e) => e.msg).join(", ") : `Request failed (${res.status})`);
+  }
+  return data;
+}
+const json = (body) => ({ method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
 
-$("tabLink").onclick = () => setMode("link");
-$("tabFile").onclick = () => setMode("file");
-function setMode(m) {
-  mode = m;
-  $("tabLink").classList.toggle("active", m === "link");
-  $("tabFile").classList.toggle("active", m === "file");
-  $("linkBox").classList.toggle("hidden", m !== "link");
-  $("fileBox").classList.toggle("hidden", m !== "file");
+function toast(text, kind = "") {
+  const t = document.createElement("div"); t.className = `toast ${kind}`; t.textContent = text;
+  $("toasts").appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+function confirmBox(title, body, yes = "OK") {
+  return new Promise((resolve) => {
+    $("cfTitle").textContent = title; $("cfBody").textContent = body; $("cfYes").textContent = yes;
+    const dlg = $("confirmDlg");
+    const done = (v) => { dlg.close(); resolve(v); };
+    $("cfYes").onclick = () => done(true); $("cfNo").onclick = () => done(false);
+    dlg.oncancel = () => resolve(false);
+    dlg.showModal();
+  });
 }
 
+/* ---------- theme ---------- */
+const savedTheme = localStorage.getItem("rc-theme");
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+else if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.dataset.theme = "light";
+$("themeBtn").onclick = () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = t; localStorage.setItem("rc-theme", t);
+};
+
+/* ---------- settings (remembered) ---------- */
+const DEFAULTS = { language:"auto", aspect:"9:16", clips:3, caption_style:"karaoke", caption_position:"bottom", font_size:78,
+  layout:"auto", min_len:20, max_len:60, music:"", music_volume:0.12, hook_title:true, review:false };
+let S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("rc-settings") || "{}") };
+const save = () => { localStorage.setItem("rc-settings", JSON.stringify(S)); summarize(); };
+
+function paint() {
+  document.querySelectorAll("[data-key]").forEach((g) => g.querySelectorAll("button[data-v]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.v === String(S[g.dataset.key])))));
+  $("clipsOut").textContent = S.clips;
+  for (const k of ["caption_position","layout","min_len","max_len","font_size","music_volume"]) $(k).value = S[k];
+  $("music").value = S.music || "";
+  $("hook_title").checked = S.hook_title; $("review").checked = S.review;
+  $("fsOut").textContent = S.font_size; $("mvOut").textContent = Math.round(S.music_volume * 100) + "%";
+  summarize();
+}
+function summarize() {
+  const styles = { karaoke:"Karaoke", boxed:"Boxed", minimal:"Minimal", none:"No captions" };
+  $("moreSummary").textContent = `· ${styles[S.caption_style]}, ${S.min_len}–${S.max_len}s${S.music ? ", music" : ""}${S.review ? ", review first" : ""}`;
+}
+document.querySelectorAll("[data-key]").forEach((g) => g.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  S[g.dataset.key] = b.dataset.v; paint(); save();
+}));
+$("clipsMinus").onclick = () => { S.clips = Math.max(1, S.clips - 1); paint(); save(); };
+$("clipsPlus").onclick = () => { S.clips = Math.min(10, S.clips + 1); paint(); save(); };
+for (const k of ["caption_position","layout"]) $(k).onchange = () => { S[k] = $(k).value; save(); };
+for (const k of ["min_len","max_len","font_size","music_volume"]) $(k).oninput = () => { S[k] = Number($(k).value); paint(); save(); };
+$("music").onchange = () => { S.music = $("music").value; save(); };
+$("hook_title").onchange = () => { S.hook_title = $("hook_title").checked; save(); };
+$("review").onchange = () => { S.review = $("review").checked; save(); };
+$("resetBtn").onclick = () => { S = { ...DEFAULTS }; paint(); save(); toast("Settings reset"); };
+
 function options() {
-  const o = {};
-  for (const k of ["language","aspect","layout","caption_style","caption_position"]) o[k] = $(k).value;
-  for (const k of ["clips","min_len","max_len"]) o[k] = Number($(k).value);
-  o.music = $("music").value || null; o.music_volume = Number($("music_volume").value);
-  o.hook_title = $("hook_title").checked; o.review = $("review").checked;
+  const o = { ...S }; o.music = S.music || null;
   return o;
 }
 
-$("go").onclick = async () => {
-  $("formErr").textContent = "";
-  let res;
-  try {
-    const isList = mode === "link" && /[?&]list=/.test($("url").value);
-    if (isList) {
-      res = await fetch("/jobs/playlist", { method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({ url: $("url").value.trim(), max_videos: 5, ...options() }) });
-      const pl = await res.json();
-      if (!res.ok) throw new Error(typeof pl.detail === "string" ? pl.detail : JSON.stringify(pl.detail));
-      $("plList").innerHTML = pl.jobs.map((j, i) =>
-        `<button type="button" class="plItem" data-id="${j.id}" style="display:block;width:100%;margin:4px 0">${i + 1}. ${j.title || j.source}</button>`).join("");
-      document.querySelectorAll("button.plItem").forEach((b) => b.onclick = () => {
-        jobId = b.dataset.id; show("progress"); hide("review"); hide("results"); poll();
-      });
-      show("playlist"); jobId = pl.jobs[0].id; show("progress"); hide("review"); hide("results"); poll();
-      return;
-    }
-    if (mode === "link") {
-      res = await fetch("/jobs", { method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({ url: $("url").value.trim(), ...options() }) });
-    } else {
-      const f = $("file").files[0];
-      if (!f) throw new Error("Choose a video file first");
-      const fd = new FormData(); fd.append("file", f); fd.append("options", JSON.stringify(options()));
-      res = await fetch("/jobs/upload", { method:"POST", body: fd });
-    }
-    const data = await res.json();
-    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
-    jobId = data.id; show("progress"); hide("review"); hide("results"); poll();
-  } catch (e) { $("formErr").textContent = e.message; }
+/* ---------- source: link or file ---------- */
+let pickedFile = null;
+const isPlaylist = (u) => /[?&]list=/.test(u) && !/[?&]v=/.test(u) || /youtube\.com\/playlist/.test(u);
+$("url").addEventListener("input", () => { $("plChip").classList.toggle("hidden", !isPlaylist($("url").value)); $("formErr").textContent = ""; });
+$("url").addEventListener("keydown", (e) => { if (e.key === "Enter") $("go").click(); });
+$("pasteBtn").onclick = async () => {
+  try { $("url").value = (await navigator.clipboard.readText()).trim(); $("url").dispatchEvent(new Event("input")); }
+  catch { $("url").focus(); toast("Press Ctrl+V to paste"); }
 };
-
-async function loadMusic(selected) {
-  const names = await (await fetch("/music")).json();
-  $("music").innerHTML = '<option value="">None</option>' + names.map((n) => `<option ${n===selected?"selected":""}>${n}</option>`).join("");
+$("browseBtn").onclick = () => $("file").click();
+$("file").onchange = () => $("file").files[0] && pickFile($("file").files[0]);
+function pickFile(f) {
+  if (!/\.(mp4|mov|mkv|webm)$/i.test(f.name)) { toast("Please choose an MP4, MOV, MKV or WEBM video", "bad"); return; }
+  pickedFile = f; $("fileName").textContent = f.name; $("fileSize").textContent = (f.size / 1048576).toFixed(0) + " MB";
+  hide("linkBox"); show("fileBox"); $("plChip").classList.add("hidden");
 }
+$("clearFile").onclick = () => { pickedFile = null; $("file").value = ""; hide("fileBox"); show("linkBox"); };
+const drop = $("drop");
+["dragenter","dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("drag"); }));
+["dragleave","drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("drag"); }));
+drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) pickFile(f); });
+
+/* ---------- music ---------- */
+async function loadMusic(selected) {
+  try {
+    const names = await api("/music");
+    $("music").innerHTML = '<option value="">None</option>' + names.map((n) => `<option>${esc(n)}</option>`).join("");
+    if (selected) S.music = selected;
+    if (!names.includes(S.music)) S.music = "";
+    paint();
+  } catch {}
+}
+$("musicAdd").onclick = () => $("musicFile").click();
 $("musicFile").onchange = async () => {
   const f = $("musicFile").files[0]; if (!f) return;
   const fd = new FormData(); fd.append("file", f);
-  const res = await fetch("/music", { method:"POST", body: fd });
-  if (res.ok) loadMusic((await res.json()).name); else $("formErr").textContent = "Music upload failed";
+  try { const r = await api("/music", { method:"POST", body: fd }); await loadMusic(r.name); save(); toast("Music added ✓", "ok"); }
+  catch (e) { toast(e.message, "bad"); }
 };
-loadMusic();
 
-async function loadYouTube() {
-  const st = await (await fetch("/youtube/status")).json();
-  $("ytStatus").textContent = st.connected ? "Connected ✓ Finished clips get a Publish button."
-    : st.has_client ? "Step 2: click Connect YouTube and sign in with your channel's Google account."
-    : "Not connected. Connect once to publish clips straight to YouTube Shorts.";
-  $("ytClientBox").classList.toggle("hidden", st.connected || st.has_client);
-  $("ytConnect").classList.toggle("hidden", st.connected || !st.has_client);
-  $("ytDisconnect").classList.toggle("hidden", !st.connected);
+/* ---------- start a job ---------- */
+let jobId = null, timer = null, lastStart = null, accounts = { yt:false, ig:false };
+$("go").onclick = start;
+async function start() {
+  $("formErr").textContent = "";
+  const url = $("url").value.trim();
+  if (!pickedFile && !url) { $("formErr").textContent = "Paste a YouTube link or choose a video first."; $("url").focus(); return; }
+  if (S.min_len >= S.max_len) { $("formErr").textContent = "Shortest clip must be less than longest clip."; $("more").open = true; return; }
+  const btn = $("go"); btn.disabled = true; btn.textContent = "Starting…";
+  try {
+    lastStart = { url, file: pickedFile };
+    if (pickedFile) {
+      const fd = new FormData(); fd.append("file", pickedFile); fd.append("options", JSON.stringify(options()));
+      btn.textContent = "Uploading video…";
+      openJob((await api("/jobs/upload", { method:"POST", body: fd })).id);
+    } else if (isPlaylist(url)) {
+      const pl = await api("/jobs/playlist", json({ url, max_videos: Number($("plMax").value), ...options() }));
+      renderPlaylist(pl.jobs); openJob(pl.jobs[0].id);
+    } else {
+      hide("playlist"); openJob((await api("/jobs", json({ url, ...options() }))).id);
+    }
+  } catch (e) { $("formErr").textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = "✂️ Make Shorts"; }
 }
-$("ytClient").onchange = async () => {
-  const f = $("ytClient").files[0]; if (!f) return;
-  const fd = new FormData(); fd.append("file", f);
-  const res = await fetch("/youtube/client", { method:"POST", body: fd });
-  $("ytErr").textContent = res.ok ? "" : (await res.json()).detail;
-  loadYouTube();
+$("retryBtn").onclick = start;
+$("newBtn").onclick = () => { hide("results"); hide("progress"); hide("review"); hide("playlist"); $("url").value = ""; $("clearFile").click(); scrollTo({ top:0 }); $("url").focus(); };
 
-async function loadInstagram() {
-  const st = await (await fetch("/instagram/status")).json();
-  $("igStatus").textContent = st.connected ? `Connected ✓ @${st.username}. Finished clips get a Publish to Instagram button.`
-    : "Not connected. Connect once to post clips as Reels.";
-  $("igBox").classList.toggle("hidden", st.connected);
-  $("igDisconnect").classList.toggle("hidden", !st.connected);
+function renderPlaylist(jobs) {
+  $("plList").innerHTML = jobs.map((j, i) =>
+    `<button type="button" class="btn sm" data-id="${esc(j.id)}" aria-pressed="${i === 0}">${i + 1}. ${esc(j.title || j.source)}</button>`).join("");
+  $("plList").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    $("plList").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    openJob(b.dataset.id);
+  });
+  show("playlist");
 }
-$("igConnect").onclick = async () => {
-  $("igErr").textContent = ""; $("igConnect").disabled = true; $("igConnect").textContent = "Connecting...";
-  const res = await fetch("/instagram/connect", { method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({ token: $("igToken").value, app_id: $("igAppId").value || null, app_secret: $("igAppSecret").value || null }) });
-  if (!res.ok) $("igErr").textContent = (await res.json()).detail;
-  $("igToken").value = ""; $("igAppSecret").value = "";
-  $("igConnect").disabled = false; $("igConnect").textContent = "Connect Instagram";
-  loadInstagram();
-};
-$("igDisconnect").onclick = async () => { await fetch("/instagram/disconnect", { method:"POST" }); loadInstagram(); };
-loadInstagram();
-};
-$("ytConnect").onclick = () => { location.href = "/youtube/connect"; };
-$("ytDisconnect").onclick = async () => { await fetch("/youtube/disconnect", { method:"POST" }); loadYouTube(); };
-loadYouTube();
 
-function show(id){ $(id).classList.remove("hidden"); } function hide(id){ $(id).classList.add("hidden"); }
+function openJob(id) {
+  jobId = id; hide("review"); hide("results"); hide("failBox"); show("progress"); show("spin");
+  $("progress").scrollIntoView({ block:"center" });
+  poll();
+}
 
+/* ---------- progress ---------- */
+const ORDER = ["downloading","transcribing","selecting","rendering"];
+const LABEL = { queued:"Waiting to start…", downloading:"Downloading the video…", transcribing:"Listening and writing captions…",
+  selecting:"Picking the best moments…", awaiting_review:"Clips ready to check", rendering:"Making your clips…", done:"Done!", failed:"Failed" };
 async function poll() {
   clearTimeout(timer);
-  const job = await (await fetch(`/jobs/${jobId}`)).json();
-  $("status").textContent = job.status.replace("_"," ");
+  const id = jobId;
+  let job;
+  try { job = await api(`/jobs/${id}`); } catch (e) { timer = setTimeout(poll, 3000); return; }
+  if (id !== jobId) return;
+  $("status").textContent = LABEL[job.status] || job.status;
   $("pct").textContent = job.progress + "%"; $("barFill").style.width = job.progress + "%";
-  $("msg").textContent = job.error ? "Error: " + job.error : job.message;
-  if (job.status === "awaiting_review") return showReview(job);
-  if (job.status === "done") return showResults(job);
-  if (job.status === "failed") return;
-  timer = setTimeout(poll, 2000);
+  $("msg").textContent = job.title ? `${job.title} · ${job.message || ""}` : (job.message || "");
+  const at = job.status === "awaiting_review" ? 2.5 : job.status === "done" ? 99 : ORDER.indexOf(job.status);
+  document.querySelectorAll(".step").forEach((el, i) => {
+    el.classList.toggle("done", i < at || job.status === "done");
+    el.classList.toggle("now", i === at && job.status !== "failed");
+  });
+  if (job.status === "failed") {
+    hide("spin"); $("failMsg").textContent = friendlyError(job.error); show("failBox"); loadRecent(); return;
+  }
+  if (job.status === "awaiting_review") { hide("spin"); return showReview(job); }
+  if (job.status === "done") { hide("progress"); loadRecent(); return showResults(job); }
+  timer = setTimeout(poll, 1500);
+}
+function friendlyError(err) {
+  const e = String(err || "");
+  if (/ffmpeg/i.test(e)) return "FFmpeg is missing. Reinstall ReelCut or install FFmpeg, then try again.";
+  if (/private|unavailable|sign in|age/i.test(e)) return "YouTube would not let us download this video (private, age-restricted or removed). Try another link or upload the file.";
+  if (/network|timed? ?out|connection/i.test(e)) return "Internet problem while downloading. Check your connection and try again.";
+  return e || "Unknown error.";
 }
 
-const fmt = (s) => Number(s).toFixed(1);
+/* ---------- review ---------- */
 function showReview(job) {
   show("review");
   $("reviewList").innerHTML = job.clips.map((c, i) => `
-    <div class="card" style="background:#0f1115">
-      <div class="row">
-        <div><label>Start (s)</label><input data-i="${i}" data-k="start" value="${fmt(c.start)}" /></div>
-        <div><label>End (s)</label><input data-i="${i}" data-k="end" value="${fmt(c.end)}" /></div>
+    <div class="rv" data-i="${i}">
+      <input type="checkbox" checked aria-label="Use clip ${i + 1}" class="use" />
+      <div>
+        <div class="times">
+          <div><label class="lbl">Start</label><input data-k="start" value="${mmss(c.start)}" /></div>
+          <div><label class="lbl">End</label><input data-k="end" value="${mmss(c.end)}" /></div>
+          <span class="chip" data-len>${(c.end - c.start).toFixed(0)}s</span>
+          ${i === 0 ? '<span class="chip">⭐ Best</span>' : ""}
+        </div>
+        <label class="lbl" style="margin-top:10px">Title</label><input data-k="title" value="${esc(c.title || "")}" />
+        <p class="quote">“${esc(c.text)}”</p>
       </div>
-      <label>Title</label><input data-i="${i}" data-k="title" value="${(c.title||"").replace(/"/g,"&quot;")}" />
-      <p class="tags">${c.text}</p>
     </div>`).join("");
+  $("reviewList").querySelectorAll(".rv").forEach((row) => {
+    row.querySelector(".use").onchange = (e) => row.classList.toggle("off", !e.target.checked);
+    row.querySelectorAll("[data-k=start],[data-k=end]").forEach((inp) => inp.oninput = () => {
+      const s = parseTime(row.querySelector("[data-k=start]").value), en = parseTime(row.querySelector("[data-k=end]").value);
+      row.querySelector("[data-len]").textContent = isFinite(en - s) ? `${(en - s).toFixed(0)}s` : "?";
+    });
+  });
+  $("review").scrollIntoView({ block:"start" });
 }
-
 $("renderBtn").onclick = async () => {
   const clips = [];
-  document.querySelectorAll("#reviewList input").forEach((el) => {
-    const i = Number(el.dataset.i); clips[i] = clips[i] || {};
-    clips[i][el.dataset.k] = el.dataset.k === "title" ? el.value : Number(el.value);
-  });
-  await fetch(`/jobs/${jobId}/render`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ clips }) });
-  hide("review"); poll();
+  for (const row of $("reviewList").querySelectorAll(".rv")) {
+    if (!row.querySelector(".use").checked) continue;
+    const start = parseTime(row.querySelector("[data-k=start]").value), end = parseTime(row.querySelector("[data-k=end]").value);
+    if (!(end > start)) { toast("Each clip needs an end after its start", "bad"); return; }
+    clips.push({ start, end, title: row.querySelector("[data-k=title]").value });
+  }
+  if (!clips.length) { toast("Pick at least one clip", "bad"); return; }
+  try { await api(`/jobs/${jobId}/render`, json({ clips })); hide("review"); show("progress"); show("spin"); poll(); }
+  catch (e) { toast(e.message, "bad"); }
 };
 
+/* ---------- results ---------- */
+let currentJob = null;
 function showResults(job) {
-  show("results");
+  currentJob = job; show("results");
+  $("resTitle").textContent = `${job.clips.length} ${job.clips.length === 1 ? "clip" : "clips"} ready 🎉`;
+  const best = Math.max(...job.clips.map((c) => c.score || 0));
   $("clipGrid").innerHTML = job.clips.map((c) => `
-    <div class="card clip">
-      <video src="${c.video_url}" controls playsinline preload="metadata"></video>
-      <h3>${c.title || "Clip " + (c.index + 1)}</h3>
-      <p class="tags">${(c.hashtags || []).join(" ")}</p>
-      <a class="dl" href="${c.video_url}" download>Download MP4</a>
-      <a class="dl" href="${c.srt_url}" download>SRT</a>
-      ${c.youtube_url ? `<a class="dl" href="${c.youtube_url}" target="_blank">On YouTube</a>`
-        : `<button data-n="${c.index}" class="pub" style="margin-top:8px;width:100%">Publish to YouTube (private)</button>`}
-      ${c.instagram_url ? `<a class="dl" href="${c.instagram_url}" target="_blank">On Instagram</a>`
-        : `<button data-n="${c.index}" class="igpub" style="margin-top:8px;width:100%">Publish to Instagram Reels</button>`}
-    </div>`).join("");
-  document.querySelectorAll("button.igpub").forEach((b) => b.onclick = async () => {
-    if (!confirm("Post this clip publicly as an Instagram Reel?")) return;
-    b.disabled = true; b.textContent = "Uploading to Instagram...";
-    const res = await fetch(`/jobs/${jobId}/clips/${b.dataset.n}/instagram`, { method:"POST",
-      headers:{"Content-Type":"application/json"}, body: JSON.stringify({ share_to_feed: true }) });
-    const data = await res.json();
-    if (res.ok) showResults(data); else { b.disabled = false; b.textContent = data.detail || "Publish failed"; }
-  });
-  document.querySelectorAll("button.pub").forEach((b) => b.onclick = async () => {
-    b.disabled = true; b.textContent = "Uploading...";
-    const res = await fetch(`/jobs/${jobId}/clips/${b.dataset.n}/publish`, { method:"POST",
-      headers:{"Content-Type":"application/json"}, body: JSON.stringify({ privacy: "private" }) });
-    const data = await res.json();
-    if (res.ok) showResults(data); else { b.textContent = data.detail || "Publish failed"; }
-  });
+    <article class="card clip">
+      <div class="phone" style="--ar:${(job.options.aspect || "9:16").replace(":", " / ")}">
+        <video src="${esc(c.video_url)}" controls playsinline preload="metadata"></video>
+        ${c.score === best && job.clips.length > 1 ? '<span class="badge best">⭐ Best moment</span>' : `<span class="badge">#${c.index + 1}</span>`}
+        <span class="badge dur">${(c.end - c.start).toFixed(0)}s</span>
+      </div>
+      <h3>${esc(c.title || "Clip " + (c.index + 1))}</h3>
+      ${(c.hashtags || []).length ? `<p class="tags">${esc(c.hashtags.join(" "))}</p>` : ""}
+      <div class="actions">
+        <a class="btn sm" href="${esc(c.video_url)}" download>⬇ Video</a>
+        <button class="btn sm" type="button" data-copy="${c.index}">📋 Caption</button>
+        ${c.youtube_url ? `<a class="done-link full" href="${esc(c.youtube_url)}" target="_blank" rel="noopener">✓ On YouTube ↗</a>`
+          : `<button class="btn sm yt full" type="button" data-yt="${c.index}">▶ Publish to YouTube</button>`}
+        ${c.instagram_url ? `<a class="done-link full" href="${esc(c.instagram_url)}" target="_blank" rel="noopener">✓ On Instagram ↗</a>`
+          : `<button class="btn sm ig full" type="button" data-ig="${c.index}">📸 Post as Reel</button>`}
+        <a class="btn sm ghost full" href="${esc(c.srt_url)}" download>Subtitles (.srt)</a>
+      </div>
+    </article>`).join("");
+  $("clipGrid").querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => copyCaption(job.clips[b.dataset.copy]));
+  $("clipGrid").querySelectorAll("[data-yt]").forEach((b) => b.onclick = () => publishYT(b));
+  $("clipGrid").querySelectorAll("[data-ig]").forEach((b) => b.onclick = () => publishIG(b));
+  $("results").scrollIntoView({ block:"start" });
 }
+async function copyCaption(c) {
+  const text = [c.title, c.description, (c.hashtags || []).join(" ")].filter(Boolean).join("\n\n");
+  try { await navigator.clipboard.writeText(text); toast("Caption copied ✓", "ok"); } catch { toast("Could not copy", "bad"); }
+}
+$("dlAll").onclick = () => {
+  if (!currentJob) return;
+  currentJob.clips.forEach((c, i) => setTimeout(() => {
+    const a = document.createElement("a"); a.href = c.video_url; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
+  }, i * 600));
+};
+async function publishYT(b) {
+  if (!accounts.yt) { toast("Connect YouTube first"); openDrawer(); return; }
+  if (!await confirmBox("Publish to YouTube?", "The clip is uploaded as Private, so only you can see it until you change it in YouTube Studio.", "Upload")) return;
+  b.disabled = true; b.textContent = "Uploading to YouTube…";
+  try { showResults(await api(`/jobs/${jobId}/clips/${b.dataset.yt}/publish`, json({ privacy:"private" }))); toast("Uploaded to YouTube ✓", "ok"); }
+  catch (e) { b.disabled = false; b.textContent = "▶ Publish to YouTube"; toast(e.message, "bad"); }
+}
+async function publishIG(b) {
+  if (!accounts.ig) { toast("Connect Instagram first"); openDrawer(); return; }
+  if (!await confirmBox("Post this Reel publicly?", "Instagram posts are public right away and show on your profile.", "Post Reel")) return;
+  b.disabled = true; b.textContent = "Posting… (1–2 min)";
+  try { showResults(await api(`/jobs/${jobId}/clips/${b.dataset.ig}/instagram`, json({ share_to_feed:true }))); toast("Posted to Instagram ✓", "ok"); }
+  catch (e) { b.disabled = false; b.textContent = "📸 Post as Reel"; toast(e.message, "bad"); }
+}
+
+/* ---------- recent ---------- */
+async function loadRecent() {
+  try {
+    const jobs = await api("/jobs?limit=8");
+    if (!jobs.length) { hide("recentBox"); return; }
+    const icon = { done:"✅", failed:"⚠️", awaiting_review:"✏️" };
+    $("recentList").innerHTML = jobs.map((j) => `
+      <button class="ritem" type="button" data-id="${esc(j.id)}">
+        <span aria-hidden="true">${icon[j.status] || "⏳"}</span>
+        <span class="t">${esc(j.title || j.source.replace(/^upload:/, ""))}</span>
+        <span class="muted small">${j.status === "done" ? j.clips.length + " clips" : esc(LABEL[j.status] || j.status)}</span>
+      </button>`).join("");
+    $("recentList").querySelectorAll(".ritem").forEach((b) => b.onclick = () => openJob(b.dataset.id));
+    show("recentBox");
+  } catch {}
+}
+
+/* ---------- accounts drawer ---------- */
+function openDrawer() { show("scrim"); $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("closeDrawer").focus(); }
+function closeDrawer() { hide("scrim"); $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("acctBtn").focus(); }
+$("acctBtn").onclick = openDrawer; $("closeDrawer").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drawer").classList.contains("open")) closeDrawer(); });
+function badge(id, on) { $(id).textContent = on ? "Connected" : "Not connected"; $(id).classList.toggle("on", on); }
+
+async function loadYouTube() {
+  try {
+    const st = await api("/youtube/status");
+    accounts.yt = st.connected; badge("ytBadge", st.connected); $("ytDot").classList.toggle("on", st.connected);
+    $("ytStatus").textContent = st.connected ? "Clips upload as Private, so you can check them first."
+      : st.has_client ? "Key file saved. Now connect and sign in with your channel's Google account."
+      : "Publish clips straight to your channel.";
+    $("ytClientBox").classList.toggle("hidden", st.connected || st.has_client);
+    $("ytConnect").classList.toggle("hidden", st.connected || !st.has_client);
+    $("ytDisconnect").classList.toggle("hidden", !st.connected);
+  } catch {}
+}
+$("ytPick").onclick = () => $("ytClient").click();
+$("ytClient").onchange = async () => {
+  const f = $("ytClient").files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("file", f);
+  try { await api("/youtube/client", { method:"POST", body: fd }); $("ytErr").textContent = ""; }
+  catch (e) { $("ytErr").textContent = e.message; }
+  loadYouTube();
+};
+$("ytConnect").onclick = () => { location.href = "/youtube/connect"; };
+$("ytDisconnect").onclick = async () => { await fetch("/youtube/disconnect", { method:"POST" }); loadYouTube(); toast("YouTube disconnected"); };
+
+async function loadInstagram() {
+  try {
+    const st = await api("/instagram/status");
+    accounts.ig = st.connected; badge("igBadge", st.connected); $("igDot").classList.toggle("on", st.connected);
+    $("igStatus").textContent = st.connected ? `Posting as @${st.username}.` : "Post clips as Reels with one tap.";
+    $("igBox").classList.toggle("hidden", st.connected);
+    $("igDisconnect").classList.toggle("hidden", !st.connected);
+  } catch {}
+}
+$("igConnect").onclick = async () => {
+  $("igErr").textContent = ""; const b = $("igConnect"); b.disabled = true; b.textContent = "Connecting…";
+  try {
+    await api("/instagram/connect", json({ token: $("igToken").value, app_id: $("igAppId").value || null, app_secret: $("igAppSecret").value || null }));
+    toast("Instagram connected ✓", "ok");
+  } catch (e) { $("igErr").textContent = e.message; }
+  $("igToken").value = ""; $("igAppSecret").value = "";
+  b.disabled = false; b.textContent = "Connect Instagram";
+  loadInstagram();
+};
+$("igDisconnect").onclick = async () => { await fetch("/instagram/disconnect", { method:"POST" }); loadInstagram(); toast("Instagram disconnected"); };
+
+/* ---------- boot ---------- */
+paint();
+loadMusic();
+loadYouTube();
+loadInstagram();
+loadRecent();
+if (/youtube=connected/.test(location.search)) { toast("YouTube connected ✓", "ok"); history.replaceState(null, "", "/"); }
 </script>
 </body>
 </html>
