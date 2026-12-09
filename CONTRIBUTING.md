@@ -74,6 +74,14 @@ Environment variables (or a `.env` file):
 | `REELCUT_LLM_API_KEY` | – | Needed for hosted APIs |
 | `REELCUT_LLM_MODEL` | `qwen2.5:7b` | Any chat model |
 
+## Windows installer
+`.github/workflows/release.yml` builds `ReelCut-Setup-<version>.exe` on `windows-latest`:
+PyInstaller (`packaging/reelcut.spec`, entry `packaging/launcher.py` → `app/desktop.py`) bundles Python, dependencies, the web UI and FFmpeg, then Inno Setup (`packaging/installer.iss`) wraps it. The packaged app is smoke-tested with `ReelCut.exe --check`.
+
+- Every run uploads the installer as a workflow artifact (run it manually from the Actions tab).
+- Pushing a tag like `v0.2.0` also publishes a GitHub Release with the installer attached.
+- Try the launcher locally with `python -m app.desktop` (`--check` to verify an install).
+
 ## Commit and PR rules
 - One logical change per commit, using [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `ci:`, `build:`, `refactor:`, with a short body saying what and why.
 - Add or update tests with every feature or fix.
@@ -81,12 +89,11 @@ Environment variables (or a `.env` file):
 - Open PRs as drafts until CI is green.
 
 ## Roadmap
-Done: YouTube / playlist / file input, Whisper captions (Hindi, Gujarati, English), heuristic + audio + LLM highlight picking, face-tracked crop and card layout, 9:16 / 4:5 / 1:1, caption styles, hook title, SRT, auto metadata, review step, jobs API, web UI, CLI, Docker, music bed with auto-ducking, YouTube Shorts publish.
+Done: YouTube / playlist / file input, Whisper captions (Hindi, Gujarati, English), heuristic + audio + LLM highlight picking, face-tracked crop and card layout, 9:16 / 4:5 / 1:1, caption styles, hook title, SRT, auto metadata, review step, jobs API, web UI, CLI, Docker, music bed with auto-ducking, YouTube Shorts publish, Windows installer.
 
 Ideas (PRs welcome):
 - [ ] Instagram Reels publish
 - [ ] Hosted demo / one-click deploy
-- [ ] Windows installer (bundled Python + FFmpeg)
 - [ ] B-roll and emoji overlays
 - [ ] Speaker diarization for podcasts
 

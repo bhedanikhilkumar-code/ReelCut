@@ -23,16 +23,22 @@ Paste a YouTube link (or pick a video from your phone/computer) → ReelCut find
 
 ## Install (one time, about 10 minutes)
 
-### Windows
-1. Install **Python** from [python.org/downloads](https://www.python.org/downloads/).
-   On the first install screen, tick **"Add Python to PATH"**.
-2. Download ReelCut: on this page click the green **Code** button → **Download ZIP**, then right-click the ZIP → **Extract All**.
-3. Open the extracted folder and **double-click `start.bat`**.
-   - The first time, it installs FFmpeg (the video tool ReelCut uses). If it asks, close the window and double-click `start.bat` again.
-   - Setup takes a few minutes the first time only.
-4. Your browser opens **http://localhost:8000**. That's ReelCut! 🎉
+### Windows (easiest, no Python needed)
+1. Go to the [latest release](https://github.com/bhedanikhilkumar-code/ReelCut/releases/latest) and download **ReelCut-Setup-x.y.z.exe**.
+2. Double-click it and click **Next** until it finishes.
+   If Windows shows "Windows protected your PC", click **More info** → **Run anyway** (ReelCut is free and not yet code-signed).
+3. Open **ReelCut** from the Start menu or desktop. Your browser opens ReelCut automatically. 🎉
 
-Keep the black window open while you use ReelCut. Close it when you are done.
+Keep the black ReelCut window open while you use it. Close it when you are done.
+Your clips are saved in `%LOCALAPPDATA%\ReelCut`. To remove ReelCut, use **Settings → Apps → ReelCut → Uninstall**.
+
+<details>
+<summary>Other way: run from the ZIP with Python</summary>
+
+1. Install **Python** from [python.org/downloads](https://www.python.org/downloads/) and tick **"Add Python to PATH"**.
+2. Click the green **Code** button → **Download ZIP**, then **Extract All**.
+3. Double-click **`start.bat`** in that folder (the first run installs FFmpeg and takes a few minutes).
+</details>
 
 ### Mac / Linux
 1. Install Python 3 and FFmpeg (Mac: `brew install python ffmpeg`, Ubuntu: `sudo apt install python3 python3-venv ffmpeg`).
@@ -43,7 +49,7 @@ Keep the black window open while you use ReelCut. Close it when you are done.
 ### Already have Docker Desktop?
 Open the folder in a terminal, run `docker compose up`, then open **http://localhost:8000**.
 
-**Next time:** just double-click `start.bat` (or run `./start.sh`) again.
+**Next time:** open ReelCut from the Start menu (or run `start.bat` / `./start.sh` again).
 
 ---
 
@@ -83,7 +89,7 @@ ReelCut can upload clips to your own channel with one click. This needs a free o
    ```
    .venv\Scripts\python -m app.cli auth-youtube --client-secrets client_secret.json
    ```
-   (Mac/Linux: `.venv/bin/python -m app.cli auth-youtube --client-secrets client_secret.json`)
+   (Mac/Linux: `.venv/bin/python -m app.cli auth-youtube --client-secrets client_secret.json`. This step currently needs the ZIP/Python version.)
    Sign in with your YouTube account in the browser window that opens.
 4. Done! Each finished clip now has a **Publish to YouTube** button.
 
@@ -95,6 +101,7 @@ Clips upload as **private** first, so you can check them in YouTube Studio befor
 
 | Problem | Fix |
 |---|---|
+| "Windows protected your PC" | Click **More info** → **Run anyway** |
 | "Python is not installed" | Reinstall Python and tick **Add Python to PATH** |
 | "FFmpeg is missing" | Windows: run `start.bat` again. Mac: `brew install ffmpeg` |
 | Page doesn't open | Make sure the black window is still open, then go to http://localhost:8000 |
