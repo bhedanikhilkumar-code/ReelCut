@@ -10,8 +10,9 @@ from pydantic import ValidationError
 
 from app import pipeline
 from app.core import store
-from app.core.models import Job, JobCreate, JobOptions, JobStatus, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest
-from app.services import downloader, publisher
+from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest
+from app.core.config import settings
+from app.services import downloader, instagram, publisher
 from app.services.downloader import is_youtube_url
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -130,6 +131,24 @@ def publish_clip(job_id: str, n: int, body: PublishRequest) -> Job:
     except publisher.PublishError as exc:
         raise HTTPException(502, str(exc)) from exc
     clip.youtube_url = result.url
+    return store.update(job)
+
+
+@router.post("/{job_id}/clips/{n}/instagram", response_model=Job)
+def publish_instagram(job_id: str, n: int, body: InstagramPublishRequest) -> Job:
+    """Upload one rendered clip to the connected Instagram account as a Reel."""
+    job = _get(job_id)
+    if n < 0 or n >= len(job.clips):
+        raise HTTPException(404, "No such clip")
+    if instagram.load_account() is None:
+        raise HTTPException(409, "Instagram is not connected yet. Use Connect Instagram at the top of the page.")
+    clip = job.clips[n]
+    public = f"{settings.public_url.rstrip('/')}/jobs/{job_id}/clips/{n}/video" if settings.public_url else None
+    caption = instagram.build_caption(clip.title or job.title, clip.description or "", clip.hashtags)
+    try:
+        clip.instagram_url = instagram.publish_reel(_clip_file(job_id, n, "mp4"), caption, body.share_to_feed, public)
+    except instagram.InstagramError as exc:
+        raise HTTPException(502, str(exc)) from exc
     return store.update(job)
 
 

@@ -68,6 +68,16 @@ class PublishRequest(BaseModel):
     privacy: Literal["private", "unlisted", "public"] = "private"
 
 
+class InstagramPublishRequest(BaseModel):
+    share_to_feed: bool = True
+
+
+class InstagramConnect(BaseModel):
+    token: str
+    app_id: str | None = None
+    app_secret: str | None = None
+
+
 class ClipOut(BaseModel):
     index: int
     start: float
@@ -81,6 +91,7 @@ class ClipOut(BaseModel):
     video_url: str | None = None
     srt_url: str | None = None
     youtube_url: str | None = None
+    instagram_url: str | None = None
 
 
 class Job(BaseModel):

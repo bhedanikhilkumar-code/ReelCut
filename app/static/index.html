@@ -49,6 +49,22 @@
     <p class="err" id="ytErr"></p>
   </section>
 
+  <section class="card" id="ig">
+    <h3 style="margin-top:0">Instagram account</h3>
+    <p id="igStatus">Checking...</p>
+    <div id="igBox" class="hidden">
+      <label>Access token (see the README)</label>
+      <input id="igToken" type="password" placeholder="Paste your token" />
+      <details><summary>Keep me connected for 60 days (optional)</summary>
+        <label>Meta App ID</label><input id="igAppId" />
+        <label>Meta App secret</label><input id="igAppSecret" type="password" />
+      </details>
+      <button type="button" id="igConnect">Connect Instagram</button>
+    </div>
+    <button type="button" id="igDisconnect" class="hidden">Disconnect</button>
+    <p class="err" id="igErr"></p>
+  </section>
+
   <section class="card" id="form">
     <div class="tabs">
       <button id="tabLink" class="active" type="button">YouTube link</button>
@@ -183,6 +199,25 @@ $("ytClient").onchange = async () => {
   const res = await fetch("/youtube/client", { method:"POST", body: fd });
   $("ytErr").textContent = res.ok ? "" : (await res.json()).detail;
   loadYouTube();
+
+async function loadInstagram() {
+  const st = await (await fetch("/instagram/status")).json();
+  $("igStatus").textContent = st.connected ? `Connected ✓ @${st.username}. Finished clips get a Publish to Instagram button.`
+    : "Not connected. Connect once to post clips as Reels.";
+  $("igBox").classList.toggle("hidden", st.connected);
+  $("igDisconnect").classList.toggle("hidden", !st.connected);
+}
+$("igConnect").onclick = async () => {
+  $("igErr").textContent = ""; $("igConnect").disabled = true; $("igConnect").textContent = "Connecting...";
+  const res = await fetch("/instagram/connect", { method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ token: $("igToken").value, app_id: $("igAppId").value || null, app_secret: $("igAppSecret").value || null }) });
+  if (!res.ok) $("igErr").textContent = (await res.json()).detail;
+  $("igToken").value = ""; $("igAppSecret").value = "";
+  $("igConnect").disabled = false; $("igConnect").textContent = "Connect Instagram";
+  loadInstagram();
+};
+$("igDisconnect").onclick = async () => { await fetch("/instagram/disconnect", { method:"POST" }); loadInstagram(); };
+loadInstagram();
 };
 $("ytConnect").onclick = () => { location.href = "/youtube/connect"; };
 $("ytDisconnect").onclick = async () => { await fetch("/youtube/disconnect", { method:"POST" }); loadYouTube(); };
@@ -237,7 +272,17 @@ function showResults(job) {
       <a class="dl" href="${c.srt_url}" download>SRT</a>
       ${c.youtube_url ? `<a class="dl" href="${c.youtube_url}" target="_blank">On YouTube</a>`
         : `<button data-n="${c.index}" class="pub" style="margin-top:8px;width:100%">Publish to YouTube (private)</button>`}
+      ${c.instagram_url ? `<a class="dl" href="${c.instagram_url}" target="_blank">On Instagram</a>`
+        : `<button data-n="${c.index}" class="igpub" style="margin-top:8px;width:100%">Publish to Instagram Reels</button>`}
     </div>`).join("");
+  document.querySelectorAll("button.igpub").forEach((b) => b.onclick = async () => {
+    if (!confirm("Post this clip publicly as an Instagram Reel?")) return;
+    b.disabled = true; b.textContent = "Uploading to Instagram...";
+    const res = await fetch(`/jobs/${jobId}/clips/${b.dataset.n}/instagram`, { method:"POST",
+      headers:{"Content-Type":"application/json"}, body: JSON.stringify({ share_to_feed: true }) });
+    const data = await res.json();
+    if (res.ok) showResults(data); else { b.disabled = false; b.textContent = data.detail || "Publish failed"; }
+  });
   document.querySelectorAll("button.pub").forEach((b) => b.onclick = async () => {
     b.disabled = true; b.textContent = "Uploading...";
     const res = await fetch(`/jobs/${jobId}/clips/${b.dataset.n}/publish`, { method:"POST",

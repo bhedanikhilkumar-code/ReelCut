@@ -20,5 +20,9 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5:7b"
     llm_timeout: float = 120.0
 
+    # Public address of this server, only needed for Instagram Login tokens
+    # (Meta fetches the clip from <public_url>/jobs/<id>/clips/<n>/video).
+    public_url: str | None = None
+
 
 settings = Settings()
