@@ -112,6 +112,9 @@ You need an Instagram **Professional account** (Business or Creator) that is **l
 **B. Connect inside ReelCut**
 1. In the **Instagram account** box at the top of the page, paste the token and click **Connect Instagram**.
 2. You'll see **Connected ✓ @yourname**. Every finished clip now has a **Publish to Instagram Reels** button.
+3. Click it and confirm. Uploading takes 1 to 2 minutes, then the button turns into an **On Instagram** link to your new Reel.
+
+Tip: for your first try, post a short, safe test clip.
 
 The token from step A lasts about 1 hour. To stay connected for 60 days, open **Keep me connected for 60 days** and also paste your **App ID** and **App secret** (your app → **App settings → Basic**).
 
