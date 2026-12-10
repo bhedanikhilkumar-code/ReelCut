@@ -176,6 +176,36 @@
   .toast.bad { border-color:var(--bad); } .toast.ok { border-color:var(--ok); }
   @keyframes up { from { transform:translateY(10px); opacity:0; } }
 
+
+  /* setup guide */
+  .guide-btn { margin:0 0 10px; }
+  dialog.guide { width:min(640px, 96vw); max-height:92vh; padding:0; overflow:hidden; }
+  dialog.guide[open] { display:flex; flex-direction:column; }
+  .g-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:16px 18px 10px; border-bottom:1px solid var(--line); }
+  .g-head h3 { margin:0; flex:1 1 200px; font-size:18px; }
+  .g-prog { padding:10px 18px 0; }
+  .g-prog .bar { height:6px; }
+  .g-body { overflow:auto; padding:6px 18px 18px; }
+  .g-step { display:grid; grid-template-columns:32px 1fr; gap:10px; padding:14px 0; border-bottom:1px dashed var(--line); }
+  .g-step:last-child { border-bottom:0; }
+  .g-num { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:13px; background:var(--card2); border:1px solid var(--line); }
+  .g-step.done .g-num { background:var(--ok); color:#06210f; border-color:transparent; }
+  .g-step h4 { margin:2px 0 4px; font-size:15px; }
+  .g-step.done h4 { text-decoration:line-through; text-decoration-color:var(--muted); color:var(--muted); }
+  .g-step p, .g-step li { font-size:14px; color:var(--muted); margin:4px 0; }
+  .g-step ul { padding-left:18px; margin:4px 0; }
+  .g-step b { color:var(--text); }
+  .g-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+  .g-tip { font-size:13px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--accent) 10%, transparent); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); margin-top:8px; }
+  .g-code { font-family:ui-monospace,Consolas,monospace; font-size:12px; padding:3px 8px; border-radius:6px; background:var(--bg2); border:1px solid var(--line); }
+  .g-done { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer; margin-top:8px; }
+  .g-trouble { margin-top:6px; padding-top:10px; border-top:1px solid var(--line); }
+  .g-trouble summary { cursor:pointer; font-weight:650; }
+  .g-trouble dt { font-weight:700; margin-top:10px; font-size:14px; }
+  .g-trouble dd { margin:2px 0 0; color:var(--muted); font-size:14px; }
+  .banner { display:flex; align-items:center; gap:12px; max-width:760px; margin:14px auto 0; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); }
+  .banner p { margin:0; flex:1; font-size:14px; }
+
   @media (max-width:560px) {
     .urlrow { flex-direction:column; }
     .styles { grid-template-columns:repeat(2, 1fr); }
@@ -281,6 +311,13 @@
     <p class="err" id="formErr" role="alert"></p>
   </section>
 
+  <div class="banner hidden" id="connectBanner">
+    <span aria-hidden="true" style="font-size:22px">🚀</span>
+    <p><b>Post straight to YouTube &amp; Instagram.</b> <span class="muted">One-time setup, about 5 minutes, with a step-by-step guide.</span></p>
+    <button class="btn sm" type="button" id="bannerGo">Set up</button>
+    <button class="iconbtn" type="button" id="bannerX" aria-label="Hide" style="width:30px;height:30px">✕</button>
+  </div>
+
   <section class="card hidden" id="playlist" style="margin-top:18px">
     <span class="lbl">Playlist videos</span><div class="plist" id="plList"></div>
   </section>
@@ -324,13 +361,14 @@
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
   <div class="acct-head" style="margin-bottom:16px"><h2 id="drawerTitle">Accounts</h2>
     <button class="iconbtn" id="closeDrawer" type="button" aria-label="Close">✕</button></div>
-  <p class="muted small" style="margin-top:0">Connect once, then post any clip with one tap. Your keys stay on this computer.</p>
+  <p class="muted small" style="margin-top:0">Connect once, then post any clip with one tap. Your keys stay on this computer. New to this? Open the setup guide on a card, it walks you through every click.</p>
 
   <section class="card" id="yt">
     <div class="acct-head"><span aria-hidden="true">▶️</span><h3>YouTube Shorts</h3><span class="status" id="ytBadge">…</span></div>
     <p class="small muted" id="ytStatus" style="margin:0 0 10px"></p>
+    <button class="btn sm block guide-btn" type="button" data-guide="youtube">📘 Step-by-step setup guide</button>
     <div id="ytClientBox" class="hidden">
-      <ol class="how"><li>Make a Google key file (steps in the README).</li><li>Upload it here.</li><li>Click Connect and sign in.</li></ol>
+      <p class="small muted" style="margin:0 0 8px">Already have your <span class="g-code">client_secret.json</span>?</p>
       <button class="btn sm block" type="button" id="ytPick">⬆ Upload client_secret.json</button>
       <input id="ytClient" type="file" accept=".json" class="hidden" />
     </div>
@@ -342,8 +380,9 @@
   <section class="card" id="ig" style="margin-top:14px">
     <div class="acct-head"><span aria-hidden="true">📸</span><h3>Instagram Reels</h3><span class="status" id="igBadge">…</span></div>
     <p class="small muted" id="igStatus" style="margin:0 0 10px"></p>
+    <button class="btn sm block guide-btn" type="button" data-guide="instagram">📘 Step-by-step setup guide</button>
     <div id="igBox" class="hidden">
-      <ol class="how"><li>Professional (Business/Creator) account linked to a Facebook Page.</li><li>Get a token from Graph API Explorer (steps in the README).</li><li>Paste it below.</li></ol>
+      <p class="small muted" style="margin:0 0 8px">Already have a token? Paste it here.</p>
       <label class="lbl" for="igToken">Access token</label>
       <input id="igToken" type="password" placeholder="Paste your token" autocomplete="off" />
       <details><summary>Stay connected for 60 days (optional)</summary>
@@ -360,6 +399,17 @@
 <dialog id="confirmDlg">
   <h3 id="cfTitle"></h3><p class="muted" id="cfBody" style="margin:0"></p>
   <div class="row"><button class="btn" value="cancel" id="cfNo" type="button">Cancel</button><button class="btn primary" id="cfYes" type="button">OK</button></div>
+</dialog>
+<dialog class="guide" id="guideDlg" aria-labelledby="gTitle">
+  <div class="g-head">
+    <h3 id="gTitle"></h3>
+    <div class="seg" role="group" aria-label="Guide language" id="gLang" style="width:auto">
+      <button type="button" data-l="en">English</button><button type="button" data-l="hi">हिंदी</button><button type="button" data-l="gu">ગુજરાતી</button>
+    </div>
+    <button class="iconbtn" type="button" id="gClose" aria-label="Close guide">✕</button>
+  </div>
+  <div class="g-prog"><div class="bar"><div id="gBar"></div></div><p class="small muted" id="gCount" style="margin:6px 0 0"></p></div>
+  <div class="g-body" id="gBody"></div>
 </dialog>
 <div id="toasts" aria-live="polite"></div>
 
@@ -484,7 +534,7 @@ $("musicFile").onchange = async () => {
 };
 
 /* ---------- start a job ---------- */
-let jobId = null, timer = null, lastStart = null, accounts = { yt:false, ig:false };
+let jobId = null, timer = null, lastStart = null, accounts = { yt:false, ig:false }, ytState = { has_client:false };
 $("go").onclick = start;
 async function start() {
   $("formErr").textContent = "";
@@ -680,7 +730,7 @@ function badge(id, on) { $(id).textContent = on ? "Connected" : "Not connected";
 async function loadYouTube() {
   try {
     const st = await api("/youtube/status");
-    accounts.yt = st.connected; badge("ytBadge", st.connected); $("ytDot").classList.toggle("on", st.connected);
+    accounts.yt = st.connected; ytState = st; updateBanner(); refreshGuide(); badge("ytBadge", st.connected); $("ytDot").classList.toggle("on", st.connected);
     $("ytStatus").textContent = st.connected ? "Clips upload as Private, so you can check them first."
       : st.has_client ? "Key file saved. Now connect and sign in with your channel's Google account."
       : "Publish clips straight to your channel.";
@@ -703,23 +753,221 @@ $("ytDisconnect").onclick = async () => { await fetch("/youtube/disconnect", { m
 async function loadInstagram() {
   try {
     const st = await api("/instagram/status");
-    accounts.ig = st.connected; badge("igBadge", st.connected); $("igDot").classList.toggle("on", st.connected);
+    accounts.ig = st.connected; updateBanner(); refreshGuide(); badge("igBadge", st.connected); $("igDot").classList.toggle("on", st.connected);
     $("igStatus").textContent = st.connected ? `Posting as @${st.username}.` : "Post clips as Reels with one tap.";
     $("igBox").classList.toggle("hidden", st.connected);
     $("igDisconnect").classList.toggle("hidden", !st.connected);
   } catch {}
 }
-$("igConnect").onclick = async () => {
-  $("igErr").textContent = ""; const b = $("igConnect"); b.disabled = true; b.textContent = "Connecting…";
+async function connectInstagram(token, appId, secret, b, errEl) {
+  errEl.textContent = "";
+  if (!token.trim()) { errEl.textContent = "Paste your access token first."; return; }
+  const label = b.textContent; b.disabled = true; b.textContent = "Connecting…";
   try {
-    await api("/instagram/connect", json({ token: $("igToken").value, app_id: $("igAppId").value || null, app_secret: $("igAppSecret").value || null }));
+    await api("/instagram/connect", json({ token: token.trim(), app_id: appId.trim() || null, app_secret: secret.trim() || null }));
     toast("Instagram connected ✓", "ok");
-  } catch (e) { $("igErr").textContent = e.message; }
+  } catch (e) { errEl.textContent = e.message; }
+  b.disabled = false; b.textContent = label;
   $("igToken").value = ""; $("igAppSecret").value = "";
-  b.disabled = false; b.textContent = "Connect Instagram";
   loadInstagram();
-};
+}
+$("igConnect").onclick = () => connectInstagram($("igToken").value, $("igAppId").value, $("igAppSecret").value, $("igConnect"), $("igErr"));
 $("igDisconnect").onclick = async () => { await fetch("/instagram/disconnect", { method:"POST" }); loadInstagram(); toast("Instagram disconnected"); };
+
+
+/* ---------- in-app setup guides (no GitHub needed) ---------- */
+const L = (en, hi, gu) => ({ en, hi, gu });
+const GUIDES = {
+  youtube: {
+    title: L("Connect YouTube – step by step", "YouTube जोड़ें – स्टेप बाय स्टेप", "YouTube જોડો – સ્ટેપ બાય સ્ટેપ"),
+    time: L("About 5 minutes. You do this only once.", "लगभग 5 मिनट। यह सिर्फ़ एक बार करना है।", "લગભગ 5 મિનિટ. આ ફક્ત એક જ વાર કરવાનું છે."),
+    steps: [
+      { t: L("Create a Google Cloud project", "Google Cloud प्रोजेक्ट बनाएँ", "Google Cloud પ્રોજેક્ટ બનાવો"),
+        d: L("Sign in with the <b>same Gmail as your YouTube channel</b>. Give the project any name, like <b>ReelCut</b>, and click <b>Create</b>. It's free.",
+             "उसी <b>Gmail से साइन इन करें जिससे आपका YouTube चैनल है</b>। प्रोजेक्ट का कोई भी नाम दें, जैसे <b>ReelCut</b>, और <b>Create</b> दबाएँ। यह फ़्री है।",
+             "જે <b>Gmail થી તમારી YouTube ચેનલ છે તે જ Gmail થી સાઇન ઇન કરો</b>. પ્રોજેક્ટનું કોઈ પણ નામ આપો, જેમ કે <b>ReelCut</b>, અને <b>Create</b> દબાવો. આ ફ્રી છે."),
+        links: [["Open Google Cloud", "https://console.cloud.google.com/projectcreate"]] },
+      { t: L("Turn on the YouTube API", "YouTube API चालू करें", "YouTube API ચાલુ કરો"),
+        d: L("Make sure your new project is selected at the top, then click <b>Enable</b>.",
+             "ऊपर अपना नया प्रोजेक्ट चुना हुआ है यह देखें, फिर <b>Enable</b> दबाएँ।",
+             "ઉપર તમારો નવો પ્રોજેક્ટ પસંદ થયેલો છે તે જુઓ, પછી <b>Enable</b> દબાવો."),
+        links: [["Open YouTube Data API v3", "https://console.cloud.google.com/apis/library/youtube.googleapis.com"]] },
+      { t: L("Set up the sign-in screen", "साइन-इन स्क्रीन सेट करें", "સાઇન-ઇન સ્ક્રીન સેટ કરો"),
+        d: L("Click <b>Get started</b>. App name: <b>ReelCut</b>. Support email: your Gmail. Audience: <b>External</b>. Contact email: your Gmail. Agree and click <b>Create</b>.",
+             "<b>Get started</b> दबाएँ। App name: <b>ReelCut</b>। Support email: आपका Gmail। Audience: <b>External</b>। Contact email: आपका Gmail। Agree करके <b>Create</b> दबाएँ।",
+             "<b>Get started</b> દબાવો. App name: <b>ReelCut</b>. Support email: તમારું Gmail. Audience: <b>External</b>. Contact email: તમારું Gmail. Agree કરીને <b>Create</b> દબાવો."),
+        links: [["Open sign-in setup", "https://console.cloud.google.com/auth/overview"]],
+        tip: L("Older screens call this “OAuth consent screen”. Same thing.", "पुरानी स्क्रीन पर इसका नाम “OAuth consent screen” है। काम वही है।", "જૂની સ્ક્રીન પર તેનું નામ “OAuth consent screen” છે. કામ એ જ છે.") },
+      { t: L("Add yourself as a test user", "ख़ुद को Test user बनाएँ", "પોતાને Test user બનાવો"),
+        d: L("Under <b>Test users</b> click <b>Add users</b>, type your Gmail and <b>Save</b>. Without this Google shows “access blocked”.",
+             "<b>Test users</b> में <b>Add users</b> दबाएँ, अपना Gmail लिखें और <b>Save</b> करें। यह नहीं किया तो Google “access blocked” दिखाएगा।",
+             "<b>Test users</b> માં <b>Add users</b> દબાવો, તમારું Gmail લખો અને <b>Save</b> કરો. આ નહીં કરો તો Google “access blocked” બતાવશે."),
+        links: [["Open Audience", "https://console.cloud.google.com/auth/audience"]] },
+      { t: L("Download your key file", "अपनी key फ़ाइल डाउनलोड करें", "તમારી key ફાઇલ ડાઉનલોડ કરો"),
+        d: L("Click <b>Create client</b>. Application type: <b>Desktop app</b>. Click <b>Create</b>, then <b>Download JSON</b>. Keep this file private.",
+             "<b>Create client</b> दबाएँ। Application type: <b>Desktop app</b>। <b>Create</b> दबाएँ, फिर <b>Download JSON</b>। यह फ़ाइल किसी को न दें।",
+             "<b>Create client</b> દબાવો. Application type: <b>Desktop app</b>. <b>Create</b> દબાવો, પછી <b>Download JSON</b>. આ ફાઇલ કોઈને ન આપશો."),
+        links: [["Open Clients", "https://console.cloud.google.com/auth/clients"]] },
+      { t: L("Upload the file to ReelCut", "फ़ाइल ReelCut में अपलोड करें", "ફાઇલ ReelCut માં અપલોડ કરો"),
+        d: L("Choose the JSON file you just downloaded (usually in your Downloads folder).", "अभी डाउनलोड की हुई JSON फ़ाइल चुनें (अक्सर Downloads फ़ोल्डर में होती है)।", "હમણાં ડાઉનલોડ કરેલી JSON ફાઇલ પસંદ કરો (મોટે ભાગે Downloads ફોલ્ડરમાં હોય છે)."),
+        action: "yt-upload" },
+      { t: L("Sign in and allow", "साइन इन करके Allow करें", "સાઇન ઇન કરીને Allow કરો"),
+        d: L("Pick your channel's Google account. If Google says <b>“Google hasn't verified this app”</b>, click <b>Continue</b>: it's your own app. Tick the YouTube permission and allow.",
+             "अपने चैनल वाला Google अकाउंट चुनें। अगर <b>“Google hasn't verified this app”</b> दिखे तो <b>Continue</b> दबाएँ, यह आपका अपना ऐप है। YouTube वाली permission पर टिक करके Allow करें।",
+             "તમારી ચેનલ વાળું Google એકાઉન્ટ પસંદ કરો. જો <b>“Google hasn't verified this app”</b> દેખાય તો <b>Continue</b> દબાવો, આ તમારી પોતાની એપ છે. YouTube ની permission પર ટિક કરીને Allow કરો."),
+        action: "yt-connect" },
+    ],
+    trouble: [
+      [L("“Access blocked” or error 403: access_denied", "“Access blocked” या error 403: access_denied", "“Access blocked” અથવા error 403: access_denied"),
+       L("Your Gmail isn't a test user yet. Do step 4, then connect again.", "आपका Gmail अभी Test user नहीं है। स्टेप 4 करें, फिर दोबारा connect करें।", "તમારું Gmail હજી Test user નથી. સ્ટેપ 4 કરો, પછી ફરી connect કરો.")],
+      [L("“This is not an OAuth client file”", "“This is not an OAuth client file”", "“This is not an OAuth client file”"),
+       L("You downloaded a different file. In step 5 pick <b>Desktop app</b> and use <b>Download JSON</b>.", "गलत फ़ाइल आ गई। स्टेप 5 में <b>Desktop app</b> चुनें और <b>Download JSON</b> से फ़ाइल लें।", "ખોટી ફાઇલ આવી ગઈ. સ્ટેપ 5 માં <b>Desktop app</b> પસંદ કરો અને <b>Download JSON</b> થી ફાઇલ લો.")],
+      [L("Upload fails with “quota”", "Upload में “quota” error", "Upload માં “quota” error"),
+       L("A new Google project can upload about 6 videos a day. Wait until tomorrow.", "नया Google प्रोजेक्ट दिन में लगभग 6 वीडियो अपलोड कर सकता है। कल फिर कोशिश करें।", "નવો Google પ્રોજેક્ટ દિવસમાં આશરે 6 વીડિયો અપલોડ કરી શકે છે. કાલે ફરી પ્રયત્ન કરો.")],
+      [L("“No channel” error", "“No channel” error", "“No channel” error"),
+       L("That Google account has no YouTube channel. Create one on youtube.com first.", "उस Google अकाउंट पर YouTube चैनल नहीं है। पहले youtube.com पर चैनल बनाएँ।", "એ Google એકાઉન્ટ પર YouTube ચેનલ નથી. પહેલા youtube.com પર ચેનલ બનાવો.")],
+    ],
+  },
+  instagram: {
+    title: L("Connect Instagram – step by step", "Instagram जोड़ें – स्टेप बाय स्टेप", "Instagram જોડો – સ્ટેપ બાય સ્ટેપ"),
+    time: L("About 10 minutes. Uses Facebook, because Instagram posting goes through Meta.", "लगभग 10 मिनट। इसमें Facebook लगता है, क्योंकि Instagram पर पोस्टिंग Meta के ज़रिए होती है।", "લગભગ 10 મિનિટ. આમાં Facebook જોઈએ, કારણ કે Instagram પર પોસ્ટિંગ Meta દ્વારા થાય છે."),
+    steps: [
+      { t: L("Switch Instagram to a Professional account", "Instagram को Professional अकाउंट बनाएँ", "Instagram ને Professional એકાઉન્ટ બનાવો"),
+        d: L("In the Instagram app: <b>Profile → ☰ menu → Account type and tools → Switch to professional account</b>. Choose <b>Creator</b> or <b>Business</b>. It's free and you can switch back.",
+             "Instagram ऐप में: <b>Profile → ☰ मेन्यू → Account type and tools → Switch to professional account</b>। <b>Creator</b> या <b>Business</b> चुनें। यह फ़्री है और बाद में वापस बदल सकते हैं।",
+             "Instagram એપમાં: <b>Profile → ☰ મેનૂ → Account type and tools → Switch to professional account</b>. <b>Creator</b> અથવા <b>Business</b> પસંદ કરો. આ ફ્રી છે અને પછી પાછું બદલી શકો છો.") },
+      { t: L("Have a Facebook Page", "एक Facebook Page बनाएँ", "એક Facebook Page બનાવો"),
+        d: L("Instagram posting needs a Facebook Page. Already have one? Skip this. Otherwise create a Page with any name.",
+             "Instagram पोस्टिंग के लिए Facebook Page ज़रूरी है। पहले से है तो यह स्टेप छोड़ दें। नहीं तो किसी भी नाम से Page बनाएँ।",
+             "Instagram પોસ્ટિંગ માટે Facebook Page જરૂરી છે. પહેલેથી છે તો આ સ્ટેપ છોડી દો. નહીં તો કોઈ પણ નામથી Page બનાવો."),
+        links: [["Create a Facebook Page", "https://www.facebook.com/pages/create"]] },
+      { t: L("Link Instagram to the Page", "Instagram को Page से जोड़ें", "Instagram ને Page સાથે જોડો"),
+        d: L("Open your Page → <b>Settings → Linked accounts → Instagram → Connect account</b>, and log in to Instagram. Or in the Instagram app: <b>Edit profile → Page → Connect</b>.",
+             "अपना Page खोलें → <b>Settings → Linked accounts → Instagram → Connect account</b>, और Instagram में लॉग इन करें। या Instagram ऐप में: <b>Edit profile → Page → Connect</b>।",
+             "તમારું Page ખોલો → <b>Settings → Linked accounts → Instagram → Connect account</b>, અને Instagram માં લોગ ઇન કરો. અથવા Instagram એપમાં: <b>Edit profile → Page → Connect</b>."),
+        links: [["Open Facebook", "https://www.facebook.com/"]] },
+      { t: L("Create a Meta developer app", "Meta developer ऐप बनाएँ", "Meta developer એપ બનાવો"),
+        d: L("Log in with Facebook and click <b>Create app</b>. Any name, like <b>ReelCut</b>. For the use case pick <b>Other</b>, then type <b>Business</b>. First time, Meta may ask you to verify your phone number.",
+             "Facebook से लॉग इन करके <b>Create app</b> दबाएँ। कोई भी नाम, जैसे <b>ReelCut</b>। Use case में <b>Other</b>, फिर type <b>Business</b> चुनें। पहली बार Meta फ़ोन नंबर verify करवा सकता है।",
+             "Facebook થી લોગ ઇન કરીને <b>Create app</b> દબાવો. કોઈ પણ નામ, જેમ કે <b>ReelCut</b>. Use case માં <b>Other</b>, પછી type <b>Business</b> પસંદ કરો. પહેલી વાર Meta ફોન નંબર verify કરાવી શકે છે."),
+        links: [["Open Meta for Developers", "https://developers.facebook.com/apps"]] },
+      { t: L("Open Graph API Explorer and add permissions", "Graph API Explorer खोलें और permissions जोड़ें", "Graph API Explorer ખોલો અને permissions ઉમેરો"),
+        d: L("At the right, pick your app under <b>Meta App</b>. Under <b>Permissions</b> add each of these (copy and paste):",
+             "दाईं तरफ़ <b>Meta App</b> में अपना ऐप चुनें। <b>Permissions</b> में ये सब जोड़ें (copy करके paste करें):",
+             "જમણી બાજુ <b>Meta App</b> માં તમારી એપ પસંદ કરો. <b>Permissions</b> માં આ બધી ઉમેરો (copy કરીને paste કરો):"),
+        copy: ["instagram_basic", "instagram_content_publish", "pages_show_list", "pages_read_engagement", "business_management"],
+        links: [["Open Graph API Explorer", "https://developers.facebook.com/tools/explorer/"]] },
+      { t: L("Generate and copy the token", "Token बनाएँ और copy करें", "Token બનાવો અને copy કરો"),
+        d: L("Click <b>Generate Access Token</b>. In the Facebook popup choose <b>Opt in to all</b> (or tick your Page <b>and</b> your Instagram account), then <b>Save</b>. Copy the long token that appears.",
+             "<b>Generate Access Token</b> दबाएँ। Facebook popup में <b>Opt in to all</b> चुनें (या अपना Page <b>और</b> Instagram अकाउंट दोनों टिक करें), फिर <b>Save</b>। जो लंबा token दिखे उसे copy करें।",
+             "<b>Generate Access Token</b> દબાવો. Facebook popup માં <b>Opt in to all</b> પસંદ કરો (અથવા તમારું Page <b>અને</b> Instagram એકાઉન્ટ બંને ટિક કરો), પછી <b>Save</b>. જે લાંબો token દેખાય તે copy કરો."),
+        tip: L("This token works for about 1 hour. For 60 days, also do the next step.", "यह token लगभग 1 घंटा चलता है। 60 दिन के लिए अगला स्टेप भी करें।", "આ token લગભગ 1 કલાક ચાલે છે. 60 દિવસ માટે આગળનું સ્ટેપ પણ કરો.") },
+      { t: L("Optional: stay connected for 60 days", "Optional: 60 दिन तक जुड़े रहें", "Optional: 60 દિવસ સુધી જોડાયેલા રહો"),
+        d: L("In your app open <b>App settings → Basic</b>. Copy the <b>App ID</b> and click <b>Show</b> to copy the <b>App secret</b>. Paste both in the last step.",
+             "अपने ऐप में <b>App settings → Basic</b> खोलें। <b>App ID</b> copy करें और <b>Show</b> दबाकर <b>App secret</b> copy करें। दोनों अगले स्टेप में paste करें।",
+             "તમારી એપમાં <b>App settings → Basic</b> ખોલો. <b>App ID</b> copy કરો અને <b>Show</b> દબાવીને <b>App secret</b> copy કરો. બંને છેલ્લા સ્ટેપમાં paste કરો."),
+        links: [["Open my apps", "https://developers.facebook.com/apps"]] },
+      { t: L("Paste and connect", "Paste करें और connect करें", "Paste કરો અને connect કરો"),
+        d: L("Paste the token (and the App ID and secret if you have them).", "Token paste करें (और App ID व secret, अगर लिए हैं)।", "Token paste કરો (અને App ID તથા secret, જો લીધા હોય તો)."),
+        action: "ig-connect" },
+    ],
+    trouble: [
+      [L("“No Instagram Business/Creator account found”", "“No Instagram Business/Creator account found”", "“No Instagram Business/Creator account found”"),
+       L("Do steps 1 to 3, then generate a new token and make sure your Page <b>and</b> Instagram are ticked in the popup.", "स्टेप 1 से 3 करें, फिर नया token बनाएँ और popup में Page <b>और</b> Instagram दोनों टिक हों।", "સ્ટેપ 1 થી 3 કરો, પછી નવો token બનાવો અને popup માં Page <b>અને</b> Instagram બંને ટિક હોય તેની ખાતરી કરો.")],
+      [L("“Session has expired” or “Error validating access token”", "“Session has expired” या “Error validating access token”", "“Session has expired” અથવા “Error validating access token”"),
+       L("The 1-hour token ran out. Make a new one in step 6, or add App ID and secret for 60 days.", "1 घंटे वाला token ख़त्म हो गया। स्टेप 6 से नया बनाएँ, या 60 दिन के लिए App ID और secret डालें।", "1 કલાક વાળો token પૂરો થઈ ગયો. સ્ટેપ 6 થી નવો બનાવો, અથવા 60 દિવસ માટે App ID અને secret નાખો.")],
+      [L("“Application does not have permission”", "“Application does not have permission”", "“Application does not have permission”"),
+       L("A permission is missing. Add all five from step 5 and generate the token again.", "कोई permission छूट गई। स्टेप 5 की पाँचों permissions जोड़कर token दोबारा बनाएँ।", "કોઈ permission રહી ગઈ. સ્ટેપ 5 ની પાંચેય permissions ઉમેરીને token ફરી બનાવો.")],
+      [L("“Instagram is still processing the video”", "“Instagram is still processing the video”", "“Instagram is still processing the video”"),
+       L("Instagram is slow sometimes. Wait 2 to 3 minutes and tap Post as Reel again.", "Instagram कभी-कभी धीमा होता है। 2–3 मिनट रुककर फिर से Post as Reel दबाएँ।", "Instagram ક્યારેક ધીમું હોય છે. 2–3 મિનિટ રાહ જોઈને ફરી Post as Reel દબાવો.")],
+    ],
+  },
+};
+
+let gLang = localStorage.getItem("rc-guide-lang") || "en";  // English by default
+const GT = {
+  connected: L("✓ Connected! Every clip now has a post button.", "✓ जुड़ गया! अब हर क्लिप पर पोस्ट बटन है।", "✓ જોડાઈ ગયું! હવે દરેક ક્લિપ પર પોસ્ટ બટન છે."),
+  done: L("I did this step", "यह स्टेप हो गया", "આ સ્ટેપ થઈ ગયું"),
+  of: L("{n} of {t} done", "{n}/{t} पूरे", "{n}/{t} પૂરા"),
+  copyAll: L("Copy all", "सब copy करें", "બધું copy કરો"),
+  copied: L("Copied ✓", "Copy हो गया ✓", "Copy થઈ ગયું ✓"),
+  trouble: L("🛠 Got an error?", "🛠 कोई error आया?", "🛠 કોઈ error આવી?"),
+  saved: L("File saved.", "फ़ाइल सेव हो गई।", "ફાઇલ સેવ થઈ ગઈ."),
+  pick: L("Choose client_secret.json", "client_secret.json चुनें", "client_secret.json પસંદ કરો"),
+  ytGo: L("Connect YouTube", "YouTube से जोड़ें", "YouTube સાથે જોડો"),
+  igGo: L("Connect Instagram", "Instagram से जोड़ें", "Instagram સાથે જોડો"),
+  tok: L("Paste your token", "Token यहाँ paste करें", "Token અહીં paste કરો"),
+};
+let gKey = null;
+const gDone = () => JSON.parse(localStorage.getItem(`rc-guide-${gKey}`) || "[]");
+function openGuide(key) { gKey = key; renderGuide(); if (!$("guideDlg").open) $("guideDlg").showModal(); }
+function renderGuide() {
+  const g = GUIDES[gKey], done = gDone(), T = (x) => x[gLang] || x.en;
+  $("gTitle").textContent = T(g.title);
+  $("gLang").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === gLang)));
+  const connected = gKey === "youtube" ? accounts.yt : accounts.ig;
+  const n = connected ? g.steps.length : done.filter((i) => i < g.steps.length).length;
+  $("gBar").style.width = `${Math.round(100 * n / g.steps.length)}%`;
+  $("gCount").textContent = connected ? T(GT.connected)
+    : `${T(g.time)} ${T(GT.of).replace("{n}", n).replace("{t}", g.steps.length)}`;
+  
+  $("gBody").innerHTML = g.steps.map((st, i) => `
+    <div class="g-step ${connected || done.includes(i) ? "done" : ""}">
+      <span class="g-num">${connected || done.includes(i) ? "✓" : i + 1}</span>
+      <div>
+        <h4>${esc(T(st.t))}</h4>
+        <p>${T(st.d)}</p>
+        ${st.copy ? `<div class="g-row">${st.copy.map((c) => `<button type="button" class="btn sm" data-copytext="${esc(c)}">📋 <span class="g-code">${esc(c)}</span></button>`).join("")}
+          <button type="button" class="btn sm ghost" data-copytext="${esc(st.copy.join(","))}">${T(GT.copyAll)}</button></div>` : ""}
+        ${st.links ? `<div class="g-row">${st.links.map(([lab, url]) => `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${esc(lab)} ↗</a>`).join("")}</div>` : ""}
+        ${st.tip ? `<div class="g-tip">💡 ${T(st.tip)}</div>` : ""}
+        ${guideAction(st.action, connected)}
+        ${st.action || connected ? "" : `<label class="g-done"><input type="checkbox" data-step="${i}" ${done.includes(i) ? "checked" : ""}/> ${T(GT.done)}</label>`}
+      </div>
+    </div>`).join("") + `
+    <details class="g-trouble"><summary>${T(GT.trouble)}</summary><dl>
+      ${g.trouble.map(([q, a]) => `<dt>${esc(T(q))}</dt><dd>${T(a)}</dd>`).join("")}</dl></details>`;
+  $("gBody").querySelectorAll("[data-step]").forEach((c) => c.onchange = () => {
+    const d = new Set(gDone()); c.checked ? d.add(Number(c.dataset.step)) : d.delete(Number(c.dataset.step));
+    localStorage.setItem(`rc-guide-${gKey}`, JSON.stringify([...d])); renderGuide();
+  });
+  $("gBody").querySelectorAll("[data-copytext]").forEach((b) => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copytext); toast(T(GT.copied), "ok"); } catch { toast("Could not copy", "bad"); }
+  });
+  const pick = $("gBody").querySelector("[data-act=yt-upload]"); if (pick) pick.onclick = () => $("ytClient").click();
+  const go = $("gBody").querySelector("[data-act=yt-connect]"); if (go) go.onclick = () => { location.href = "/youtube/connect"; };
+  const ig = $("gBody").querySelector("[data-act=ig-connect]");
+  if (ig) ig.onclick = () => connectInstagram($("gTok").value, $("gAppId").value, $("gSecret").value, ig, $("gErr"));
+}
+function guideAction(act, connected) {
+  if (!act) return "";
+  if (connected) return "";
+  const T = (x) => x[gLang] || x.en;
+  if (act === "yt-upload") return ytState.has_client
+    ? `<div class="g-tip">✓ ${T(GT.saved)}</div>`
+    : `<div class="g-row"><button class="btn sm primary" type="button" data-act="yt-upload">⬆ ${T(GT.pick)}</button></div>`;
+  if (act === "yt-connect") return `<div class="g-row"><button class="btn sm yt" type="button" data-act="yt-connect" ${ytState.has_client ? "" : "disabled"}>${T(GT.ytGo)}</button></div>`;
+  if (act === "ig-connect") return `
+    <div style="display:grid;gap:8px;margin-top:8px">
+      <input id="gTok" type="password" autocomplete="off" placeholder="${T(GT.tok)}" />
+      <div style="display:flex;gap:8px"><input id="gAppId" placeholder="App ID (optional)" /><input id="gSecret" type="password" autocomplete="off" placeholder="App secret (optional)" /></div>
+      <button class="btn ig" type="button" data-act="ig-connect">${T(GT.igGo)}</button>
+      <p class="err" id="gErr"></p></div>`;
+  return "";
+}
+$("gLang").addEventListener("click", (e) => { const b = e.target.closest("button[data-l]"); if (!b) return; gLang = b.dataset.l; localStorage.setItem("rc-guide-lang", gLang); renderGuide(); });
+$("gClose").onclick = () => $("guideDlg").close();
+$("guideDlg").addEventListener("click", (e) => { if (e.target === $("guideDlg")) $("guideDlg").close(); });
+document.querySelectorAll("[data-guide]").forEach((b) => b.onclick = () => openGuide(b.dataset.guide));
+function refreshGuide() { if ($("guideDlg").open) renderGuide(); }
+
+/* first-visit banner */
+function updateBanner() {
+  const hidden = localStorage.getItem("rc-banner-off") === "1";
+  $("connectBanner").classList.toggle("hidden", hidden || accounts.yt || accounts.ig);
+}
+$("bannerGo").onclick = openDrawer;
+$("bannerX").onclick = () => { localStorage.setItem("rc-banner-off", "1"); updateBanner(); };
 
 /* ---------- boot ---------- */
 paint();
