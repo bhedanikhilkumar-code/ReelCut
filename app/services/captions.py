@@ -10,15 +10,27 @@ from app.services.transcriber import Transcript, Word
 # Nirmala UI ships with Windows and covers Hindi, Gujarati and Latin text.
 DEFAULT_FONT = "Nirmala UI" if sys.platform == "win32" else "Noto Sans"
 
-CaptionStyle = Literal["karaoke", "boxed", "minimal"]
+CaptionStyle = Literal["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single"]
 CaptionPosition = Literal["bottom", "middle", "top"]
 
-_STYLES = {
-    # PrimaryColour, OutlineColour, BackColour, BorderStyle, Outline, Shadow
-    "karaoke": ("&H00FFFFFF", "&H00000000", "&H64000000", 1, 5, 2),
-    "boxed": ("&H00FFFFFF", "&H00000000", "&H96000000", 3, 12, 0),
-    "minimal": ("&H00FFFFFF", "&H00000000", "&H00000000", 1, 2, 0),
+# Each preset: PrimaryColour, OutlineColour, BackColour, BorderStyle, Outline, Shadow
+# plus how the spoken word is highlighted. ASS colours are &HAABBGGRR.
+_STYLES: dict[str, dict] = {
+    "karaoke": dict(base=("&H00FFFFFF", "&H00000000", "&H64000000", 1, 5, 2), hl="&H00FFFF&"),
+    "boxed": dict(base=("&H00FFFFFF", "&H00000000", "&H96000000", 3, 12, 0)),
+    "minimal": dict(base=("&H00FFFFFF", "&H00000000", "&H00000000", 1, 2, 0)),
+    # Bold all-caps with a yellow word that pops, the popular "podcast clip" look.
+    "hormozi": dict(base=("&H00FFFFFF", "&H00000000", "&H80000000", 1, 7, 3), hl="&H00FFFF&", upper=True, scale=115),
+    # Heavy all-caps with a green active word.
+    "beast": dict(base=("&H00FFFFFF", "&H00000000", "&H00000000", 1, 9, 0), hl="&H3CFF3C&", upper=True, scale=110),
+    # Orange active word that grows a little.
+    "pop": dict(base=("&H00FFFFFF", "&H00000000", "&H64000000", 1, 6, 2), hl="&H1E8CFF&", scale=120),
+    # Soft cyan glow.
+    "neon": dict(base=("&H00FFF0B4", "&H00FFC800", "&H00000000", 1, 4, 0), hl="&HFFFFFF&", blur=3),
+    # One big word at a time.
+    "single": dict(base=("&H00FFFFFF", "&H00000000", "&H64000000", 1, 8, 2), upper=True, words=1),
 }
+STYLE_NAMES = tuple(_STYLES)
 _ALIGN = {"bottom": 2, "middle": 5, "top": 8}
 
 ASS_HEADER = """[Script Info]
@@ -85,28 +97,36 @@ def build_ass(
     title: str | None = None,
     title_seconds: float = 3.0,
 ) -> str:
-    """Return an ASS document. In karaoke style the current word turns yellow."""
-    primary, outline_c, back, border, outline, shadow = _STYLES[style]
+    """Return an ASS document. Styles with a highlight colour light up the spoken word."""
+    spec = _STYLES[style]
+    primary, outline_c, back, border, outline, shadow = spec["base"]
+    hl, upper, scale, blur = spec.get("hl"), spec.get("upper", False), spec.get("scale"), spec.get("blur")
+    max_words = spec.get("words", max_words)
     margin_v = int(height * 0.2) if position == "bottom" else int(height * 0.08)
     header = ASS_HEADER.format(
         w=width, h=height, font=font, size=font_size, primary=primary, outline_c=outline_c,
         back=back, border=border, outline=outline, shadow=shadow, align=_ALIGN[position],
         margin_v=margin_v, title_size=int(font_size * 0.85), title_margin=int(height * 0.07),
     )
+    lead = "{\\blur%d}" % blur if blur else ""
     lines = [header]
     if title:
         lines.append(f"Dialogue: 1,{_ts(0)},{_ts(title_seconds)},Title,,0,0,0,,{title}")
+
+    def word(w: Word) -> str:
+        return w.text.upper() if upper else w.text
+
     for chunk in chunk_words(words, max_words):
-        if style == "karaoke":
+        if hl:
             for i, active in enumerate(chunk):
                 end = chunk[i + 1].start if i + 1 < len(chunk) else active.end
-                parts = [
-                    "{\\c&H00FFFF&}" + w.text + "{\\c&HFFFFFF&}" if w is active else w.text for w in chunk
-                ]
-                lines.append(f"Dialogue: 0,{_ts(active.start)},{_ts(end)},Default,,0,0,0,,{' '.join(parts)}")
+                on = "{\\c%s%s}" % (hl, "\\fscx%d\\fscy%d" % (scale, scale) if scale else "")
+                off = "{\\c&H%s&%s}" % (primary[4:], "\\fscx100\\fscy100" if scale else "")
+                parts = [on + word(w) + off if w is active else word(w) for w in chunk]
+                lines.append(f"Dialogue: 0,{_ts(active.start)},{_ts(end)},Default,,0,0,0,,{lead}{' '.join(parts)}")
         else:
-            text = " ".join(w.text for w in chunk)
-            lines.append(f"Dialogue: 0,{_ts(chunk[0].start)},{_ts(chunk[-1].end)},Default,,0,0,0,,{text}")
+            text = " ".join(word(w) for w in chunk)
+            lines.append(f"Dialogue: 0,{_ts(chunk[0].start)},{_ts(chunk[-1].end)},Default,,0,0,0,,{lead}{text}")
     return "\n".join(lines) + "\n"
 
 

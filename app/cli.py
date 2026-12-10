@@ -24,7 +24,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-a", "--aspect", default="9:16", choices=["9:16", "4:5", "1:1"])
     p.add_argument("--layout", default="auto", choices=["auto", "card", "crop"])
     p.add_argument("-c", "--captions", dest="caption_style", default="karaoke",
-                   choices=["karaoke", "boxed", "minimal", "none"])
+                   choices=["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single", "none"])
     p.add_argument("--position", dest="caption_position", default="bottom", choices=["bottom", "middle", "top"])
     p.add_argument("--no-title", dest="hook_title", action="store_false")
     p.add_argument("--music", type=Path, help="background music file (auto-ducked under speech)")

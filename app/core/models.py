@@ -25,7 +25,7 @@ class JobOptions(BaseModel):
     max_len: float = Field(60, ge=10, le=180)
     aspect: Literal["9:16", "4:5", "1:1"] = "9:16"
     layout: Literal["auto", "card", "crop"] = "auto"
-    caption_style: Literal["karaoke", "boxed", "minimal", "none"] = "karaoke"
+    caption_style: Literal["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single", "none"] = "karaoke"
     caption_position: Literal["bottom", "middle", "top"] = "bottom"
     font_size: int = Field(78, ge=30, le=140)
     hook_title: bool = True
