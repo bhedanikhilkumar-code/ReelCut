@@ -101,7 +101,10 @@ Tip: the 🌓 button at the top switches between light and dark mode.
 
 ## Post directly to YouTube (optional)
 
-ReelCut can upload clips to your own channel with one click. Set it up once (about 5 minutes):
+ReelCut can upload clips to your own channel with one click. Set it up once (about 5 minutes).
+
+**Easiest way:** in ReelCut click **Accounts → YouTube Shorts → Step-by-step setup guide**. It shows every step with direct links, in English, हिंदी or ગુજરાતી, and you connect right from the last step. The same steps are below.
+
 
 **A. Get your Google key file**
 1. Open [console.cloud.google.com](https://console.cloud.google.com/) and create a new project (any name, like "ReelCut").
@@ -119,6 +122,8 @@ Clips upload as **private** first, so you can check them in YouTube Studio befor
 ---
 
 ## Post directly to Instagram Reels (optional)
+
+**Easiest way:** in ReelCut click **Accounts → Instagram Reels → Step-by-step setup guide** (English, हिंदी or ગુજરાતી). The same steps are below.
 
 You need an Instagram **Professional account** (Business or Creator) that is **linked to a Facebook Page**.
 (Instagram app → Settings → Account type and tools → Switch to professional account. Then link a Facebook Page under Accounts Center.)
