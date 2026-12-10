@@ -55,21 +55,25 @@ Open the folder in a terminal, run `docker compose up`, then open **http://local
 
 ## How to make Shorts
 
+ReelCut speaks English, हिंदी and ગુજરાતી: switch with **EN / हिं / ગુ** at the top. English is the default.
+
 1. **Add your video**: paste a YouTube link in the big box (or tap **Paste**), or drag a video file onto it / click **browse files**.
    A playlist link is spotted automatically; choose how many of its videos to use (3, 5 or 10).
-2. **Pick the basics**: **Language** (Auto, हिंदी, ગુજરાતી, English), **Format** and **How many clips**.
-   - **9:16** for Shorts, Reels and Stories. **4:5** for Instagram feed. **1:1** square.
-3. **More settings** (optional, ReelCut remembers your choices next time)
+2. **Choose style**: tap a caption look. The **Preview** on the right shows it live on a sample clip.
+   - **Hormozi** big caps with a yellow word, **Beast** heavy caps with a green word, **Pop** orange word that grows, **Neon** soft glow, **Single** one big word at a time, **Karaoke** highlights each word, **Boxed** text on a dark box, **Minimal** plain text, or **No captions**.
+   - Below the styles, set the caption **Size** and **Top / Middle / Bottom**.
+3. **Settings** tab (optional, ReelCut remembers your choices next time)
    | Setting | What it means |
    |---|---|
-   | Caption style | Tap a preview: **Karaoke** highlights each word, **Boxed** puts text on a dark box, **Minimal** is plain text, or **No captions** |
-   | Caption position / size | Where the captions sit and how big they are |
+   | Spoken language | Auto, हिंदी, ગુજરાતી or English |
+   | Format | **9:16** for Shorts, Reels and Stories. **4:5** for Instagram feed. **1:1** square |
+   | How many clips | 1 to 10 |
    | Framing | **Auto** follows the speaker's face. **Blurred background card** fits the whole video. **Centre crop** cuts the middle |
    | Clip length | Shortest and longest clip in seconds. Shorts must be **60 seconds or less** |
    | Background music | Pick a song, or tap **＋** to add one. The slider sets how loud it is |
    | Hook title on top | A big catchy headline for the first seconds |
    | Let me check clips first | Change start/end times and titles, or untick clips you don't want, before they are made |
-   Tap **Reset to defaults** anytime.
+   Tap **Reset** anytime.
 4. Click **Make Shorts**. You'll see each step: Download → Listen → Pick moments → Make clips.
    A 10-minute video usually takes a few minutes; the very first run also downloads the speech model.
    If something fails, ReelCut tells you why in plain words and gives a **Try again** button.
@@ -86,7 +90,7 @@ Tip: the 🌓 button at the top switches between light and dark mode.
    | Min sec / Max sec | Shortest and longest clip length. Shorts must be **60 seconds or less** |
    | Format | **9:16** for Shorts, Reels and Stories. **4:5** for Instagram feed. **1:1** square |
    | Framing | **Auto** follows the face. **Blurred card** fits the whole video with a blurred background. **Crop** cuts the centre |
-   | Captions | **Karaoke** highlights each word, **Boxed** puts text on a dark box, **Minimal** is plain text, or **None** |
+   | Captions | **hormozi**, **beast**, **pop**, **neon**, **single**, **karaoke**, **boxed**, **minimal** or **none** |
    | Caption position | Bottom, middle or top of the screen |
    | Background music | Pick a song you added (use **Add a music track**), or None |
    | Music volume | 0.12 is soft background. Higher is louder |

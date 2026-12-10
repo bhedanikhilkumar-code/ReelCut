@@ -85,7 +85,7 @@ Environment variables (or a `.env` file):
 | `REELCUT_PUBLIC_URL` | – | Only for Instagram Login tokens: public address of this server so Meta can fetch clips |
 
 ## Web UI notes
-`app/static/index.html` is a single dependency-free page (no build step). Settings are kept in `localStorage` (`rc-settings`), theme in `rc-theme`. Accounts live in a slide-over drawer; publish actions use a `<dialog>` confirm and toasts. `tests/test_recent_jobs.py` guards that the account loaders run at boot.
+`app/static/index.html` is a single dependency-free page (no build step). Light editor-style layout: settings and caption-style grid on the left, live CSS preview of the chosen style on the right. Site text is translated through the `UI` table (`data-i18n` / `data-i18n-ph` attributes, `t(key)` in JS) in English (default), Hindi and Gujarati; the choice is kept in `rc-lang`. To add a string, add a row to `UI` with all three languages. Caption presets live in `app/services/captions.py` (`_STYLES`); the tiles' CSS classes `cap-<style>` mirror them. Settings are kept in `localStorage` (`rc-settings`), theme in `rc-theme` (light by default). Accounts live in a slide-over drawer; publish actions use a `<dialog>` confirm and toasts. `tests/test_recent_jobs.py` guards that the account loaders run at boot.
 
 ## Instagram publishing notes
 `app/services/instagram.py` follows Meta's Content Publishing flow: REELS container → upload → poll `status_code` → `media_publish` → permalink.
