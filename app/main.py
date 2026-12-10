@@ -1,4 +1,5 @@
 """ReelCut FastAPI entrypoint."""
+import mimetypes
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -14,6 +15,17 @@ from app.core.config import settings
 
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+# Windows reads MIME types from the registry, which often lacks these, so
+# fonts and SVGs would be served as application/octet-stream.
+for _type, _ext in (
+    ("font/woff2", ".woff2"),
+    ("font/woff", ".woff"),
+    ("image/svg+xml", ".svg"),
+    ("text/css", ".css"),
+    ("application/javascript", ".js"),
+):
+    mimetypes.add_type(_type, _ext)
 
 
 def create_app() -> FastAPI:
