@@ -12,6 +12,7 @@ Paste a YouTube link (or pick a video from your phone/computer) → ReelCut find
 - ✅ Works with a **YouTube video link**, a **YouTube playlist**, or your **own video file** (MP4, MOV, MKV, WEBM)
 - ✅ Picks the most interesting parts automatically
 - ✅ Captions in **Hindi, Gujarati or English**, word by word
+- ✅ **Hinglish / Gujlish captions**: Hindi or Gujarati speech written in Roman letters, the way people type on WhatsApp ("aaj hum kya karenge"), with one tap
 - ✅ Keeps the speaker's face in the middle of the frame
 - ✅ Sizes for **Shorts / Reels (9:16)**, **Instagram feed (4:5)** and **square (1:1)**
 - ✅ Catchy title, description and hashtags for every clip
@@ -62,6 +63,7 @@ ReelCut speaks English, हिंदी and ગુજરાતી: switch with *
 2. **Choose style**: tap a caption look. The **Preview** on the right shows it live on a sample clip.
    - **Hormozi** big caps with a yellow word, **Beast** heavy caps with a green word, **Pop** orange word that grows, **Neon** soft glow, **Single** one big word at a time, **Karaoke** highlights each word, **Boxed** text on a dark box, **Minimal** plain text, or **No captions**.
    - Below the styles, set the caption **Size** and **Top / Middle / Bottom**.
+   - **Caption letters**: keep the **Original script** (हिंदी / ગુજરાતી) or pick **Hinglish (Roman)** to write the same words in English letters. English words like "video" or "phone" come out spelled in English.
 3. **Settings** tab (optional, ReelCut remembers your choices next time)
    | Setting | What it means |
    |---|---|
@@ -92,6 +94,7 @@ Tip: the 🌓 button at the top switches between light and dark mode.
    | Framing | **Auto** follows the face. **Blurred card** fits the whole video with a blurred background. **Crop** cuts the centre |
    | Captions | **hormozi**, **beast**, **pop**, **neon**, **single**, **karaoke**, **boxed**, **minimal** or **none** |
    | Caption position | Bottom, middle or top of the screen |
+   | Caption letters | **native** (original script) or **roman** (Hinglish / Gujlish) |
    | Background music | Pick a song you added (use **Add a music track**), or None |
    | Music volume | 0.12 is soft background. Higher is louder |
    | Hook title on top | Shows a short catchy title at the start of the clip |

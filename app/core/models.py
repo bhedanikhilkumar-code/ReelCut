@@ -27,6 +27,8 @@ class JobOptions(BaseModel):
     layout: Literal["auto", "card", "crop"] = "auto"
     caption_style: Literal["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single", "none"] = "karaoke"
     caption_position: Literal["bottom", "middle", "top"] = "bottom"
+    # "roman" writes Hindi/Gujarati speech in Roman letters (Hinglish style).
+    caption_script: Literal["native", "roman"] = "native"
     font_size: int = Field(78, ge=30, le=140)
     hook_title: bool = True
     review: bool = False  # stop after picking so the user can approve/edit clips

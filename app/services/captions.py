@@ -75,6 +75,13 @@ def clip_words(transcript: Transcript, start: float, end: float) -> list[Word]:
     return out
 
 
+def romanize_words(words: list[Word]) -> list[Word]:
+    """Copy of ``words`` with Hindi/Gujarati text written in Roman letters."""
+    from app.services.transliterate import romanize
+
+    return [Word(start=w.start, end=w.end, text=romanize(w.text)) for w in words]
+
+
 def chunk_words(words: list[Word], max_words: int = 3) -> list[list[Word]]:
     chunks: list[list[Word]] = []
     for w in words:

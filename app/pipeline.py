@@ -76,12 +76,14 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             found, x = face_tracker.choose_layout(_source_path(job), clip.start, clip.end)
             layout, crop_x = (found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)
         words = captions.clip_words(transcript, clip.start, clip.end)
+        if opts.caption_script == "roman":
+            words = captions.romanize_words(words)
         ass = None
         if opts.caption_style != "none":
             ass = captions.write_ass(
                 words, out_dir / f"clip_{n}.ass", width=w, height=h, style=opts.caption_style,
                 position=opts.caption_position, font_size=opts.font_size,
-                title=clip.title if opts.hook_title else None,
+                title=_hook(clip.title, opts) if opts.hook_title else None,
             )
         captions.write_srt(words, out_dir / f"clip_{n}.srt")
         renderer.render_clip(_source_path(job), out_dir / f"clip_{n}.mp4", clip.start, clip.end, ass,
@@ -147,3 +149,11 @@ def save_upload(job: Job, fileobj, filename: str) -> Path:
 
 
 __all__ = ["run", "run_render", "analyse", "render", "save_upload", "Clip"]
+
+
+def _hook(title: str | None, opts) -> str | None:
+    if title and opts.caption_script == "roman":
+        from app.services.transliterate import romanize
+
+        return romanize(title)
+    return title
