@@ -42,8 +42,17 @@
   .spacer { flex:1; }
   .ob { display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-size:13px; font-weight:600; white-space:nowrap; }
   .ob:hover { background:var(--soft); }
-  .dot { width:7px; height:7px; border-radius:50%; background:var(--line2); }
-  .dot.on { background:var(--ok); }
+  header.top .in { height:60px; padding-top:0; padding-bottom:0; }
+  .crumb-sep { color:var(--line2); font-size:20px; font-weight:300; margin:0 2px; }
+  .crumb { font-weight:600; font-size:14px; color:var(--muted); max-width:34vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ob svg { color:var(--muted); flex:0 0 auto; }
+  .ob.sel { position:relative; padding-right:10px; }
+  .ob.sel select { appearance:none; -webkit-appearance:none; border:0; background:transparent; height:34px; padding:0 2px; width:auto; font-weight:600; font-size:13px; cursor:pointer; outline:none; }
+  .brands { display:inline-flex; gap:4px; padding-left:8px; margin-left:2px; border-left:1px solid var(--line); }
+  .dot { display:inline-grid; place-items:center; color:var(--line2); }
+  #ytDot.on { color:var(--yt); } #igDot.on { color:#dd2a7b; }
+  .top-go { height:36px; padding:0 14px; font-size:13px; border-radius:10px; }
+  .top-go svg { width:15px; height:15px; }
   .iconbtn { width:36px; height:36px; display:grid; place-items:center; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; flex:0 0 auto; }
   .iconbtn:hover { background:var(--soft); }
 
@@ -143,7 +152,7 @@
 
   /* preview */
   .pv-top { display:flex; align-items:center; gap:6px; padding:14px 16px; }
-  .pv-top .btn { gap:4px; }
+  .pv-top .btn { gap:6px; } .pv-top .btn svg { color:var(--muted); }
   .pv-top h2 { margin:0; font-size:14px; font-weight:500; color:var(--muted); flex:1; }
   .pv-stage { display:grid; place-items:center; padding:6px 16px 10px; }
   .phonepv { position:relative; width:min(250px, 62vw); aspect-ratio:var(--ar, 9 / 16); border-radius:14px; overflow:hidden;
@@ -273,8 +282,17 @@
     header.top .in { padding:8px 12px; }
     .styles { grid-template-columns:repeat(2, 1fr); }
     .ob .lbltext { display:none; }
+    .brands { border-left:0; padding-left:0; }
     .rv { grid-template-columns:1fr; }
-    #langSeg button { padding:0 6px; }
+    .crumb, .crumb-sep, .top-go span { display:none; }
+    .top-go { width:36px; padding:0; }
+    .ob.sel { padding:0 8px; gap:4px; }
+    .ob.sel > svg { display:none; }
+    .ob.sel select { max-width:64px; font-size:12px; }
+    #acctBtn > svg { display:none; }
+    #acctBtn { padding:0 8px; }
+    header.top .in { gap:6px; height:56px; }
+    .logo span { font-size:16px; }
   }
 </style>
 </head>
@@ -282,15 +300,18 @@
 <header class="top">
   <div class="in">
     <a class="logo" href="/" aria-label="ReelCut home"><i>R</i><span>ReelCut</span></a>
+    <span class="crumb-sep" aria-hidden="true">/</span>
+    <span class="crumb" id="crumb" data-i18n="newProj">New video</span>
     <div class="spacer"></div>
-    <div class="seg" role="group" aria-label="Language" id="langSeg" style="height:36px;padding:2px">
-      <button type="button" data-ui="en" style="height:30px">EN</button><button type="button" data-ui="hi" style="height:30px">हिं</button><button type="button" data-ui="gu" style="height:30px">ગુ</button>
-    </div>
-    <button class="ob" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="drawer">
-      <span class="dot" id="ytDot" title="YouTube"></span><span class="dot" id="igDot" title="Instagram"></span>
+    <label class="ob sel" title="Language"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      <select id="langSel" aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option><option value="gu">ગુજરાતી</option></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </label>
+    <button class="ob" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="drawer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
       <span class="lbltext" data-i18n="accounts">Accounts</span>
+      <span class="brands"><span class="dot" id="ytDot" title="YouTube"><svg class="brand" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3z" fill="#fff"/></svg></span><span class="dot" id="igDot" title="Instagram"><svg class="brand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span></span>
     </button>
-    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">◐</button>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="btn primary top-go" id="goTop" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg><span data-i18n="makeTop">Make Shorts</span></button>
   </div>
 </header>
 
@@ -407,9 +428,9 @@
     <section class="card pv" aria-label="Preview">
       <div class="pv-top">
         <h2 data-i18n="preview">Preview</h2>
-        <button class="btn sm" type="button" id="pvFormat"><span id="pvAr">9:16</span></button>
-        <button class="btn sm" type="button" id="pvMusic">♫ <span data-i18n="musicShort">Music</span></button>
-        <button class="btn sm" type="button" id="pvClips"><span id="pvN">3</span><span data-i18n="clipsShort">clips</span></button>
+        <button class="btn sm" type="button" id="pvFormat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg><span id="pvAr">9:16</span></button>
+        <button class="btn sm" type="button" id="pvMusic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-i18n="musicShort">Music</span></button>
+        <button class="btn sm" type="button" id="pvClips"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span><span id="pvN">3</span> <span data-i18n="clipsShort">clips</span></span></button>
       </div>
       <div class="pv-stage">
         <div class="phonepv" id="phonePv">
@@ -558,6 +579,8 @@ function confirmBox(title, body, yes = "OK") {
 /* ---------- site language: English (default), Hindi, Gujarati ---------- */
 const UI = {
   accounts: ["Accounts", "अकाउंट", "એકાઉન્ટ"],
+  newProj: ["New video", "नया वीडियो", "નવો વીડિયો"],
+  makeTop: ["Make Shorts", "Shorts बनाएँ", "Shorts બનાવો"],
   h1: ["Turn a long video into Shorts", "लंबे वीडियो से Shorts बनाएँ", "લાંબા વીડિયોમાંથી Shorts બનાવો"],
   sub: ["Paste a YouTube link or drop a video. ReelCut finds the best moments, frames them vertically and adds captions.",
         "YouTube लिंक डालें या वीडियो छोड़ें। ReelCut सबसे अच्छे पल ढूँढता है, उन्हें वर्टिकल बनाता है और कैप्शन लगाता है।",
@@ -677,11 +700,10 @@ function applyLang() {
   document.documentElement.lang = uiLang;
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
-  $("langSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ui === uiLang)));
+  $("langSel").value = uiLang;
 }
-$("langSeg").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-ui]"); if (!b) return;
-  uiLang = b.dataset.ui; localStorage.setItem("rc-lang", uiLang);
+$("langSel").addEventListener("change", () => {
+  uiLang = $("langSel").value; localStorage.setItem("rc-lang", uiLang);
   gLang = uiLang; localStorage.setItem("rc-guide-lang", gLang);
   applyLang(); paint(); loadYouTube(); loadInstagram(); loadRecent();
   if (currentJob && !$("results").classList.contains("hidden")) showResults(currentJob);
@@ -816,6 +838,7 @@ $("musicFile").onchange = async () => {
 /* ---------- start a job ---------- */
 let jobId = null, timer = null, lastStart = null, accounts = { yt:false, ig:false }, ytState = { has_client:false };
 $("go").onclick = start;
+$("goTop").onclick = () => { if ($("go").disabled) return; start(); };
 async function start() {
   $("formErr").textContent = "";
   const url = $("url").value.trim();
@@ -838,7 +861,7 @@ async function start() {
   finally { btn.disabled = false; btn.textContent = t("make"); }
 }
 $("retryBtn").onclick = start;
-$("newBtn").onclick = () => { hide("results"); hide("progress"); hide("review"); hide("playlist"); $("url").value = ""; $("clearFile").click(); scrollTo({ top:0 }); $("url").focus(); };
+$("newBtn").onclick = () => { $("crumb").dataset.i18n = "newProj"; $("crumb").textContent = t("newProj"); hide("results"); hide("progress"); hide("review"); hide("playlist"); $("url").value = ""; $("clearFile").click(); scrollTo({ top:0 }); $("url").focus(); };
 
 function renderPlaylist(jobs) {
   $("plList").innerHTML = jobs.map((j, i) =>
@@ -867,6 +890,7 @@ async function poll() {
   if (id !== jobId) return;
   $("status").textContent = LABEL[job.status] || job.status;
   $("pct").textContent = job.progress + "%"; $("barFill").style.width = job.progress + "%";
+  if (job.title) { delete $("crumb").dataset.i18n; $("crumb").textContent = job.title; }
   $("msg").textContent = job.title ? `${job.title} · ${job.message || ""}` : (job.message || "");
   const at = job.status === "awaiting_review" ? 2.5 : job.status === "done" ? 99 : ORDER.indexOf(job.status);
   document.querySelectorAll(".step").forEach((el, i) => {
