@@ -3,402 +3,511 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark light" />
+<meta name="color-scheme" content="light dark" />
 <title>ReelCut – Long video to Shorts &amp; Reels</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23111'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23ff5a1f' font-family='Arial' font-weight='900'>R</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=Montserrat:ital,wght@1,900&display=swap" />
 <style>
+  /* Clean, light, editor-style look (inspired by modern caption editors). */
   :root {
-    --bg:#0c0d11; --bg2:#12141a; --card:#171a22; --card2:#1d2029; --line:#2a2e3a;
-    --text:#eef0f5; --muted:#949ab0; --accent:#ffcc00; --accent-ink:#141414;
-    --ok:#3ddc97; --warn:#ffb020; --bad:#ff6470; --yt:#ff3b3b; --ig:#e1306c;
-    --r:16px; --r-sm:10px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --bg:#f5f5f6; --card:#ffffff; --soft:#f4f4f5; --soft2:#ececee; --line:#e6e6e9; --line2:#d9d9de;
+    --text:#18181b; --muted:#71717a; --ink:#111113; --ink-text:#ffffff;
+    --accent:#ff5a1f; --accent-soft:#fff1eb; --ok:#16a34a; --ok-soft:#e9f8ef; --bad:#dc2626; --bad-soft:#fdecec;
+    --yt:#ff0033; --tile:#6b6b70;
+    --r:16px; --r-sm:10px; --shadow:0 1px 2px rgba(16,16,20,.04), 0 2px 8px rgba(16,16,20,.04);
+    --font:"Inter",system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans",sans-serif;
   }
-  :root[data-theme="light"] {
-    --bg:#f5f6fa; --bg2:#eceef4; --card:#ffffff; --card2:#f3f4f8; --line:#dfe2ea;
-    --text:#151821; --muted:#5e6478; --accent:#f5b800; --shadow:0 8px 24px rgba(20,24,40,.08);
+  :root[data-theme="dark"] {
+    --bg:#0e0e10; --card:#17171a; --soft:#1f1f23; --soft2:#26262b; --line:#2a2a30; --line2:#34343b;
+    --text:#f4f4f5; --muted:#a1a1aa; --ink:#f4f4f5; --ink-text:#111113; --accent-soft:#2a1810; --ok-soft:#0f2a19; --bad-soft:#2c1212;
+    --tile:#3f3f46; --shadow:none;
   }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans",sans-serif; background:var(--bg); color:var(--text); }
+  body { margin:0; font:14px/1.5 var(--font); background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
   button, input, select { font:inherit; color:inherit; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .hidden { display:none !important; }
   .muted { color:var(--muted); }
-  .small { font-size:13px; }
+  .small { font-size:12.5px; }
 
   /* top bar */
-  header.top { position:sticky; top:0; z-index:20; backdrop-filter:blur(12px); background:color-mix(in srgb, var(--bg) 82%, transparent); border-bottom:1px solid var(--line); }
-  header.top .in { max-width:1080px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:10px; }
-  .logo { font-weight:800; font-size:20px; letter-spacing:-.3px; display:flex; align-items:center; gap:8px; text-decoration:none; }
-  .logo b { color:var(--accent); }
+  header.top { position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  header.top .in { max-width:1240px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:10px; }
+  .logo { font-weight:800; font-size:18px; letter-spacing:-.4px; display:flex; align-items:center; gap:9px; text-decoration:none; }
+  .logo i { width:28px; height:28px; border-radius:8px; background:var(--ink); color:var(--accent); display:grid; place-items:center; font-style:normal; font-weight:900; font-size:16px; }
   .spacer { flex:1; }
-  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-size:13px; font-weight:600; }
-  .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); }
-  .dot.on { background:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
-  .iconbtn { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  .ob { display:inline-flex; align-items:center; gap:7px; height:36px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-size:13px; font-weight:600; white-space:nowrap; }
+  .ob:hover { background:var(--soft); }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--line2); }
+  .dot.on { background:var(--ok); }
+  .iconbtn { width:36px; height:36px; display:grid; place-items:center; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; flex:0 0 auto; }
+  .iconbtn:hover { background:var(--soft); }
 
-  main { max-width:1080px; margin:0 auto; padding:24px 16px 80px; }
-  .hero { text-align:center; padding:18px 0 8px; }
-  .hero h1 { font-size:clamp(26px, 5vw, 42px); line-height:1.1; margin:0 0 8px; letter-spacing:-.8px; }
-  .hero h1 span { background:linear-gradient(90deg, var(--accent), #ff7a59); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .hero p { margin:0 auto 22px; max-width:560px; }
+  main { max-width:1240px; margin:0 auto; padding:22px 20px 80px; }
+  .pagehead { display:flex; align-items:end; gap:12px; flex-wrap:wrap; margin:0 0 16px; }
+  .pagehead h1 { margin:0; font-size:22px; letter-spacing:-.4px; }
+  .pagehead p { margin:2px 0 0; }
 
-  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; box-shadow:var(--shadow); }
-  .stack > * + * { margin-top:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
+  .pad { padding:18px; }
+  .stack > * + * { margin-top:14px; }
+
+  /* workspace: settings left, preview right */
+  .ws { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:16px; align-items:start; }
+  .panel { display:flex; flex-direction:column; }
+  .sec-label { font-size:12px; font-weight:600; color:var(--muted); margin:0 0 8px; }
 
   /* source box */
-  .source { max-width:760px; margin:0 auto; }
-  .drop { position:relative; border:2px dashed var(--line); border-radius:var(--r); padding:8px; transition:border-color .2s, background .2s; }
-  .drop.drag { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
+  .drop { border:1.5px dashed var(--line2); border-radius:14px; padding:10px; background:var(--soft); transition:border-color .2s, background .2s; }
+  .drop.drag { border-color:var(--accent); background:var(--accent-soft); }
   .urlrow { display:flex; gap:8px; }
-  .urlrow input { flex:1; min-width:0; padding:14px 16px; font-size:16px; border-radius:12px; border:1px solid var(--line); background:var(--bg2); }
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 18px; border-radius:12px; border:1px solid var(--line); background:var(--card2); font-weight:650; cursor:pointer; white-space:nowrap; text-decoration:none; }
-  .btn:hover { filter:brightness(1.08); }
-  .btn:disabled { opacity:.55; cursor:not-allowed; filter:none; }
-  .btn.primary { background:var(--accent); color:var(--accent-ink); border-color:transparent; }
-  .btn.ghost { background:transparent; }
-  .btn.yt { background:var(--yt); color:#fff; border-color:transparent; }
-  .btn.ig { background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af); color:#fff; border-color:transparent; }
-  .btn.sm { padding:8px 12px; font-size:13px; border-radius:10px; }
-  .btn.block { width:100%; }
-  .hint { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 6px 2px; font-size:13px; color:var(--muted); }
-  .linklike { background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
-  .chip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; background:var(--card2); border:1px solid var(--line); font-size:12px; font-weight:600; }
-  .file-chosen { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:var(--bg2); border:1px solid var(--line); }
+  .urlrow input { flex:1; min-width:0; height:44px; padding:0 14px; font-size:15px; border-radius:10px; border:1px solid var(--line); background:var(--card); }
+  .hint { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 4px 0; font-size:12.5px; color:var(--muted); }
+  .linklike { background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:99px; background:var(--soft); border:1px solid var(--line); font-size:12px; font-weight:600; }
+  .file-chosen { display:flex; align-items:center; gap:10px; height:44px; padding:0 8px 0 14px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
   .file-chosen .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
 
-  /* quick settings */
-  .quick { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:16px; text-align:left; }
-  .field label, .lbl { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin:0 0 6px; }
-  .seg { display:flex; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px; }
-  .seg button { flex:1; border:0; background:transparent; padding:8px 6px; border-radius:9px; cursor:pointer; font-weight:600; font-size:13px; color:var(--muted); }
-  .seg button[aria-pressed="true"] { background:var(--card); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,.25); }
-  .stepper { display:flex; align-items:center; background:var(--bg2); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  .stepper button { width:42px; height:40px; border:0; background:transparent; cursor:pointer; font-size:18px; }
-  .stepper output { flex:1; text-align:center; font-weight:700; }
-  select, input[type=number], input[type=text], input[type=password], input:not([type]) { width:100%; padding:10px 12px; background:var(--bg2); border:1px solid var(--line); border-radius:10px; }
-  input[type=range] { width:100%; accent-color:var(--accent); }
-  input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; }
+  /* buttons */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-weight:600; cursor:pointer; white-space:nowrap; text-decoration:none; font-size:13.5px; }
+  .btn:hover { background:var(--soft); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .btn.primary { background:var(--ink); color:var(--ink-text); border-color:var(--ink); }
+  .btn.primary:hover { opacity:.9; background:var(--ink); }
+  .btn.ghost { background:transparent; border-color:transparent; }
+  .btn.yt { background:var(--yt); color:#fff; border-color:transparent; }
+  .btn.ig { background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af); color:#fff; border-color:transparent; }
+  .btn.sm { height:32px; padding:0 11px; font-size:12.5px; border-radius:8px; }
+  .btn.block { width:100%; }
+  .btn.big { height:50px; font-size:15px; border-radius:12px; width:100%; }
 
-  details.more { margin-top:14px; border-top:1px solid var(--line); padding-top:10px; text-align:left; }
-  details.more > summary { cursor:pointer; font-weight:650; list-style:none; display:flex; align-items:center; gap:8px; padding:6px 0; }
-  details.more > summary::-webkit-details-marker { display:none; }
-  details.more > summary::before { content:"▸"; transition:transform .2s; }
-  details.more[open] > summary::before { transform:rotate(90deg); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-top:10px; }
-  .styles { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
-  .style-tile { border:1px solid var(--line); border-radius:12px; background:#111; color:#fff; padding:14px 6px 8px; cursor:pointer; text-align:center; font-size:12px; }
-  .style-tile[aria-pressed="true"] { outline:2px solid var(--accent); }
-  .style-tile .sample { font-weight:800; font-size:15px; display:block; margin-bottom:6px; min-height:24px; }
-  .style-tile .name { display:block; }
-  .s-karaoke .sample em { color:var(--accent); font-style:normal; }
-  .s-boxed .sample span { background:rgba(0,0,0,.85); display:inline-block; padding:1px 6px; border-radius:4px; border:1px solid #444; }
-  .s-minimal .sample { font-weight:500; }
-  .toggle { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:var(--bg2); border:1px solid var(--line); cursor:pointer; }
-  .toggle span { flex:1; } .toggle small { display:block; color:var(--muted); }
-  .cta { margin-top:18px; }
-  .cta .btn { width:100%; padding:16px; font-size:17px; }
-  .err { color:var(--bad); font-size:14px; margin:8px 0 0; min-height:0; }
+  /* tabs like an editor */
+  .tabs { display:flex; align-items:center; gap:4px; border-bottom:1px solid var(--line); margin:18px 0 14px; }
+  .tab { position:relative; border:0; background:transparent; padding:8px 12px; margin-bottom:6px; border-radius:8px; font-weight:600; font-size:14px; color:var(--muted); cursor:pointer; }
+  .tab[aria-selected="true"] { color:var(--text); background:var(--soft); }
+  .tab[aria-selected="true"]::after { content:""; position:absolute; left:8px; right:8px; bottom:-7px; height:2px; background:var(--text); border-radius:2px; }
+  .tabs .spacer { flex:1; }
+
+  /* filter pills */
+  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .filters button { border:0; background:transparent; padding:5px 10px; border-radius:8px; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; }
+  .filters button[aria-pressed="true"] { background:var(--ink); color:var(--ink-text); font-weight:600; }
+
+  /* caption style grid */
+  .styles { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  .style-tile { position:relative; height:54px; border:2px solid transparent; border-radius:10px; background:var(--tile); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0 8px; overflow:hidden; }
+  .style-tile:hover { filter:brightness(1.08); }
+  .style-tile[aria-pressed="true"] { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 22%, #a08a86); }
+  .style-tile .new { position:absolute; top:4px; left:4px; background:var(--accent); color:#fff; font:700 9.5px/1 var(--font); padding:3px 5px; border-radius:4px; }
+  .cap { font-weight:800; font-size:16px; letter-spacing:.2px; text-shadow:0 2px 4px rgba(0,0,0,.45); white-space:nowrap; }
+  .cap-karaoke em { color:#ffe600; font-style:normal; }
+  .cap-boxed { background:rgba(0,0,0,.82); padding:2px 8px; border-radius:5px; text-shadow:none; }
+  .cap-minimal { font-weight:500; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  .cap-hormozi { font-family:"Montserrat",var(--font); font-style:italic; font-weight:900; text-transform:uppercase; -webkit-text-stroke:1px #000; paint-order:stroke fill; }
+  .cap-hormozi em { color:#ffe600; font-style:inherit; }
+  .cap-beast { font-family:"Anton",Impact,var(--font); font-weight:400; text-transform:uppercase; font-size:19px; letter-spacing:.6px; -webkit-text-stroke:1.5px #000; paint-order:stroke fill; }
+  .cap-beast em { color:#3cff3c; font-style:normal; }
+  .cap-pop em { color:#ff8c1e; font-style:normal; display:inline-block; transform:scale(1.18); }
+  .cap-neon { color:#b4f0ff; text-shadow:0 0 6px #00c8ff, 0 0 14px #00c8ff; font-weight:700; }
+  .cap-neon em { color:#fff; font-style:normal; }
+  .cap-single { text-transform:uppercase; font-size:19px; font-weight:900; -webkit-text-stroke:1px #000; paint-order:stroke fill; }
+  .cap-none { font-weight:600; opacity:.85; text-shadow:none; }
+
+  /* settings */
+  .quick { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
+  .field label, .lbl { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:0 0 6px; }
+  .seg { display:flex; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:3px; gap:2px; }
+  .seg button { flex:1; border:0; background:transparent; height:32px; padding:0 8px; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px; color:var(--muted); white-space:nowrap; }
+  .seg button[aria-pressed="true"] { background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .stepper { display:flex; align-items:center; background:var(--soft); border:1px solid var(--line); border-radius:10px; overflow:hidden; height:40px; }
+  .stepper button { width:42px; height:100%; border:0; background:transparent; cursor:pointer; font-size:18px; }
+  .stepper output { flex:1; text-align:center; font-weight:700; }
+  select, input[type=number], input[type=text], input[type=password], input:not([type]) { width:100%; height:40px; padding:0 12px; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  input[type=range] { width:100%; accent-color:var(--ink); }
+  input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; flex:0 0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-top:14px; }
+  .toggle { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:var(--soft); border:1px solid var(--line); cursor:pointer; }
+  .toggle span { flex:1; font-weight:600; } .toggle small { display:block; color:var(--muted); font-weight:400; }
+  .err { color:var(--bad); font-size:13px; margin:8px 0 0; min-height:0; }
+  .err:empty { display:none; }
+
+  /* bottom toolbar of the style tab */
+  .toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .toolbar .box { display:flex; align-items:center; gap:4px; height:36px; padding:0 10px; border:1px solid var(--line); border-radius:9px; font-weight:600; font-size:13px; }
+  .toolbar input[type=range] { width:120px; }
+  .toolbar .seg { height:36px; } .toolbar .seg button { height:28px; font-size:12px; }
+
+  /* preview */
+  .pv-top { display:flex; align-items:center; gap:6px; padding:14px 16px; }
+  .pv-top .btn { gap:4px; }
+  .pv-top h2 { margin:0; font-size:14px; font-weight:500; color:var(--muted); flex:1; }
+  .pv-stage { display:grid; place-items:center; padding:6px 16px 10px; }
+  .phonepv { position:relative; width:min(250px, 62vw); aspect-ratio:var(--ar, 9 / 16); border-radius:14px; overflow:hidden;
+    background:radial-gradient(120% 70% at 50% 35%, #4b4f5a 0%, #23252b 55%, #121316 100%); box-shadow:0 8px 24px rgba(0,0,0,.18); transition:aspect-ratio .25s; }
+  .phonepv .person { position:absolute; left:50%; top:22%; width:46%; aspect-ratio:1; transform:translateX(-50%); border-radius:50%; background:radial-gradient(circle at 50% 40%, #8a7f78, #4a433f 70%); opacity:.85; }
+  .phonepv .person::after { content:""; position:absolute; left:-40%; right:-40%; top:95%; height:120%; border-radius:50% 50% 0 0; background:#2b2d33; }
+  .phonepv .tag { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.55); color:#fff; font-size:10.5px; font-weight:600; padding:3px 7px; border-radius:6px; }
+  .phonepv .hook { position:absolute; top:9%; left:8%; right:8%; text-align:center; }
+  .phonepv .hook span { background:#fff; color:#111; font-weight:800; font-size:13px; padding:4px 8px; border-radius:6px; line-height:1.6; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .phonepv .capline { position:absolute; left:6%; right:6%; text-align:center; color:#fff; line-height:1.25; white-space:normal; }
+  .phonepv .capline.bottom { bottom:20%; } .phonepv .capline.middle { top:50%; transform:translateY(-50%); } .phonepv .capline.top { top:24%; }
+  .pv-player { display:flex; align-items:center; gap:10px; margin:4px 16px 0; padding:10px 2px; border-top:1px solid var(--line); font-size:13px; font-variant-numeric:tabular-nums; }
+  .pv-player .track { flex:1; height:4px; background:var(--soft2); border-radius:99px; overflow:hidden; }
+  .pv-player .track i { display:block; height:100%; width:35%; background:var(--text); border-radius:99px; animation:play 6s linear infinite; }
+  @keyframes play { from { width:0; } to { width:100%; } }
+  .pv-go { padding:4px 16px 16px; }
+  .pv-sum { text-align:center; margin:8px 0 0; }
 
   /* progress */
   .steps { display:flex; gap:6px; margin:14px 0 12px; }
   .step { flex:1; text-align:center; font-size:12px; color:var(--muted); }
-  .step i { display:block; height:6px; border-radius:99px; background:var(--line); margin-bottom:6px; overflow:hidden; position:relative; }
+  .step i { display:block; height:5px; border-radius:99px; background:var(--soft2); margin-bottom:6px; overflow:hidden; position:relative; }
   .step.done i { background:var(--ok); }
   .step.now i { background:var(--accent); }
-  .step.now i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); animation:shine 1.2s infinite; }
+  .step.now i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation:shine 1.2s infinite; }
   .step.now { color:var(--text); font-weight:700; }
   @keyframes shine { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
   .prog-head { display:flex; align-items:center; gap:10px; }
-  .prog-head h2 { margin:0; font-size:18px; flex:1; }
-  .spinner { width:20px; height:20px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  .prog-head h2 { margin:0; font-size:16px; flex:1; }
+  .spinner { width:18px; height:18px; border-radius:50%; border:2.5px solid var(--soft2); border-top-color:var(--accent); animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .bar { height:8px; background:var(--bg2); border-radius:99px; overflow:hidden; }
-  .bar > div { height:100%; width:0; background:linear-gradient(90deg, var(--accent), #ff7a59); transition:width .5s; }
-  .failbox { margin-top:12px; padding:12px; border-radius:12px; background:color-mix(in srgb, var(--bad) 12%, transparent); border:1px solid color-mix(in srgb, var(--bad) 40%, transparent); }
+  .bar { height:6px; background:var(--soft2); border-radius:99px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:var(--accent); transition:width .5s; }
+  .failbox { margin-top:12px; padding:12px; border-radius:10px; background:var(--bad-soft); border:1px solid color-mix(in srgb, var(--bad) 30%, transparent); }
 
   /* playlist */
   .plist { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
   .plist button { flex:0 0 auto; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .plist button[aria-pressed="true"] { border-color:var(--accent); }
+  .plist button[aria-pressed="true"] { border-color:var(--ink); background:var(--soft); }
 
   /* review */
-  .rv { display:grid; grid-template-columns:auto 1fr; gap:12px; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--bg2); }
+  .rv { display:grid; grid-template-columns:auto 1fr; gap:12px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
   .rv.off { opacity:.5; }
   .rv .times { display:flex; gap:8px; align-items:end; flex-wrap:wrap; }
   .rv .times > div { width:110px; }
   .rv .quote { font-size:13px; color:var(--muted); margin:8px 0 0; max-height:4.5em; overflow:auto; }
 
   /* results */
-  .res-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:28px 0 12px; }
-  .res-head h2 { margin:0; font-size:22px; flex:1; }
-  .clips { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:18px; }
-  .clip { padding:12px; display:flex; flex-direction:column; gap:10px; }
-  .phone { position:relative; border-radius:14px; overflow:hidden; background:#000; }
-  .phone video { width:100%; display:block; aspect-ratio:var(--ar, 9 / 16); max-height:540px; object-fit:contain; background:#000; }
-  .badge { position:absolute; top:10px; left:10px; background:rgba(0,0,0,.7); color:#fff; font-size:12px; font-weight:700; padding:4px 9px; border-radius:99px; }
-  .badge.best { background:var(--accent); color:var(--accent-ink); }
-  .dur { left:auto; right:10px; }
-  .clip h3 { margin:0; font-size:16px; line-height:1.3; }
-  .tags { color:var(--muted); font-size:13px; margin:0; word-break:break-word; }
-  .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .res-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:28px 0 12px; }
+  .res-head h2 { margin:0; font-size:18px; flex:1; letter-spacing:-.3px; }
+  .clips { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:14px; }
+  .clip { padding:10px; display:flex; flex-direction:column; gap:10px; }
+  .phone { position:relative; border-radius:10px; overflow:hidden; background:#000; }
+  .phone video { width:100%; display:block; aspect-ratio:var(--ar, 9 / 16); max-height:520px; object-fit:contain; background:#000; }
+  .badge { position:absolute; top:8px; left:8px; background:rgba(0,0,0,.65); color:#fff; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:6px; }
+  .badge.best { background:var(--accent); }
+  .dur { left:auto; right:8px; }
+  .clip h3 { margin:0 2px; font-size:14.5px; line-height:1.35; }
+  .tags { color:var(--muted); font-size:12.5px; margin:0 2px; word-break:break-word; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .actions .full { grid-column:1 / -1; }
-  .done-link { display:flex; align-items:center; justify-content:center; gap:6px; padding:9px; border-radius:10px; font-weight:650; font-size:13px; background:color-mix(in srgb, var(--ok) 14%, transparent); color:var(--ok); text-decoration:none; }
+  .done-link { display:flex; align-items:center; justify-content:center; gap:6px; height:32px; border-radius:8px; font-weight:600; font-size:12.5px; background:var(--ok-soft); color:var(--ok); text-decoration:none; }
 
   /* recent */
-  .recent { margin-top:36px; }
-  .recent h2 { font-size:16px; margin:0 0 10px; }
-  .rlist { display:grid; gap:8px; }
-  .ritem { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); cursor:pointer; text-align:left; width:100%; }
+  .recent { margin-top:28px; }
+  .recent h2 { font-size:14px; font-weight:600; color:var(--muted); margin:0 0 10px; }
+  .rlist { display:grid; gap:6px; }
+  .ritem { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; text-align:left; width:100%; }
+  .ritem:hover { background:var(--soft); }
   .ritem .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
 
   /* drawer */
-  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:40; }
+  .scrim { position:fixed; inset:0; background:rgba(10,10,12,.35); z-index:40; }
   .drawer { position:fixed; top:0; right:0; bottom:0; width:min(420px, 100%); background:var(--bg); border-left:1px solid var(--line); z-index:41; padding:18px; overflow:auto; transform:translateX(100%); transition:transform .25s ease; }
   .drawer.open { transform:none; }
-  .drawer h2 { margin:0; font-size:20px; flex:1; }
+  .drawer h2 { margin:0; font-size:18px; flex:1; }
+  .drawer .card { padding:16px; }
   .acct-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
-  .acct-head h3 { margin:0; font-size:16px; flex:1; }
-  .status { font-size:12px; font-weight:700; padding:3px 9px; border-radius:99px; background:var(--card2); color:var(--muted); }
-  .status.on { background:color-mix(in srgb, var(--ok) 16%, transparent); color:var(--ok); }
+  .acct-head h3 { margin:0; font-size:15px; flex:1; }
+  .status { font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:99px; background:var(--soft); color:var(--muted); border:1px solid var(--line); }
+  .status.on { background:var(--ok-soft); color:var(--ok); border-color:transparent; }
   .drawer details summary { cursor:pointer; font-size:13px; color:var(--muted); margin:8px 0; }
-  ol.how { padding-left:18px; margin:6px 0 10px; font-size:13px; color:var(--muted); }
 
   /* modal + toast */
-  dialog { border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--text); padding:20px; width:min(420px, 92vw); }
-  dialog::backdrop { background:rgba(0,0,0,.55); }
+  dialog { border:1px solid var(--line); border-radius:var(--r); background:var(--card); color:var(--text); padding:20px; width:min(420px, 92vw); box-shadow:0 20px 50px rgba(0,0,0,.2); }
+  dialog::backdrop { background:rgba(10,10,12,.4); }
   dialog h3 { margin:0 0 6px; }
   dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
-  #toasts { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:60; display:grid; gap:8px; width:min(440px, 92vw); }
-  .toast { padding:12px 14px; border-radius:12px; background:var(--card2); border:1px solid var(--line); box-shadow:var(--shadow); font-weight:600; animation:up .25s ease; }
-  .toast.bad { border-color:var(--bad); } .toast.ok { border-color:var(--ok); }
+  #toasts { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:60; display:grid; gap:8px; width:min(420px, 92vw); }
+  .toast { padding:11px 14px; border-radius:10px; background:var(--ink); color:var(--ink-text); box-shadow:0 8px 24px rgba(0,0,0,.2); font-weight:600; animation:up .25s ease; }
+  .toast.bad { background:var(--bad); color:#fff; } .toast.ok { background:var(--ok); color:#fff; }
   @keyframes up { from { transform:translateY(10px); opacity:0; } }
-
 
   /* setup guide */
   .guide-btn { margin:0 0 10px; }
   dialog.guide { width:min(640px, 96vw); max-height:92vh; padding:0; overflow:hidden; }
   dialog.guide[open] { display:flex; flex-direction:column; }
-  .g-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:16px 18px 10px; border-bottom:1px solid var(--line); }
-  .g-head h3 { margin:0; flex:1 1 200px; font-size:18px; }
-  .g-prog { padding:10px 18px 0; }
-  .g-prog .bar { height:6px; }
+  .g-head { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:16px 18px 12px; border-bottom:1px solid var(--line); }
+  .g-head h3 { margin:0; flex:1 1 200px; font-size:17px; }
+  .g-prog { padding:12px 18px 0; }
   .g-body { overflow:auto; padding:6px 18px 18px; }
-  .g-step { display:grid; grid-template-columns:32px 1fr; gap:10px; padding:14px 0; border-bottom:1px dashed var(--line); }
-  .g-step:last-child { border-bottom:0; }
-  .g-num { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:13px; background:var(--card2); border:1px solid var(--line); }
-  .g-step.done .g-num { background:var(--ok); color:#06210f; border-color:transparent; }
-  .g-step h4 { margin:2px 0 4px; font-size:15px; }
-  .g-step.done h4 { text-decoration:line-through; text-decoration-color:var(--muted); color:var(--muted); }
-  .g-step p, .g-step li { font-size:14px; color:var(--muted); margin:4px 0; }
-  .g-step ul { padding-left:18px; margin:4px 0; }
-  .g-step b { color:var(--text); }
-  .g-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center; }
-  .g-tip { font-size:13px; padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--accent) 10%, transparent); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); margin-top:8px; }
-  .g-code { font-family:ui-monospace,Consolas,monospace; font-size:12px; padding:3px 8px; border-radius:6px; background:var(--bg2); border:1px solid var(--line); }
+  .g-step { display:grid; grid-template-columns:32px 1fr; gap:10px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .g-step:last-of-type { border-bottom:0; }
+  .g-num { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:13px; background:var(--soft); border:1px solid var(--line); }
+  .g-step.done .g-num { background:var(--ok); color:#fff; border-color:transparent; }
+  .g-step h4 { margin:3px 0 4px; font-size:14.5px; }
+  .g-step.done h4 { text-decoration:line-through; color:var(--muted); }
+  .g-step p { font-size:13.5px; color:var(--muted); margin:4px 0; }
+  .g-step b { color:var(--text); font-weight:600; }
+  .g-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; }
+  .g-tip { font-size:13px; padding:8px 10px; border-radius:8px; background:var(--accent-soft); margin-top:8px; }
+  .g-code { font-family:ui-monospace,Consolas,monospace; font-size:12px; }
   .g-done { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer; margin-top:8px; }
   .g-trouble { margin-top:6px; padding-top:10px; border-top:1px solid var(--line); }
-  .g-trouble summary { cursor:pointer; font-weight:650; }
-  .g-trouble dt { font-weight:700; margin-top:10px; font-size:14px; }
-  .g-trouble dd { margin:2px 0 0; color:var(--muted); font-size:14px; }
-  .banner { display:flex; align-items:center; gap:12px; max-width:760px; margin:14px auto 0; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); }
-  .banner p { margin:0; flex:1; font-size:14px; }
+  .g-trouble summary { cursor:pointer; font-weight:600; }
+  .g-trouble dt { font-weight:600; margin-top:10px; font-size:13.5px; }
+  .g-trouble dd { margin:2px 0 0; color:var(--muted); font-size:13.5px; }
+  .banner { display:flex; align-items:center; gap:12px; margin:0 0 16px; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); }
+  .banner p { margin:0; flex:1; font-size:13.5px; }
 
+  @media (max-width:900px) {
+    .ws { grid-template-columns:1fr; }
+    .phonepv { width:min(180px, 48vw); }
+  }
   @media (max-width:560px) {
-    .urlrow { flex-direction:column; }
+    main { padding:14px 12px 80px; }
+    header.top .in { padding:8px 12px; }
     .styles { grid-template-columns:repeat(2, 1fr); }
-    .pill .lbltext { display:none; }
+    .ob .lbltext { display:none; }
     .rv { grid-template-columns:1fr; }
+    #langSeg button { padding:0 6px; }
   }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="in">
-    <a class="logo" href="/" aria-label="ReelCut home">✂️ <span>Reel<b>Cut</b></span></a>
+    <a class="logo" href="/" aria-label="ReelCut home"><i>R</i><span>ReelCut</span></a>
     <div class="spacer"></div>
-    <button class="pill" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="drawer">
+    <div class="seg" role="group" aria-label="Language" id="langSeg" style="height:36px;padding:2px">
+      <button type="button" data-ui="en" style="height:30px">EN</button><button type="button" data-ui="hi" style="height:30px">हिं</button><button type="button" data-ui="gu" style="height:30px">ગુ</button>
+    </div>
+    <button class="ob" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="drawer">
       <span class="dot" id="ytDot" title="YouTube"></span><span class="dot" id="igDot" title="Instagram"></span>
-      <span class="lbltext">Accounts</span>
+      <span class="lbltext" data-i18n="accounts">Accounts</span>
     </button>
-    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">🌓</button>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme">◐</button>
   </div>
 </header>
 
 <main>
-  <section class="hero">
-    <h1>Long video in. <span>Viral Shorts out.</span></h1>
-    <p class="muted">Paste a YouTube link or drop a video. ReelCut finds the best moments, frames them vertically and adds Hindi, Gujarati or English captions.</p>
-  </section>
-
-  <section class="card source" id="form" aria-label="Make Shorts">
-    <div class="drop" id="drop">
-      <div class="urlrow" id="linkBox">
-        <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="Paste a YouTube video or playlist link" aria-label="YouTube link" />
-        <button class="btn" id="pasteBtn" type="button">📋 Paste</button>
-      </div>
-      <div class="file-chosen hidden" id="fileBox">
-        <span aria-hidden="true">🎬</span><span class="name" id="fileName"></span>
-        <span class="muted small" id="fileSize"></span>
-        <button class="btn sm ghost" id="clearFile" type="button" aria-label="Remove file">✕</button>
-      </div>
-      <div class="hint">
-        <span id="srcHint">or drop a video file here · <button class="linklike" id="browseBtn" type="button">browse files</button></span>
-        <span class="chip hidden" id="plChip">📃 Playlist: first <select id="plMax" style="width:auto;padding:2px 6px;margin:0 4px"><option>3</option><option selected>5</option><option>10</option></select> videos</span>
-      </div>
-      <input id="file" type="file" accept=".mp4,.mov,.mkv,.webm,video/*" class="hidden" />
-    </div>
-
-    <div class="quick">
-      <div class="field"><span class="lbl" id="lblLang">Language</span>
-        <div class="seg" role="group" aria-labelledby="lblLang" data-key="language">
-          <button type="button" data-v="auto">Auto</button><button type="button" data-v="hi">हिंदी</button>
-          <button type="button" data-v="gu">ગુજરાતી</button><button type="button" data-v="en">English</button>
-        </div></div>
-      <div class="field"><span class="lbl" id="lblFmt">Format</span>
-        <div class="seg" role="group" aria-labelledby="lblFmt" data-key="aspect">
-          <button type="button" data-v="9:16" title="Shorts, Reels, Stories">▯ 9:16</button>
-          <button type="button" data-v="4:5" title="Instagram feed">▭ 4:5</button>
-          <button type="button" data-v="1:1" title="Square">◻ 1:1</button>
-        </div></div>
-      <div class="field"><span class="lbl" id="lblClips">How many clips</span>
-        <div class="stepper" role="group" aria-labelledby="lblClips">
-          <button type="button" id="clipsMinus" aria-label="Fewer clips">−</button>
-          <output id="clipsOut" aria-live="polite">3</output>
-          <button type="button" id="clipsPlus" aria-label="More clips">+</button>
-        </div></div>
-    </div>
-
-    <details class="more" id="more">
-      <summary>More settings <span class="muted small" id="moreSummary"></span></summary>
-      <span class="lbl" style="margin-top:12px">Caption style</span>
-      <div class="styles" role="group" aria-label="Caption style" data-key="caption_style">
-        <button type="button" class="style-tile s-karaoke" data-v="karaoke"><span class="sample">Word <em>by</em> word</span><span class="name">Karaoke</span></button>
-        <button type="button" class="style-tile s-boxed" data-v="boxed"><span class="sample"><span>Boxed</span></span><span class="name">Boxed</span></button>
-        <button type="button" class="style-tile s-minimal" data-v="minimal"><span class="sample">Simple text</span><span class="name">Minimal</span></button>
-        <button type="button" class="style-tile" data-v="none"><span class="sample">—</span><span class="name">No captions</span></button>
-      </div>
-      <div class="grid">
-        <div class="field"><label for="caption_position">Caption position</label>
-          <select id="caption_position"><option value="bottom">Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></div>
-        <div class="field"><label for="font_size">Caption size <span id="fsOut" class="muted"></span></label>
-          <input id="font_size" type="range" min="40" max="120" step="2" /></div>
-        <div class="field"><label for="layout">Framing</label>
-          <select id="layout"><option value="auto">Auto – follow the speaker's face</option><option value="card">Blurred background card</option><option value="crop">Centre crop</option></select></div>
-        <div class="field"><span class="lbl">Clip length (seconds)</span>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input id="min_len" type="number" min="5" max="120" aria-label="Shortest clip in seconds" />
-            <span class="muted">to</span>
-            <input id="max_len" type="number" min="10" max="180" aria-label="Longest clip in seconds" />
-          </div></div>
-        <div class="field"><label for="music">Background music</label>
-          <div style="display:flex;gap:8px"><select id="music"><option value="">None</option></select>
-          <button class="btn sm" type="button" id="musicAdd" title="Add a music file">＋</button></div>
-          <input id="musicFile" type="file" accept=".mp3,.m4a,.wav,.aac,.ogg" class="hidden" /></div>
-        <div class="field"><label for="music_volume">Music volume <span id="mvOut" class="muted"></span></label>
-          <input id="music_volume" type="range" min="0" max="0.5" step="0.02" /></div>
-      </div>
-      <div class="grid">
-        <label class="toggle"><input id="hook_title" type="checkbox" /><span>Hook title on top<small>Big headline for the first seconds</small></span></label>
-        <label class="toggle"><input id="review" type="checkbox" /><span>Let me check clips first<small>Edit start, end and titles before rendering</small></span></label>
-      </div>
-      <p class="small" style="margin:12px 0 0"><button class="linklike" id="resetBtn" type="button">Reset to defaults</button></p>
-    </details>
-
-    <div class="cta"><button class="btn primary" id="go" type="button">✂️ Make Shorts</button></div>
-    <p class="err" id="formErr" role="alert"></p>
-  </section>
+  <div class="pagehead"><div>
+    <h1 data-i18n="h1">Turn a long video into Shorts</h1>
+    <p class="muted" data-i18n="sub">Paste a YouTube link or drop a video. ReelCut finds the best moments, frames them vertically and adds captions.</p>
+  </div></div>
 
   <div class="banner hidden" id="connectBanner">
-    <span aria-hidden="true" style="font-size:22px">🚀</span>
-    <p><b>Post straight to YouTube &amp; Instagram.</b> <span class="muted">One-time setup, about 5 minutes, with a step-by-step guide.</span></p>
-    <button class="btn sm" type="button" id="bannerGo">Set up</button>
+    <span aria-hidden="true" style="font-size:20px">🚀</span>
+    <p><b data-i18n="bannerB">Post straight to YouTube and Instagram.</b> <span class="muted" data-i18n="bannerS">One-time setup with a step-by-step guide.</span></p>
+    <button class="btn sm primary" type="button" id="bannerGo" data-i18n="setUp">Set up</button>
     <button class="iconbtn" type="button" id="bannerX" aria-label="Hide" style="width:30px;height:30px">✕</button>
   </div>
 
-  <section class="card hidden" id="playlist" style="margin-top:18px">
-    <span class="lbl">Playlist videos</span><div class="plist" id="plList"></div>
+  <div class="ws">
+    <section class="card pad panel" id="form" aria-label="Make Shorts">
+      <p class="sec-label" data-i18n="video">Video</p>
+      <div class="drop" id="drop">
+        <div class="urlrow" id="linkBox">
+          <input id="url" type="text" inputmode="url" autocomplete="off" data-i18n-ph="urlPh" placeholder="Paste a YouTube video or playlist link" aria-label="YouTube link" />
+          <button class="btn" id="pasteBtn" type="button" style="height:44px" data-i18n="paste">Paste</button>
+        </div>
+        <div class="file-chosen hidden" id="fileBox">
+          <span aria-hidden="true">🎬</span><span class="name" id="fileName"></span>
+          <span class="muted small" id="fileSize"></span>
+          <button class="btn sm ghost" id="clearFile" type="button" aria-label="Remove file">✕</button>
+        </div>
+        <div class="hint">
+          <span><span data-i18n="orDrop">or drop a video file here ·</span> <button class="linklike" id="browseBtn" type="button" data-i18n="browse">browse files</button></span>
+          <span class="chip hidden" id="plChip">📃 <span data-i18n="playlist">Playlist</span>: <select id="plMax" style="width:auto;height:24px;padding:0 6px;margin:0 2px"><option>3</option><option selected>5</option><option>10</option></select> <span data-i18n="videos">videos</span></span>
+        </div>
+        <input id="file" type="file" accept=".mp4,.mov,.mkv,.webm,video/*" class="hidden" />
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabStyle" aria-controls="paneStyle" aria-selected="true" type="button" data-i18n="tabStyle">Choose style</button>
+        <button class="tab" role="tab" id="tabSet" aria-controls="paneSet" aria-selected="false" type="button" data-i18n="tabSet">Settings</button>
+        <span class="spacer"></span>
+        <button class="btn sm" id="resetBtn" type="button" data-i18n="reset">Reset</button>
+      </div>
+
+      <div id="paneStyle" role="tabpanel" aria-labelledby="tabStyle">
+        <div class="filters" id="filters">
+          <button type="button" data-f="all" aria-pressed="true" data-i18n="fAll">All</button>
+          <button type="button" data-f="new" data-i18n="fNew">New</button>
+          <button type="button" data-f="bold" data-i18n="fBold">Bold</button>
+          <button type="button" data-f="clean" data-i18n="fClean">Clean</button>
+        </div>
+        <div class="styles" role="group" aria-label="Caption style" data-key="caption_style">
+          <button type="button" class="style-tile" data-v="hormozi" data-tags="new bold" title="Hormozi"><span class="new" data-i18n="fNew">New</span><span class="cap cap-hormozi">Hor<em>mozi</em></span></button>
+          <button type="button" class="style-tile" data-v="beast" data-tags="new bold" title="Beast"><span class="new" data-i18n="fNew">New</span><span class="cap cap-beast">Be<em>ast</em></span></button>
+          <button type="button" class="style-tile" data-v="pop" data-tags="new bold" title="Pop"><span class="new" data-i18n="fNew">New</span><span class="cap cap-pop">Po<em>p</em></span></button>
+          <button type="button" class="style-tile" data-v="neon" data-tags="new" title="Neon"><span class="new" data-i18n="fNew">New</span><span class="cap cap-neon">Ne<em>on</em></span></button>
+          <button type="button" class="style-tile" data-v="single" data-tags="new bold" title="Single"><span class="new" data-i18n="fNew">New</span><span class="cap cap-single">Single</span></button>
+          <button type="button" class="style-tile" data-v="karaoke" data-tags="bold" title="Karaoke"><span class="cap cap-karaoke">Kara<em>oke</em></span></button>
+          <button type="button" class="style-tile" data-v="boxed" data-tags="clean" title="Boxed"><span class="cap cap-boxed">Boxed</span></button>
+          <button type="button" class="style-tile" data-v="minimal" data-tags="clean" title="Minimal"><span class="cap cap-minimal">Minimal</span></button>
+          <button type="button" class="style-tile" data-v="none" data-tags="clean"><span class="cap cap-none" data-i18n="noCaps">No captions</span></button>
+        </div>
+        <div class="toolbar">
+          <div class="box"><span data-i18n="size">Size</span> <input id="font_size" type="range" min="40" max="120" step="2" aria-label="Caption size" /> <span id="fsOut" class="muted"></span></div>
+          <div class="seg" role="group" aria-label="Caption position" data-key="caption_position">
+            <button type="button" data-v="top" data-i18n="top">Top</button><button type="button" data-v="middle" data-i18n="middle">Middle</button><button type="button" data-v="bottom" data-i18n="bottom">Bottom</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="paneSet" role="tabpanel" aria-labelledby="tabSet" class="hidden">
+        <div class="quick">
+          <div class="field"><span class="lbl" id="lblLang" data-i18n="spoken">Spoken language</span>
+            <div class="seg" role="group" aria-labelledby="lblLang" data-key="language">
+              <button type="button" data-v="auto" data-i18n="auto">Auto</button><button type="button" data-v="hi">हिंदी</button>
+              <button type="button" data-v="gu">ગુજરાતી</button><button type="button" data-v="en">English</button>
+            </div></div>
+          <div class="field"><span class="lbl" id="lblFmt" data-i18n="format">Format</span>
+            <div class="seg" role="group" aria-labelledby="lblFmt" data-key="aspect">
+              <button type="button" data-v="9:16" title="Shorts, Reels, Stories">9:16</button>
+              <button type="button" data-v="4:5" title="Instagram feed">4:5</button>
+              <button type="button" data-v="1:1" title="Square">1:1</button>
+            </div></div>
+          <div class="field"><span class="lbl" id="lblClips" data-i18n="howMany">How many clips</span>
+            <div class="stepper" role="group" aria-labelledby="lblClips">
+              <button type="button" id="clipsMinus" aria-label="Fewer clips">−</button>
+              <output id="clipsOut" aria-live="polite">3</output>
+              <button type="button" id="clipsPlus" aria-label="More clips">+</button>
+            </div></div>
+        </div>
+        <div class="grid">
+          <div class="field"><label for="layout" data-i18n="framing">Framing</label>
+            <select id="layout"><option value="auto" data-i18n="frAuto">Auto – follow the speaker's face</option><option value="card" data-i18n="frCard">Blurred background card</option><option value="crop" data-i18n="frCrop">Centre crop</option></select></div>
+          <div class="field"><span class="lbl" data-i18n="length">Clip length (seconds)</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="min_len" type="number" min="5" max="120" aria-label="Shortest clip in seconds" />
+              <span class="muted" data-i18n="to">to</span>
+              <input id="max_len" type="number" min="10" max="180" aria-label="Longest clip in seconds" />
+            </div></div>
+          <div class="field"><label for="music" data-i18n="music">Background music</label>
+            <div style="display:flex;gap:8px"><select id="music"><option value="" data-i18n="none">None</option></select>
+            <button class="btn" type="button" id="musicAdd" title="Add a music file">＋</button></div>
+            <input id="musicFile" type="file" accept=".mp3,.m4a,.wav,.aac,.ogg" class="hidden" /></div>
+          <div class="field"><label for="music_volume"><span data-i18n="volume">Music volume</span> <span id="mvOut" class="muted"></span></label>
+            <input id="music_volume" type="range" min="0" max="0.5" step="0.02" /></div>
+        </div>
+        <div class="grid">
+          <label class="toggle"><input id="hook_title" type="checkbox" /><span><span data-i18n="hook">Hook title on top</span><small data-i18n="hookS">Big headline for the first seconds</small></span></label>
+          <label class="toggle"><input id="review" type="checkbox" /><span><span data-i18n="check">Let me check clips first</span><small data-i18n="checkS">Edit start, end and titles before rendering</small></span></label>
+        </div>
+      </div>
+      <p class="err" id="formErr" role="alert"></p>
+    </section>
+
+    <section class="card pv" aria-label="Preview">
+      <div class="pv-top">
+        <h2 data-i18n="preview">Preview</h2>
+        <button class="btn sm" type="button" id="pvFormat"><span id="pvAr">9:16</span></button>
+        <button class="btn sm" type="button" id="pvMusic">♫ <span data-i18n="musicShort">Music</span></button>
+        <button class="btn sm" type="button" id="pvClips"><span id="pvN">3</span><span data-i18n="clipsShort">clips</span></button>
+      </div>
+      <div class="pv-stage">
+        <div class="phonepv" id="phonePv">
+          <div class="person" aria-hidden="true"></div>
+          <span class="tag" data-i18n="sample">Sample preview</span>
+          <div class="hook" id="pvHook"><span data-i18n="hookSample">3 habits that changed my life</span></div>
+          <div class="capline bottom" id="pvCap"></div>
+        </div>
+      </div>
+      <div class="pv-player" aria-hidden="true"><span>▶</span><span>00:00</span><span class="track"><i></i></span><span class="muted" id="pvLen">0:20–1:00</span></div>
+      <div class="pv-go">
+        <button class="btn primary big" id="go" type="button" data-i18n="make">Make Shorts</button>
+        <p class="muted small pv-sum" id="moreSummary"></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card pad hidden" id="playlist" style="margin-top:16px">
+    <span class="lbl" data-i18n="plVideos">Playlist videos</span><div class="plist" id="plList"></div>
   </section>
 
-  <section class="card hidden" id="progress" style="margin-top:18px" aria-live="polite">
+  <section class="card pad hidden" id="progress" style="margin-top:16px" aria-live="polite">
     <div class="prog-head"><div class="spinner" id="spin"></div><h2 id="status">Starting…</h2><strong id="pct">0%</strong></div>
     <div class="steps" id="steps">
-      <div class="step" data-s="downloading"><i></i>Download</div>
-      <div class="step" data-s="transcribing"><i></i>Listen</div>
-      <div class="step" data-s="selecting"><i></i>Pick moments</div>
-      <div class="step" data-s="rendering"><i></i>Make clips</div>
+      <div class="step" data-s="downloading"><i></i><span data-i18n="sDl">Download</span></div>
+      <div class="step" data-s="transcribing"><i></i><span data-i18n="sListen">Listen</span></div>
+      <div class="step" data-s="selecting"><i></i><span data-i18n="sPick">Pick moments</span></div>
+      <div class="step" data-s="rendering"><i></i><span data-i18n="sMake">Make clips</span></div>
     </div>
     <div class="bar"><div id="barFill"></div></div>
     <p class="muted small" id="msg" style="margin:10px 0 0"></p>
     <div class="failbox hidden" id="failBox">
-      <strong>Something went wrong.</strong>
+      <strong data-i18n="wrong">Something went wrong.</strong>
       <p class="small" id="failMsg" style="margin:6px 0 10px"></p>
-      <button class="btn sm" type="button" id="retryBtn">Try again</button>
+      <button class="btn sm" type="button" id="retryBtn" data-i18n="retry">Try again</button>
     </div>
   </section>
 
-  <section class="hidden" id="review" style="margin-top:18px">
-    <div class="res-head"><h2>Check your clips</h2><span class="muted small">Untick a clip to skip it</span></div>
+  <section class="hidden" id="review" style="margin-top:16px">
+    <div class="res-head"><h2 data-i18n="checkTitle">Check your clips</h2><span class="muted small" data-i18n="untick">Untick a clip to skip it</span></div>
     <div class="stack" id="reviewList"></div>
-    <div class="cta"><button class="btn primary" id="renderBtn" type="button">🎬 Make these clips</button></div>
+    <div style="margin-top:14px"><button class="btn primary big" id="renderBtn" type="button" data-i18n="makeThese">Make these clips</button></div>
   </section>
 
   <section class="hidden" id="results">
-    <div class="res-head"><h2 id="resTitle">Your Shorts are ready 🎉</h2>
-      <button class="btn sm" type="button" id="dlAll">⬇ Download all</button>
-      <button class="btn sm ghost" type="button" id="newBtn">＋ New video</button></div>
+    <div class="res-head"><h2 id="resTitle"></h2>
+      <button class="btn sm" type="button" id="dlAll" data-i18n="dlAll">Download all</button>
+      <button class="btn sm primary" type="button" id="newBtn" data-i18n="newVideo">New video</button></div>
     <div class="clips" id="clipGrid"></div>
   </section>
 
   <section class="recent hidden" id="recentBox">
-    <h2>Recent</h2><div class="rlist" id="recentList"></div>
+    <h2 data-i18n="recent">Recent</h2><div class="rlist" id="recentList"></div>
   </section>
 </main>
 
 <div class="scrim hidden" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
-  <div class="acct-head" style="margin-bottom:16px"><h2 id="drawerTitle">Accounts</h2>
+  <div class="acct-head" style="margin-bottom:12px"><h2 id="drawerTitle" data-i18n="accounts">Accounts</h2>
     <button class="iconbtn" id="closeDrawer" type="button" aria-label="Close">✕</button></div>
-  <p class="muted small" style="margin-top:0">Connect once, then post any clip with one tap. Your keys stay on this computer. New to this? Open the setup guide on a card, it walks you through every click.</p>
+  <p class="muted small" style="margin-top:0" data-i18n="drawerIntro">Connect once, then post any clip with one tap. Your keys stay on this computer. New to this? Open the setup guide, it walks you through every click.</p>
 
   <section class="card" id="yt">
     <div class="acct-head"><span aria-hidden="true">▶️</span><h3>YouTube Shorts</h3><span class="status" id="ytBadge">…</span></div>
     <p class="small muted" id="ytStatus" style="margin:0 0 10px"></p>
-    <button class="btn sm block guide-btn" type="button" data-guide="youtube">📘 Step-by-step setup guide</button>
+    <button class="btn sm block guide-btn" type="button" data-guide="youtube"><span>📘</span> <span data-i18n="guideBtn">Step-by-step setup guide</span></button>
     <div id="ytClientBox" class="hidden">
-      <p class="small muted" style="margin:0 0 8px">Already have your <span class="g-code">client_secret.json</span>?</p>
-      <button class="btn sm block" type="button" id="ytPick">⬆ Upload client_secret.json</button>
+      <p class="small muted" style="margin:0 0 8px"><span data-i18n="haveFile">Already have your file?</span> <span class="g-code">client_secret.json</span></p>
+      <button class="btn sm block" type="button" id="ytPick" data-i18n="upClient">Upload client_secret.json</button>
       <input id="ytClient" type="file" accept=".json" class="hidden" />
     </div>
-    <button type="button" class="btn yt block hidden" id="ytConnect">Connect YouTube</button>
-    <button type="button" class="btn sm ghost block hidden" id="ytDisconnect">Disconnect</button>
+    <button type="button" class="btn yt block hidden" id="ytConnect" data-i18n="ytGo">Connect YouTube</button>
+    <button type="button" class="btn sm ghost block hidden" id="ytDisconnect" data-i18n="disconnect">Disconnect</button>
     <p class="err" id="ytErr"></p>
   </section>
 
-  <section class="card" id="ig" style="margin-top:14px">
+  <section class="card" id="ig" style="margin-top:12px">
     <div class="acct-head"><span aria-hidden="true">📸</span><h3>Instagram Reels</h3><span class="status" id="igBadge">…</span></div>
     <p class="small muted" id="igStatus" style="margin:0 0 10px"></p>
-    <button class="btn sm block guide-btn" type="button" data-guide="instagram">📘 Step-by-step setup guide</button>
+    <button class="btn sm block guide-btn" type="button" data-guide="instagram"><span>📘</span> <span data-i18n="guideBtn">Step-by-step setup guide</span></button>
     <div id="igBox" class="hidden">
-      <p class="small muted" style="margin:0 0 8px">Already have a token? Paste it here.</p>
-      <label class="lbl" for="igToken">Access token</label>
-      <input id="igToken" type="password" placeholder="Paste your token" autocomplete="off" />
-      <details><summary>Stay connected for 60 days (optional)</summary>
+      <p class="small muted" style="margin:0 0 8px" data-i18n="haveTok">Already have a token? Paste it here.</p>
+      <label class="lbl" for="igToken" data-i18n="token">Access token</label>
+      <input id="igToken" type="password" data-i18n-ph="tokPh" placeholder="Paste your token" autocomplete="off" />
+      <details><summary data-i18n="sixty">Stay connected for 60 days (optional)</summary>
         <label class="lbl" for="igAppId">Meta App ID</label><input id="igAppId" />
         <label class="lbl" for="igAppSecret" style="margin-top:8px">Meta App secret</label><input id="igAppSecret" type="password" autocomplete="off" />
       </details>
-      <button type="button" class="btn ig block" id="igConnect" style="margin-top:10px">Connect Instagram</button>
+      <button type="button" class="btn ig block" id="igConnect" style="margin-top:10px" data-i18n="igGo">Connect Instagram</button>
     </div>
-    <button type="button" class="btn sm ghost block hidden" id="igDisconnect">Disconnect</button>
+    <button type="button" class="btn sm ghost block hidden" id="igDisconnect" data-i18n="disconnect">Disconnect</button>
     <p class="err" id="igErr"></p>
   </section>
 </aside>
 
 <dialog id="confirmDlg">
   <h3 id="cfTitle"></h3><p class="muted" id="cfBody" style="margin:0"></p>
-  <div class="row"><button class="btn" value="cancel" id="cfNo" type="button">Cancel</button><button class="btn primary" id="cfYes" type="button">OK</button></div>
+  <div class="row"><button class="btn" value="cancel" id="cfNo" type="button" data-i18n="cancel">Cancel</button><button class="btn primary" id="cfYes" type="button">OK</button></div>
 </dialog>
 <dialog class="guide" id="guideDlg" aria-labelledby="gTitle">
   <div class="g-head">
@@ -446,13 +555,145 @@ function confirmBox(title, body, yes = "OK") {
   });
 }
 
+/* ---------- site language: English (default), Hindi, Gujarati ---------- */
+const UI = {
+  accounts: ["Accounts", "अकाउंट", "એકાઉન્ટ"],
+  h1: ["Turn a long video into Shorts", "लंबे वीडियो से Shorts बनाएँ", "લાંબા વીડિયોમાંથી Shorts બનાવો"],
+  sub: ["Paste a YouTube link or drop a video. ReelCut finds the best moments, frames them vertically and adds captions.",
+        "YouTube लिंक डालें या वीडियो छोड़ें। ReelCut सबसे अच्छे पल ढूँढता है, उन्हें वर्टिकल बनाता है और कैप्शन लगाता है।",
+        "YouTube લિંક નાખો અથવા વીડિયો મૂકો. ReelCut શ્રેષ્ઠ પળો શોધે છે, તેને વર્ટિકલ બનાવે છે અને કૅપ્શન ઉમેરે છે."],
+  bannerB: ["Post straight to YouTube and Instagram.", "सीधे YouTube और Instagram पर पोस्ट करें।", "સીધું YouTube અને Instagram પર પોસ્ટ કરો."],
+  bannerS: ["One-time setup with a step-by-step guide.", "एक बार का सेटअप, स्टेप बाय स्टेप गाइड के साथ।", "એક જ વારનું સેટઅપ, સ્ટેપ બાય સ્ટેપ ગાઇડ સાથે."],
+  setUp: ["Set up", "सेट करें", "સેટ કરો"],
+  video: ["Video", "वीडियो", "વીડિયો"],
+  urlPh: ["Paste a YouTube video or playlist link", "YouTube वीडियो या playlist लिंक डालें", "YouTube વીડિયો અથવા playlist લિંક નાખો"],
+  paste: ["Paste", "Paste", "Paste"],
+  orDrop: ["or drop a video file here ·", "या वीडियो फ़ाइल यहाँ छोड़ें ·", "અથવા વીડિયો ફાઇલ અહીં મૂકો ·"],
+  browse: ["browse files", "फ़ाइल चुनें", "ફાઇલ પસંદ કરો"],
+  playlist: ["Playlist", "Playlist", "Playlist"],
+  videos: ["videos", "वीडियो", "વીડિયો"],
+  tabStyle: ["Choose style", "स्टाइल चुनें", "સ્ટાઇલ પસંદ કરો"],
+  tabSet: ["Settings", "सेटिंग्स", "સેટિંગ્સ"],
+  reset: ["Reset", "रीसेट", "રીસેટ"],
+  fAll: ["All", "सभी", "બધા"], fNew: ["New", "नया", "નવું"], fBold: ["Bold", "बोल्ड", "બોલ્ડ"], fClean: ["Clean", "सादा", "સાદું"],
+  noCaps: ["No captions", "कैप्शन नहीं", "કૅપ્શન નહીં"],
+  size: ["Size", "साइज़", "સાઇઝ"],
+  top: ["Top", "ऊपर", "ઉપર"], middle: ["Middle", "बीच", "વચ્ચે"], bottom: ["Bottom", "नीचे", "નીચે"],
+  spoken: ["Spoken language", "बोली जाने वाली भाषा", "બોલાતી ભાષા"],
+  auto: ["Auto", "ऑटो", "ઓટો"],
+  format: ["Format", "फ़ॉर्मेट", "ફોર્મેટ"],
+  howMany: ["How many clips", "कितनी क्लिप", "કેટલી ક્લિપ"],
+  framing: ["Framing", "फ़्रेमिंग", "ફ્રેમિંગ"],
+  frAuto: ["Auto – follow the speaker's face", "ऑटो – बोलने वाले के चेहरे पर", "ઓટો – બોલનારના ચહેરા પર"],
+  frCard: ["Blurred background card", "धुंधला बैकग्राउंड", "ઝાંખું બેકગ્રાઉન્ડ"],
+  frCrop: ["Centre crop", "बीच से crop", "વચ્ચેથી crop"],
+  length: ["Clip length (seconds)", "क्लिप की लंबाई (सेकंड)", "ક્લિપની લંબાઈ (સેકન્ડ)"],
+  to: ["to", "से", "થી"],
+  music: ["Background music", "बैकग्राउंड म्यूज़िक", "બેકગ્રાઉન્ડ મ્યુઝિક"],
+  none: ["None", "कोई नहीं", "કોઈ નહીં"],
+  volume: ["Music volume", "म्यूज़िक वॉल्यूम", "મ્યુઝિક વોલ્યુમ"],
+  hook: ["Hook title on top", "ऊपर हुक टाइटल", "ઉપર હૂક ટાઇટલ"],
+  hookS: ["Big headline for the first seconds", "पहले कुछ सेकंड बड़ी हेडलाइन", "શરૂઆતની થોડી સેકન્ડ મોટી હેડલાઇન"],
+  check: ["Let me check clips first", "पहले मैं क्लिप देखूँ", "પહેલા હું ક્લિપ જોઉં"],
+  checkS: ["Edit start, end and titles before rendering", "बनाने से पहले शुरुआत, अंत और टाइटल बदलें", "બનાવતા પહેલા શરૂઆત, અંત અને ટાઇટલ બદલો"],
+  preview: ["Preview", "प्रीव्यू", "પ્રીવ્યૂ"],
+  musicShort: ["Music", "म्यूज़िक", "મ્યુઝિક"],
+  clipsShort: ["clips", "क्लिप", "ક્લિપ"],
+  sample: ["Sample preview", "नमूना प्रीव्यू", "નમૂનો પ્રીવ્યૂ"],
+  hookSample: ["3 habits that changed my life", "3 आदतें जिन्होंने ज़िंदगी बदल दी", "3 આદતો જેણે જિંદગી બદલી"],
+  capSample: ["This one habit changed everything", "इस एक आदत ने सब बदल दिया", "આ એક આદતે બધું બદલી નાખ્યું"],
+  make: ["✂ Make Shorts", "✂ Shorts बनाएँ", "✂ Shorts બનાવો"],
+  plVideos: ["Playlist videos", "Playlist के वीडियो", "Playlist ના વીડિયો"],
+  sDl: ["Download", "डाउनलोड", "ડાઉનલોડ"], sListen: ["Listen", "सुनना", "સાંભળવું"], sPick: ["Pick moments", "पल चुनना", "પળો પસંદ"], sMake: ["Make clips", "क्लिप बनाना", "ક્લિપ બનાવવી"],
+  wrong: ["Something went wrong.", "कुछ गड़बड़ हो गई।", "કંઈક ખોટું થયું."],
+  retry: ["Try again", "फिर से कोशिश करें", "ફરી પ્રયત્ન કરો"],
+  checkTitle: ["Check your clips", "अपनी क्लिप देखें", "તમારી ક્લિપ જુઓ"],
+  untick: ["Untick a clip to skip it", "जो क्लिप नहीं चाहिए उसका टिक हटाएँ", "જે ક્લિપ ન જોઈએ તેનું ટિક હટાવો"],
+  makeThese: ["Make these clips", "ये क्लिप बनाएँ", "આ ક્લિપ બનાવો"],
+  dlAll: ["⬇ Download all", "⬇ सब डाउनलोड", "⬇ બધું ડાઉનલોડ"],
+  newVideo: ["＋ New video", "＋ नया वीडियो", "＋ નવો વીડિયો"],
+  recent: ["Recent", "हाल के", "તાજેતરના"],
+  drawerIntro: ["Connect once, then post any clip with one tap. Your keys stay on this computer. New to this? Open the setup guide, it walks you through every click.",
+                "एक बार जोड़ें, फिर हर क्लिप एक टैप में पोस्ट करें। आपकी keys इसी कंप्यूटर पर रहती हैं। नए हैं? सेटअप गाइड खोलें, वह हर क्लिक बताता है।",
+                "એક વાર જોડો, પછી દરેક ક્લિપ એક ટૅપમાં પોસ્ટ કરો. તમારી keys આ જ કમ્પ્યુટર પર રહે છે. નવા છો? સેટઅપ ગાઇડ ખોલો, તે દરેક ક્લિક બતાવે છે."],
+  guideBtn: ["Step-by-step setup guide", "स्टेप बाय स्टेप सेटअप गाइड", "સ્ટેપ બાય સ્ટેપ સેટઅપ ગાઇડ"],
+  haveFile: ["Already have your file?", "फ़ाइल पहले से है?", "ફાઇલ પહેલેથી છે?"],
+  upClient: ["⬆ Upload client_secret.json", "⬆ client_secret.json अपलोड करें", "⬆ client_secret.json અપલોડ કરો"],
+  ytGo: ["Connect YouTube", "YouTube से जोड़ें", "YouTube સાથે જોડો"],
+  igGo: ["Connect Instagram", "Instagram से जोड़ें", "Instagram સાથે જોડો"],
+  disconnect: ["Disconnect", "हटाएँ", "દૂર કરો"],
+  haveTok: ["Already have a token? Paste it here.", "Token पहले से है? यहाँ paste करें।", "Token પહેલેથી છે? અહીં paste કરો."],
+  token: ["Access token", "Access token", "Access token"],
+  tokPh: ["Paste your token", "Token यहाँ paste करें", "Token અહીં paste કરો"],
+  sixty: ["Stay connected for 60 days (optional)", "60 दिन तक जुड़े रहें (optional)", "60 દિવસ સુધી જોડાયેલા રહો (optional)"],
+  cancel: ["Cancel", "रद्द करें", "રદ કરો"],
+  connected: ["Connected", "जुड़ा है", "જોડાયેલું"], notConnected: ["Not connected", "नहीं जुड़ा", "જોડાયેલું નથી"],
+  ytOn: ["Clips upload as Private, so you can check them first.", "क्लिप Private अपलोड होती हैं, ताकि आप पहले देख सकें।", "ક્લિપ Private અપલોડ થાય છે, જેથી તમે પહેલા જોઈ શકો."],
+  ytKey: ["Key file saved. Now connect and sign in with your channel's Google account.", "Key फ़ाइल सेव हो गई। अब अपने चैनल वाले Google अकाउंट से जोड़ें।", "Key ફાઇલ સેવ થઈ ગઈ. હવે તમારી ચેનલ વાળા Google એકાઉન્ટથી જોડો."],
+  ytOff: ["Publish clips straight to your channel.", "क्लिप सीधे अपने चैनल पर डालें।", "ક્લિપ સીધી તમારી ચેનલ પર મૂકો."],
+  igOn: ["Posting as @{u}.", "@{u} के नाम से पोस्ट होगा।", "@{u} તરીકે પોસ્ટ થશે."],
+  igOff: ["Post clips as Reels with one tap.", "एक टैप में क्लिप को Reel बनाकर पोस्ट करें।", "એક ટૅપમાં ક્લિપને Reel તરીકે પોસ્ટ કરો."],
+  queued: ["Waiting to start…", "शुरू होने का इंतज़ार…", "શરૂ થવાની રાહ…"],
+  downloading: ["Downloading the video…", "वीडियो डाउनलोड हो रहा है…", "વીડિયો ડાઉનલોડ થઈ રહ્યો છે…"],
+  transcribing: ["Listening and writing captions…", "सुनकर कैप्शन लिख रहे हैं…", "સાંભળીને કૅપ્શન લખી રહ્યા છીએ…"],
+  selecting: ["Picking the best moments…", "सबसे अच्छे पल चुन रहे हैं…", "શ્રેષ્ઠ પળો પસંદ કરી રહ્યા છીએ…"],
+  awaiting_review: ["Clips ready to check", "क्लिप देखने के लिए तैयार", "ક્લિપ જોવા માટે તૈયાર"],
+  rendering: ["Making your clips…", "आपकी क्लिप बन रही हैं…", "તમારી ક્લિપ બની રહી છે…"],
+  done: ["Done!", "हो गया!", "થઈ ગયું!"], failed: ["Failed", "नहीं हुआ", "નિષ્ફળ"],
+  starting: ["Starting…", "शुरू हो रहा है…", "શરૂ થઈ રહ્યું છે…"],
+  uploading: ["Uploading video…", "वीडियो अपलोड हो रहा है…", "વીડિયો અપલોડ થઈ રહ્યો છે…"],
+  needSrc: ["Paste a YouTube link or choose a video first.", "पहले YouTube लिंक डालें या वीडियो चुनें।", "પહેલા YouTube લિંક નાખો અથવા વીડિયો પસંદ કરો."],
+  badLen: ["Shortest clip must be less than longest clip.", "सबसे छोटी क्लिप, सबसे लंबी से कम होनी चाहिए।", "સૌથી નાની ક્લિપ, સૌથી લાંબી કરતાં ઓછી હોવી જોઈએ."],
+  ready: ["{n} clips ready 🎉", "{n} क्लिप तैयार 🎉", "{n} ક્લિપ તૈયાર 🎉"],
+  ready1: ["1 clip ready 🎉", "1 क्लिप तैयार 🎉", "1 ક્લિપ તૈયાર 🎉"],
+  best: ["⭐ Best moment", "⭐ सबसे अच्छा", "⭐ શ્રેષ્ઠ"],
+  vid: ["⬇ Video", "⬇ वीडियो", "⬇ વીડિયો"],
+  cap: ["📋 Caption", "📋 कैप्शन", "📋 કૅપ્શન"],
+  onYt: ["✓ On YouTube ↗", "✓ YouTube पर ↗", "✓ YouTube પર ↗"],
+  onIg: ["✓ On Instagram ↗", "✓ Instagram पर ↗", "✓ Instagram પર ↗"],
+  pubYt: ["▶ Publish to YouTube", "▶ YouTube पर डालें", "▶ YouTube પર મૂકો"],
+  pubIg: ["📸 Post as Reel", "📸 Reel पोस्ट करें", "📸 Reel પોસ્ટ કરો"],
+  srt: ["Subtitles (.srt)", "सबटाइटल (.srt)", "સબટાઇટલ (.srt)"],
+  copiedCap: ["Caption copied ✓", "कैप्शन copy हो गया ✓", "કૅપ્શન copy થઈ ગયું ✓"],
+  ytFirst: ["Connect YouTube first", "पहले YouTube जोड़ें", "પહેલા YouTube જોડો"],
+  igFirst: ["Connect Instagram first", "पहले Instagram जोड़ें", "પહેલા Instagram જોડો"],
+  ytQ: ["Publish to YouTube?", "YouTube पर डालें?", "YouTube પર મૂકીએ?"],
+  ytQb: ["The clip is uploaded as Private, so only you can see it until you change it in YouTube Studio.", "क्लिप Private अपलोड होगी, YouTube Studio में बदलने तक सिर्फ़ आप देख सकेंगे।", "ક્લિપ Private અપલોડ થશે, YouTube Studio માં બદલો ત્યાં સુધી ફક્ત તમે જોઈ શકશો."],
+  upload: ["Upload", "अपलोड", "અપલોડ"],
+  igQ: ["Post this Reel publicly?", "यह Reel सबके लिए पोस्ट करें?", "આ Reel બધા માટે પોસ્ટ કરીએ?"],
+  igQb: ["Instagram posts are public right away and show on your profile.", "Instagram पोस्ट तुरंत public होती है और प्रोफ़ाइल पर दिखती है।", "Instagram પોસ્ટ તરત public થાય છે અને પ્રોફાઇલ પર દેખાય છે."],
+  postReel: ["Post Reel", "Reel पोस्ट करें", "Reel પોસ્ટ કરો"],
+  reset_ok: ["Settings reset", "सेटिंग्स रीसेट हो गईं", "સેટિંગ્સ રીસેટ થઈ"],
+};
+const LANGS = ["en", "hi", "gu"];
+let uiLang = localStorage.getItem("rc-lang") || "en";  // English unless the user picks another
+if (!LANGS.includes(uiLang)) uiLang = "en";
+const t = (k, vars = {}) => {
+  const row = UI[k]; let s = row ? (row[LANGS.indexOf(uiLang)] || row[0]) : k;
+  for (const [a, b] of Object.entries(vars)) s = s.replace(`{${a}}`, b);
+  return s;
+};
+function applyLang() {
+  document.documentElement.lang = uiLang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  $("langSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ui === uiLang)));
+}
+$("langSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ui]"); if (!b) return;
+  uiLang = b.dataset.ui; localStorage.setItem("rc-lang", uiLang);
+  gLang = uiLang; localStorage.setItem("rc-guide-lang", gLang);
+  applyLang(); paint(); loadYouTube(); loadInstagram(); loadRecent();
+  if (currentJob && !$("results").classList.contains("hidden")) showResults(currentJob);
+  refreshGuide();
+});
+
 /* ---------- theme ---------- */
 const savedTheme = localStorage.getItem("rc-theme");
-if (savedTheme) document.documentElement.dataset.theme = savedTheme;
-else if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.dataset.theme = "light";
+if (savedTheme === "dark") document.documentElement.dataset.theme = "dark";  // light by default
 $("themeBtn").onclick = () => {
-  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  document.documentElement.dataset.theme = t; localStorage.setItem("rc-theme", t);
+  const th = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = th; localStorage.setItem("rc-theme", th);
 };
 
 /* ---------- settings (remembered) ---------- */
@@ -465,28 +706,67 @@ function paint() {
   document.querySelectorAll("[data-key]").forEach((g) => g.querySelectorAll("button[data-v]").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.v === String(S[g.dataset.key])))));
   $("clipsOut").textContent = S.clips;
-  for (const k of ["caption_position","layout","min_len","max_len","font_size","music_volume"]) $(k).value = S[k];
+  for (const k of ["layout","min_len","max_len","font_size","music_volume"]) $(k).value = S[k];
   $("music").value = S.music || "";
   $("hook_title").checked = S.hook_title; $("review").checked = S.review;
   $("fsOut").textContent = S.font_size; $("mvOut").textContent = Math.round(S.music_volume * 100) + "%";
-  summarize();
+  summarize(); renderPreview();
 }
+const STYLE_LABEL = { karaoke:"Karaoke", boxed:"Boxed", minimal:"Minimal", hormozi:"Hormozi", beast:"Beast", pop:"Pop", neon:"Neon", single:"Single" };
 function summarize() {
-  const styles = { karaoke:"Karaoke", boxed:"Boxed", minimal:"Minimal", none:"No captions" };
-  $("moreSummary").textContent = `· ${styles[S.caption_style]}, ${S.min_len}–${S.max_len}s${S.music ? ", music" : ""}${S.review ? ", review first" : ""}`;
+  const st = S.caption_style === "none" ? t("noCaps") : STYLE_LABEL[S.caption_style];
+  const lang = { auto:t("auto"), hi:"हिंदी", gu:"ગુજરાતી", en:"English" }[S.language];
+  $("moreSummary").textContent = `${st} · ${lang} · ${S.min_len}–${S.max_len}s${S.music ? " · ♫" : ""}`;
 }
+
+/* ---------- live preview of the chosen look ---------- */
+let pvWord = 0, pvTimer = null;
+function renderPreview() {
+  const ph = $("phonePv"); ph.style.setProperty("--ar", S.aspect.replace(":", " / "));
+  $("pvAr").textContent = S.aspect; $("pvN").textContent = S.clips; $("pvLen").textContent = `0:${String(S.min_len).padStart(2, "0")}–${Math.floor(S.max_len / 60)}:${String(S.max_len % 60).padStart(2, "0")}`;
+  $("pvMusic").style.opacity = S.music ? "1" : ".55";
+  $("pvHook").classList.toggle("hidden", !S.hook_title);
+  const cap = $("pvCap"); cap.className = `capline ${S.caption_position}`;
+  if (S.caption_style === "none") { cap.innerHTML = ""; return; }
+  const words = t("capSample").split(" ");
+  const per = S.caption_style === "single" ? 1 : 3;
+  const i = pvWord % words.length, startAt = Math.floor(i / per) * per;
+  const chunk = words.slice(startAt, startAt + per);
+  const hl = !["boxed", "minimal", "single"].includes(S.caption_style);
+  const html = chunk.map((w, j) => (hl && startAt + j === i ? `<em>${esc(w)}</em>` : esc(w))).join(" ");
+  cap.innerHTML = `<span class="cap cap-${S.caption_style}" style="font-size:${Math.round(S.font_size / 4.2)}px;white-space:normal">${html}</span>`;
+}
+function tickPreview() { pvWord++; renderPreview(); }
+pvTimer = setInterval(tickPreview, 450);
+
+/* tabs + style filters + preview shortcuts */
+function showTab(which) {
+  const style = which === "style";
+  $("tabStyle").setAttribute("aria-selected", String(style)); $("tabSet").setAttribute("aria-selected", String(!style));
+  $("paneStyle").classList.toggle("hidden", !style); $("paneSet").classList.toggle("hidden", style);
+}
+$("tabStyle").onclick = () => showTab("style"); $("tabSet").onclick = () => showTab("set");
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  $("filters").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  document.querySelectorAll(".style-tile").forEach((tile) =>
+    tile.classList.toggle("hidden", b.dataset.f !== "all" && !(tile.dataset.tags || "").split(" ").includes(b.dataset.f)));
+});
+$("pvFormat").onclick = () => { const o = ["9:16", "4:5", "1:1"]; S.aspect = o[(o.indexOf(S.aspect) + 1) % o.length]; paint(); save(); };
+$("pvClips").onclick = () => { showTab("set"); $("clipsPlus").focus(); };
+$("pvMusic").onclick = () => { showTab("set"); $("music").focus(); };
 document.querySelectorAll("[data-key]").forEach((g) => g.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-v]"); if (!b) return;
   S[g.dataset.key] = b.dataset.v; paint(); save();
 }));
 $("clipsMinus").onclick = () => { S.clips = Math.max(1, S.clips - 1); paint(); save(); };
 $("clipsPlus").onclick = () => { S.clips = Math.min(10, S.clips + 1); paint(); save(); };
-for (const k of ["caption_position","layout"]) $(k).onchange = () => { S[k] = $(k).value; save(); };
+for (const k of ["layout"]) $(k).onchange = () => { S[k] = $(k).value; save(); };
 for (const k of ["min_len","max_len","font_size","music_volume"]) $(k).oninput = () => { S[k] = Number($(k).value); paint(); save(); };
 $("music").onchange = () => { S.music = $("music").value; save(); };
-$("hook_title").onchange = () => { S.hook_title = $("hook_title").checked; save(); };
+$("hook_title").onchange = () => { S.hook_title = $("hook_title").checked; save(); renderPreview(); };
 $("review").onchange = () => { S.review = $("review").checked; save(); };
-$("resetBtn").onclick = () => { S = { ...DEFAULTS }; paint(); save(); toast("Settings reset"); };
+$("resetBtn").onclick = () => { S = { ...DEFAULTS }; paint(); save(); toast(t("reset_ok")); };
 
 function options() {
   const o = { ...S }; o.music = S.music || null;
@@ -539,14 +819,14 @@ $("go").onclick = start;
 async function start() {
   $("formErr").textContent = "";
   const url = $("url").value.trim();
-  if (!pickedFile && !url) { $("formErr").textContent = "Paste a YouTube link or choose a video first."; $("url").focus(); return; }
-  if (S.min_len >= S.max_len) { $("formErr").textContent = "Shortest clip must be less than longest clip."; $("more").open = true; return; }
-  const btn = $("go"); btn.disabled = true; btn.textContent = "Starting…";
+  if (!pickedFile && !url) { $("formErr").textContent = t("needSrc"); $("url").focus(); return; }
+  if (S.min_len >= S.max_len) { $("formErr").textContent = t("badLen"); showTab("set"); return; }
+  const btn = $("go"); btn.disabled = true; btn.textContent = t("starting");
   try {
     lastStart = { url, file: pickedFile };
     if (pickedFile) {
       const fd = new FormData(); fd.append("file", pickedFile); fd.append("options", JSON.stringify(options()));
-      btn.textContent = "Uploading video…";
+      btn.textContent = t("uploading");
       openJob((await api("/jobs/upload", { method:"POST", body: fd })).id);
     } else if (isPlaylist(url)) {
       const pl = await api("/jobs/playlist", json({ url, max_videos: Number($("plMax").value), ...options() }));
@@ -555,7 +835,7 @@ async function start() {
       hide("playlist"); openJob((await api("/jobs", json({ url, ...options() }))).id);
     }
   } catch (e) { $("formErr").textContent = e.message; }
-  finally { btn.disabled = false; btn.textContent = "✂️ Make Shorts"; }
+  finally { btn.disabled = false; btn.textContent = t("make"); }
 }
 $("retryBtn").onclick = start;
 $("newBtn").onclick = () => { hide("results"); hide("progress"); hide("review"); hide("playlist"); $("url").value = ""; $("clearFile").click(); scrollTo({ top:0 }); $("url").focus(); };
@@ -578,8 +858,7 @@ function openJob(id) {
 
 /* ---------- progress ---------- */
 const ORDER = ["downloading","transcribing","selecting","rendering"];
-const LABEL = { queued:"Waiting to start…", downloading:"Downloading the video…", transcribing:"Listening and writing captions…",
-  selecting:"Picking the best moments…", awaiting_review:"Clips ready to check", rendering:"Making your clips…", done:"Done!", failed:"Failed" };
+const LABEL = new Proxy({}, { get: (_, k) => (UI[k] ? t(k) : undefined) });
 async function poll() {
   clearTimeout(timer);
   const id = jobId;
@@ -620,7 +899,7 @@ function showReview(job) {
           <div><label class="lbl">Start</label><input data-k="start" value="${mmss(c.start)}" /></div>
           <div><label class="lbl">End</label><input data-k="end" value="${mmss(c.end)}" /></div>
           <span class="chip" data-len>${(c.end - c.start).toFixed(0)}s</span>
-          ${i === 0 ? '<span class="chip">⭐ Best</span>' : ""}
+          ${i === 0 ? `<span class="chip">${t("best")}</span>` : ""}
         </div>
         <label class="lbl" style="margin-top:10px">Title</label><input data-k="title" value="${esc(c.title || "")}" />
         <p class="quote">“${esc(c.text)}”</p>
@@ -652,25 +931,25 @@ $("renderBtn").onclick = async () => {
 let currentJob = null;
 function showResults(job) {
   currentJob = job; show("results");
-  $("resTitle").textContent = `${job.clips.length} ${job.clips.length === 1 ? "clip" : "clips"} ready 🎉`;
+  $("resTitle").textContent = job.clips.length === 1 ? t("ready1") : t("ready", { n: job.clips.length });
   const best = Math.max(...job.clips.map((c) => c.score || 0));
   $("clipGrid").innerHTML = job.clips.map((c) => `
     <article class="card clip">
       <div class="phone" style="--ar:${(job.options.aspect || "9:16").replace(":", " / ")}">
         <video src="${esc(c.video_url)}" controls playsinline preload="metadata"></video>
-        ${c.score === best && job.clips.length > 1 ? '<span class="badge best">⭐ Best moment</span>' : `<span class="badge">#${c.index + 1}</span>`}
+        ${c.score === best && job.clips.length > 1 ? `<span class="badge best">${t("best")}</span>` : `<span class="badge">#${c.index + 1}</span>`}
         <span class="badge dur">${(c.end - c.start).toFixed(0)}s</span>
       </div>
       <h3>${esc(c.title || "Clip " + (c.index + 1))}</h3>
       ${(c.hashtags || []).length ? `<p class="tags">${esc(c.hashtags.join(" "))}</p>` : ""}
       <div class="actions">
-        <a class="btn sm" href="${esc(c.video_url)}" download>⬇ Video</a>
-        <button class="btn sm" type="button" data-copy="${c.index}">📋 Caption</button>
-        ${c.youtube_url ? `<a class="done-link full" href="${esc(c.youtube_url)}" target="_blank" rel="noopener">✓ On YouTube ↗</a>`
-          : `<button class="btn sm yt full" type="button" data-yt="${c.index}">▶ Publish to YouTube</button>`}
-        ${c.instagram_url ? `<a class="done-link full" href="${esc(c.instagram_url)}" target="_blank" rel="noopener">✓ On Instagram ↗</a>`
-          : `<button class="btn sm ig full" type="button" data-ig="${c.index}">📸 Post as Reel</button>`}
-        <a class="btn sm ghost full" href="${esc(c.srt_url)}" download>Subtitles (.srt)</a>
+        <a class="btn sm" href="${esc(c.video_url)}" download>${t("vid")}</a>
+        <button class="btn sm" type="button" data-copy="${c.index}">${t("cap")}</button>
+        ${c.youtube_url ? `<a class="done-link full" href="${esc(c.youtube_url)}" target="_blank" rel="noopener">${t("onYt")}</a>`
+          : `<button class="btn sm yt full" type="button" data-yt="${c.index}">${t("pubYt")}</button>`}
+        ${c.instagram_url ? `<a class="done-link full" href="${esc(c.instagram_url)}" target="_blank" rel="noopener">${t("onIg")}</a>`
+          : `<button class="btn sm ig full" type="button" data-ig="${c.index}">${t("pubIg")}</button>`}
+        <a class="btn sm ghost full" href="${esc(c.srt_url)}" download>${t("srt")}</a>
       </div>
     </article>`).join("");
   $("clipGrid").querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => copyCaption(job.clips[b.dataset.copy]));
@@ -680,7 +959,7 @@ function showResults(job) {
 }
 async function copyCaption(c) {
   const text = [c.title, c.description, (c.hashtags || []).join(" ")].filter(Boolean).join("\n\n");
-  try { await navigator.clipboard.writeText(text); toast("Caption copied ✓", "ok"); } catch { toast("Could not copy", "bad"); }
+  try { await navigator.clipboard.writeText(text); toast(t("copiedCap"), "ok"); } catch { toast("Could not copy", "bad"); }
 }
 $("dlAll").onclick = () => {
   if (!currentJob) return;
@@ -689,18 +968,18 @@ $("dlAll").onclick = () => {
   }, i * 600));
 };
 async function publishYT(b) {
-  if (!accounts.yt) { toast("Connect YouTube first"); openDrawer(); return; }
-  if (!await confirmBox("Publish to YouTube?", "The clip is uploaded as Private, so only you can see it until you change it in YouTube Studio.", "Upload")) return;
+  if (!accounts.yt) { toast(t("ytFirst")); openDrawer(); return; }
+  if (!await confirmBox(t("ytQ"), t("ytQb"), t("upload"))) return;
   b.disabled = true; b.textContent = "Uploading to YouTube…";
   try { showResults(await api(`/jobs/${jobId}/clips/${b.dataset.yt}/publish`, json({ privacy:"private" }))); toast("Uploaded to YouTube ✓", "ok"); }
-  catch (e) { b.disabled = false; b.textContent = "▶ Publish to YouTube"; toast(e.message, "bad"); }
+  catch (e) { b.disabled = false; b.textContent = t("pubYt"); toast(e.message, "bad"); }
 }
 async function publishIG(b) {
-  if (!accounts.ig) { toast("Connect Instagram first"); openDrawer(); return; }
-  if (!await confirmBox("Post this Reel publicly?", "Instagram posts are public right away and show on your profile.", "Post Reel")) return;
+  if (!accounts.ig) { toast(t("igFirst")); openDrawer(); return; }
+  if (!await confirmBox(t("igQ"), t("igQb"), t("postReel"))) return;
   b.disabled = true; b.textContent = "Posting… (1–2 min)";
   try { showResults(await api(`/jobs/${jobId}/clips/${b.dataset.ig}/instagram`, json({ share_to_feed:true }))); toast("Posted to Instagram ✓", "ok"); }
-  catch (e) { b.disabled = false; b.textContent = "📸 Post as Reel"; toast(e.message, "bad"); }
+  catch (e) { b.disabled = false; b.textContent = t("pubIg"); toast(e.message, "bad"); }
 }
 
 /* ---------- recent ---------- */
@@ -713,7 +992,7 @@ async function loadRecent() {
       <button class="ritem" type="button" data-id="${esc(j.id)}">
         <span aria-hidden="true">${icon[j.status] || "⏳"}</span>
         <span class="t">${esc(j.title || j.source.replace(/^upload:/, ""))}</span>
-        <span class="muted small">${j.status === "done" ? j.clips.length + " clips" : esc(LABEL[j.status] || j.status)}</span>
+        <span class="muted small">${j.status === "done" ? j.clips.length + " " + t("clipsShort") : esc(LABEL[j.status] || j.status)}</span>
       </button>`).join("");
     $("recentList").querySelectorAll(".ritem").forEach((b) => b.onclick = () => openJob(b.dataset.id));
     show("recentBox");
@@ -725,15 +1004,13 @@ function openDrawer() { show("scrim"); $("drawer").classList.add("open"); $("dra
 function closeDrawer() { hide("scrim"); $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("acctBtn").focus(); }
 $("acctBtn").onclick = openDrawer; $("closeDrawer").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drawer").classList.contains("open")) closeDrawer(); });
-function badge(id, on) { $(id).textContent = on ? "Connected" : "Not connected"; $(id).classList.toggle("on", on); }
+function badge(id, on) { $(id).textContent = on ? t("connected") : t("notConnected"); $(id).classList.toggle("on", on); }
 
 async function loadYouTube() {
   try {
     const st = await api("/youtube/status");
     accounts.yt = st.connected; ytState = st; updateBanner(); refreshGuide(); badge("ytBadge", st.connected); $("ytDot").classList.toggle("on", st.connected);
-    $("ytStatus").textContent = st.connected ? "Clips upload as Private, so you can check them first."
-      : st.has_client ? "Key file saved. Now connect and sign in with your channel's Google account."
-      : "Publish clips straight to your channel.";
+    $("ytStatus").textContent = st.connected ? t("ytOn") : st.has_client ? t("ytKey") : t("ytOff");
     $("ytClientBox").classList.toggle("hidden", st.connected || st.has_client);
     $("ytConnect").classList.toggle("hidden", st.connected || !st.has_client);
     $("ytDisconnect").classList.toggle("hidden", !st.connected);
@@ -754,7 +1031,7 @@ async function loadInstagram() {
   try {
     const st = await api("/instagram/status");
     accounts.ig = st.connected; updateBanner(); refreshGuide(); badge("igBadge", st.connected); $("igDot").classList.toggle("on", st.connected);
-    $("igStatus").textContent = st.connected ? `Posting as @${st.username}.` : "Post clips as Reels with one tap.";
+    $("igStatus").textContent = st.connected ? t("igOn", { u: st.username }) : t("igOff");
     $("igBox").classList.toggle("hidden", st.connected);
     $("igDisconnect").classList.toggle("hidden", !st.connected);
   } catch {}
@@ -884,7 +1161,7 @@ const GUIDES = {
   },
 };
 
-let gLang = localStorage.getItem("rc-guide-lang") || "en";  // English by default
+let gLang = localStorage.getItem("rc-guide-lang") || uiLang;  // follows the site language, English by default
 const GT = {
   connected: L("✓ Connected! Every clip now has a post button.", "✓ जुड़ गया! अब हर क्लिप पर पोस्ट बटन है।", "✓ જોડાઈ ગયું! હવે દરેક ક્લિપ પર પોસ્ટ બટન છે."),
   done: L("I did this step", "यह स्टेप हो गया", "આ સ્ટેપ થઈ ગયું"),
@@ -970,6 +1247,7 @@ $("bannerGo").onclick = openDrawer;
 $("bannerX").onclick = () => { localStorage.setItem("rc-banner-off", "1"); updateBanner(); };
 
 /* ---------- boot ---------- */
+applyLang();
 paint();
 loadMusic();
 loadYouTube();
