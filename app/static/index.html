@@ -6,17 +6,19 @@
 <meta name="color-scheme" content="light dark" />
 <title>ReelCut – Long video to Shorts &amp; Reels</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22rcg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FF8A3D%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FF2D55%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22rcg2%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23F0503A%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23C81E45%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M12%202h8a6%206%200%200%201%206%206v3.2L6%2019.8V8a6%206%200%200%201%206-6z%22%20fill%3D%22url%28%23rcg%29%22/%3E%3Cpath%20d%3D%22M26%2015.2V24a6%206%200%200%201-6%206h-8a6%206%200%200%201-6-6v-.2z%22%20fill%3D%22url%28%23rcg2%29%22/%3E%3Cpath%20d%3D%22M13.6%208.2v5.6l4.6-2.6z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=Montserrat:ital,wght@1,900&display=swap" />
+<link rel="preload" href="/static/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
 <style>
+  @font-face { font-family:"InterVariable"; src:url("/static/fonts/InterVariable.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:"Anton"; src:url("/static/fonts/Anton-Regular.woff2") format("woff2"); font-display:swap; }
+  @font-face { font-family:"Montserrat"; src:url("/static/fonts/Montserrat-BlackItalic.woff2") format("woff2"); font-weight:900; font-style:italic; font-display:swap; }
   /* Clean, light, editor-style look (inspired by modern caption editors). */
   :root {
-    --bg:#f5f5f6; --card:#ffffff; --soft:#f4f4f5; --soft2:#ececee; --line:#e6e6e9; --line2:#d9d9de;
+    --bg:#f3f3f5; --card:#ffffff; --soft:#f4f4f5; --soft2:#ececee; --line:#e6e6e9; --line2:#d9d9de;
     --text:#18181b; --muted:#71717a; --ink:#111113; --ink-text:#ffffff;
     --accent:#ff5a1f; --accent-soft:#fff1eb; --ok:#16a34a; --ok-soft:#e9f8ef; --bad:#dc2626; --bad-soft:#fdecec;
     --yt:#ff0033; --tile:#6b6b70;
-    --r:16px; --r-sm:10px; --shadow:0 1px 2px rgba(16,16,20,.04), 0 2px 8px rgba(16,16,20,.04);
-    --font:"Inter",system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans",sans-serif;
+    --r:16px; --r-sm:10px; --shadow:0 1px 2px rgba(16,16,20,.05), 0 8px 24px -12px rgba(16,16,20,.10);
+    --font:"InterVariable","Inter",system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans",sans-serif;
   }
   :root[data-theme="dark"] {
     --bg:#0e0e10; --card:#17171a; --soft:#1f1f23; --soft2:#26262b; --line:#2a2a30; --line2:#34343b;
@@ -26,7 +28,7 @@
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
-  body { margin:0; font:14px/1.5 var(--font); background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+  body { margin:0; font:14px/1.5 var(--font); font-feature-settings:"cv11","ss01"; letter-spacing:-.006em; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
   button, input, select { font:inherit; color:inherit; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -57,8 +59,8 @@
   .iconbtn { width:36px; height:36px; display:grid; place-items:center; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; flex:0 0 auto; }
   .iconbtn:hover { background:var(--soft); }
 
-  main { max-width:1240px; margin:0 auto; padding:22px 20px 80px; }
-  .pagehead { display:flex; align-items:end; gap:12px; flex-wrap:wrap; margin:0 0 16px; }
+  main { max-width:1240px; margin:0 auto; padding:18px 20px 60px; }
+  .pagehead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; display:flex; align-items:end; gap:12px; flex-wrap:wrap; margin:0 0 16px; }
   .pagehead h1 { margin:0; font-size:22px; letter-spacing:-.4px; }
   .pagehead p { margin:2px 0 0; }
 
@@ -109,9 +111,9 @@
 
   /* caption style grid */
   .styles { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
-  .style-tile { position:relative; height:54px; border:2px solid transparent; border-radius:10px; background:var(--tile); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0 8px; overflow:hidden; }
-  .style-tile:hover { filter:brightness(1.08); }
-  .style-tile[aria-pressed="true"] { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 22%, #a08a86); }
+  .style-tile { position:relative; height:56px; border:2px solid transparent; border-radius:10px; background:linear-gradient(rgba(14,14,16,.58),rgba(14,14,16,.58)), url("/static/sample.jpg") center 58%/cover, var(--tile); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0 8px; overflow:hidden; }
+  .style-tile:hover { filter:brightness(1.12); }
+  .style-tile[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   .style-tile .new { position:absolute; top:4px; left:4px; background:var(--accent); color:#fff; font:700 9.5px/1 var(--font); padding:3px 5px; border-radius:4px; }
   .cap { font-weight:800; font-size:16px; letter-spacing:.2px; text-shadow:0 2px 4px rgba(0,0,0,.45); white-space:nowrap; }
   .cap-karaoke em { color:#ffe600; font-style:normal; }
@@ -156,10 +158,9 @@
   .pv-top .btn { gap:6px; } .pv-top .btn svg { color:var(--muted); }
   .pv-top h2 { margin:0; font-size:14px; font-weight:500; color:var(--muted); flex:1; }
   .pv-stage { display:grid; place-items:center; padding:6px 16px 10px; }
-  .phonepv { position:relative; width:min(250px, 62vw); aspect-ratio:var(--ar, 9 / 16); border-radius:14px; overflow:hidden;
-    background:radial-gradient(120% 70% at 50% 35%, #4b4f5a 0%, #23252b 55%, #121316 100%); box-shadow:0 8px 24px rgba(0,0,0,.18); transition:aspect-ratio .25s; }
-  .phonepv .person { position:absolute; left:50%; top:22%; width:46%; aspect-ratio:1; transform:translateX(-50%); border-radius:50%; background:radial-gradient(circle at 50% 40%, #8a7f78, #4a433f 70%); opacity:.85; }
-  .phonepv .person::after { content:""; position:absolute; left:-40%; right:-40%; top:95%; height:120%; border-radius:50% 50% 0 0; background:#2b2d33; }
+  .phonepv { position:relative; width:min(270px, 62vw); aspect-ratio:var(--ar, 9 / 16); border-radius:14px; overflow:hidden;
+    background:#111 url("/static/sample.jpg") center 30%/cover; box-shadow:0 18px 40px -16px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.06); transition:aspect-ratio .25s; }
+  .phonepv::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 25%, transparent 55%, rgba(0,0,0,.55) 100%); pointer-events:none; }
   .phonepv .tag { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.55); color:#fff; font-size:10.5px; font-weight:600; padding:3px 7px; border-radius:6px; }
   .phonepv .hook { position:absolute; top:9%; left:8%; right:8%; text-align:center; }
   .phonepv .hook span { background:#fff; color:#111; font-weight:800; font-size:13px; padding:4px 8px; border-radius:6px; line-height:1.6; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
@@ -435,7 +436,6 @@
       </div>
       <div class="pv-stage">
         <div class="phonepv" id="phonePv">
-          <div class="person" aria-hidden="true"></div>
           <span class="tag" data-i18n="sample">Sample preview</span>
           <div class="hook" id="pvHook"><span data-i18n="hookSample">3 habits that changed my life</span></div>
           <div class="capline bottom" id="pvCap"></div>
@@ -626,7 +626,7 @@ const UI = {
   sample: ["Sample preview", "नमूना प्रीव्यू", "નમૂનો પ્રીવ્યૂ"],
   hookSample: ["3 habits that changed my life", "3 आदतें जिन्होंने ज़िंदगी बदल दी", "3 આદતો જેણે જિંદગી બદલી"],
   capSample: ["This one habit changed everything", "इस एक आदत ने सब बदल दिया", "આ એક આદતે બધું બદલી નાખ્યું"],
-  make: ["✂ Make Shorts", "✂ Shorts बनाएँ", "✂ Shorts બનાવો"],
+  make: ["Make Shorts", "Shorts बनाएँ", "Shorts બનાવો"],
   plVideos: ["Playlist videos", "Playlist के वीडियो", "Playlist ના વીડિયો"],
   sDl: ["Download", "डाउनलोड", "ડાઉનલોડ"], sListen: ["Listen", "सुनना", "સાંભળવું"], sPick: ["Pick moments", "पल चुनना", "પળો પસંદ"], sMake: ["Make clips", "क्लिप बनाना", "ક્લિપ બનાવવી"],
   wrong: ["Something went wrong.", "कुछ गड़बड़ हो गई।", "કંઈક ખોટું થયું."],
