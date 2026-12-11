@@ -328,6 +328,9 @@
   #schedDlg { width:min(420px, 92vw); } #schedDlg select, #schedDlg input { width:100%; }
   .stat-line:empty { display:none; } .stat-line { margin:2px 0 6px; }
   a.mini-item { color:inherit; text-decoration:none; }
+  .idea { padding:10px 0; border-bottom:1px solid var(--line); } .idea ol { margin:6px 0 0; padding-left:18px; }
+  #tpDlg { width:min(760px, 94vw); } #tpText { width:100%; font:inherit; font-size:15px; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+  .tp-roll { height:min(60vh, 520px); overflow:hidden; font-size:clamp(26px, 4.2vw, 44px); line-height:1.45; font-weight:650; white-space:pre-wrap; padding:30vh 6px; cursor:pointer; }
   .ctitle { display:flex; align-items:flex-start; gap:6px; } .ctitle span { flex:1; min-width:0; }
   .iconbtn.sm { width:26px; height:26px; flex:none; }
   #askDlg { width:min(440px, 92vw); } #askDlg input { width:100%; margin-bottom:4px; }
@@ -443,7 +446,7 @@
           <button class="btn sm ghost" id="clearFile" type="button" aria-label="Remove file">✕</button>
         </div>
         <div class="hint">
-          <span><span data-i18n="orDrop">or drop a video file here ·</span> <button class="linklike" id="browseBtn" type="button" data-i18n="browse">browse files</button></span>
+          <span><span data-i18n="orDrop">or drop a video file here ·</span> <button class="linklike" id="browseBtn" type="button" data-i18n="browse">browse files</button> · <button class="linklike" id="tpOpen" type="button" data-i18n="tp">Teleprompter</button></span>
           <span class="chip hidden" id="plChip">📃 <span data-i18n="playlist">Playlist</span>: <select id="plMax" style="width:auto;height:24px;padding:0 6px;margin:0 2px"><option>3</option><option selected>5</option><option>10</option></select> <span data-i18n="videos">videos</span></span>
         </div>
         <input id="file" type="file" accept=".mp4,.mov,.mkv,.webm,video/*" class="hidden" />
@@ -590,6 +593,8 @@
 
   <section class="hidden" id="results">
     <div class="res-head"><h2 id="resTitle"></h2>
+      <button class="btn sm" type="button" id="askEditBtn" data-i18n="askEdit">Ask to edit</button>
+      <button class="btn sm" type="button" id="ideasBtn" data-i18n="ideas">Ideas</button>
       <button class="btn sm" type="button" id="statsBtn" data-i18n="stats">Views</button>
       <button class="btn sm" type="button" id="renameBtn" data-i18n="rename">Rename</button>
       <button class="btn sm" type="button" id="collBtn" data-i18n="collection">Collection</button>
@@ -683,6 +688,12 @@
   <p class="muted small" data-i18n="schedS">Posts go out while ReelCut is running on this computer.</p>
   <div class="row"><button class="btn" id="schNo" type="button" data-i18n="cancel">Cancel</button><button class="btn primary" id="schYes" type="button" data-i18n="schedule">Schedule</button></div>
 </dialog>
+<dialog id="ideasDlg" class="guide"><div class="g-head"><h3 data-i18n="ideas">Ideas</h3><button class="iconbtn" type="button" id="ideasClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="g-body" id="ideasBody"></div></dialog>
+<dialog id="tpDlg" class="tp"><div class="g-head"><h3 data-i18n="tp">Teleprompter</h3><button class="iconbtn" type="button" id="tpClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="tpEdit"><textarea id="tpText" rows="8" data-i18n-ph="tpPh" placeholder="Paste your script"></textarea>
+    <div class="file-row" style="margin-top:10px"><label class="lbl" for="tpSpeed" style="margin:0" data-i18n="tpSpeed">Speed</label><input id="tpSpeed" type="range" min="20" max="160" value="60" style="flex:1" />
+    <button class="btn primary" type="button" id="tpStart" data-i18n="tpStart">Start</button></div></div>
+  <div id="tpRoll" class="tp-roll hidden" title="Click to stop"></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 
 <script>
@@ -752,6 +763,7 @@ const PRO_SPEC = [
     { key:"vocabulary", type:"list", def:"", ph:"vocabPh", hint:"vocabS", wide:true, rows:2 },
   ]},
   { id:"editing", icon:"edit", items:[
+    { key:"auto_edit", type:"toggle", def:false, hint:"auto_editS", wide:true },
     { key:"remove_silence", type:"toggle", def:false, hint:"remove_silenceS" },
     { key:"silence_gap", type:"select", def:0.6, num:true, opts:[[0.4, "gapTight"], [0.6, "gapNormal"], [1.0, "gapGentle"]] },
     { key:"remove_fillers", type:"toggle", def:false, hint:"remove_fillersS" },
@@ -1284,6 +1296,13 @@ Object.assign(UI, {
   brAi: ["AI images (your images API)", "AI तस्वीरें (आपकी images API)", "AI તસવીરો (તમારી images API)"],
   pxT: ["Pexels API key", "Pexels API की", "Pexels API કી"], pxPh: ["Paste your key", "अपनी की डालें", "તમારી કી નાખો"],
   pxS: ["Free at pexels.com/api. Saved on this computer only.", "pexels.com/api पर फ़्री। सिर्फ़ इस कंप्यूटर पर सेव।", "pexels.com/api પર ફ્રી. ફક્ત આ કમ્પ્યુટર પર સેવ."],
+  auto_edit: ["Full auto edit", "पूरा ऑटो एडिट", "પૂરું ઑટો એડિટ"],
+  auto_editS: ["One switch: cuts silences and fillers, zooms, emoji, key words, clean audio and fades", "एक स्विच: चुप्पी-फ़िलर कटें, ज़ूम, इमोजी, ख़ास शब्द, साफ़ आवाज़ और फ़ेड", "એક સ્વિચ: ચૂપકી-ફિલર કાપે, ઝૂમ, ઇમોજી, ખાસ શબ્દો, સાફ અવાજ અને ફેડ"],
+  askEdit: ["Ask to edit", "बोलकर एडिट", "કહીને એડિટ"], askEditS: ["Say what to change. All clips are made again.", "क्या बदलना है लिखें। सारी क्लिप फिर से बनेंगी।", "શું બદલવું તે લખો. બધી ક્લિપ ફરી બનશે."],
+  askEditPh: ["e.g. remove silences, add emoji, make it square", "जैसे चुप्पी हटाओ, इमोजी लगाओ, square करो", "જેમ કે ચૂપકી કાઢો, ઇમોજી ઉમેરો, square કરો"],
+  apply: ["Apply", "लागू करें", "લાગુ કરો"], editing: ["Applying {n} changes", "{n} बदलाव लग रहे हैं", "{n} ફેરફાર લાગુ થાય છે"],
+  ideas: ["Ideas", "आइडिया", "આઇડિયા"], tp: ["Teleprompter", "टेलीप्रॉम्प्टर", "ટેલિપ્રૉમ્પ્ટર"], tpPh: ["Paste your script", "अपनी स्क्रिप्ट डालें", "તમારી સ્ક્રિપ્ટ નાખો"],
+  tpSpeed: ["Speed", "रफ़्तार", "ઝડપ"], tpStart: ["Start", "शुरू", "શરૂ"], tpEmpty: ["Paste your script first.", "पहले स्क्रिप्ट डालें।", "પહેલા સ્ક્રિપ્ટ નાખો."],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1665,6 +1684,34 @@ async function patchJob(body) {
   try { currentJob = await api(`/jobs/${currentJob.id}`, { ...json(body), method:"PATCH" }); showResults(currentJob); loadRecent(); toast(t("saved"), "ok"); }
   catch (e) { toast(e.message, "bad"); }
 }
+$("askEditBtn").onclick = async () => {
+  if (!currentJob) return;
+  const q = await askText(t("askEdit"), t("askEditS"), "", t("askEditPh"), t("apply")); if (!q) return;
+  try { const r = await api(`/jobs/${currentJob.id}/edit`, json({ instruction: q })); toast(t("editing", { n: Object.keys(r.changes).length }), "ok"); hide("results"); show("progress"); show("spin"); poll(); }
+  catch (e) { toast(e.message, "bad"); }
+};
+$("ideasBtn").onclick = async () => {
+  if (!currentJob) return;
+  try {
+    const list = await api(`/jobs/${currentJob.id}/ideas`, { method:"POST" });
+    $("ideasBody").innerHTML = list.map((i) => `<div class="idea"><strong>${esc(i.title)}</strong><p class="small muted">${esc(i.hook || "")}</p>
+      <ol class="small">${(i.script || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ol></div>`).join("");
+    $("ideasDlg").showModal();
+  } catch (e) { toast(e.message, "bad"); }
+};
+$("ideasClose").onclick = () => $("ideasDlg").close();
+/* teleprompter */
+let tpRaf = null;
+$("tpOpen").onclick = () => { $("tpDlg").showModal(); $("tpText").focus(); };
+$("tpClose").onclick = () => { cancelAnimationFrame(tpRaf); $("tpDlg").close(); $("tpRoll").classList.add("hidden"); $("tpEdit").classList.remove("hidden"); };
+$("tpStart").onclick = () => {
+  const roll = $("tpRoll"); roll.textContent = $("tpText").value || t("tpEmpty");
+  $("tpEdit").classList.add("hidden"); roll.classList.remove("hidden"); roll.scrollTop = 0;
+  let last = performance.now(), pos = 0;
+  const step = (now) => { pos += (now - last) * Number($("tpSpeed").value) / 1000; last = now; roll.scrollTop = pos; tpRaf = requestAnimationFrame(step); };
+  cancelAnimationFrame(tpRaf); tpRaf = requestAnimationFrame(step);
+};
+$("tpRoll").onclick = () => { cancelAnimationFrame(tpRaf); $("tpRoll").classList.add("hidden"); $("tpEdit").classList.remove("hidden"); };
 $("statsBtn").onclick = async () => {
   if (!currentJob) return;
   try {

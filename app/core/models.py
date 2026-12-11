@@ -51,6 +51,7 @@ class JobOptions(BaseModel):
     music_volume: float = Field(0.12, ge=0.0, le=1.0)
 
     # ---- Pro (free) features; every one defaults to off / unchanged output ----
+    auto_edit: bool = False  # one switch: cut silences and fillers, zoom, emoji, key words, clean audio, fades
     clip_type: Literal["auto", "viral", "educational", "funny", "story", "motivational", "podcast", "product"] = "auto"
     clip_prompt: str | None = Field(None, max_length=300)  # "find clips about pricing"
     clip_signal: Literal["speech", "energy", "emotion"] = "speech"
@@ -95,6 +96,15 @@ class JobOptions(BaseModel):
     platform_posts: bool = False  # ready-to-paste posts for YouTube, Instagram, TikTok, LinkedIn, X
     translate_to: str | None = None  # caption language code (LLM or Argos Translate)
     webhook_url: str | None = Field(None, pattern=r"^https?://")  # POST when this job finishes
+
+    @model_validator(mode="after")
+    def _auto_edit(self):
+        if self.auto_edit:
+            for k in ("remove_silence", "remove_fillers", "auto_zoom", "auto_emoji", "keyword_highlight", "clean_audio"):
+                object.__setattr__(self, k, True)
+            if self.transition == "none":
+                object.__setattr__(self, "transition", "fade")
+        return self
 
     @model_validator(mode="after")
     def _check_language(self):
@@ -145,6 +155,10 @@ class JobPatch(BaseModel):
     title: str | None = Field(None, max_length=120)
     collection: str | None = Field(None, max_length=60)  # "" removes it from its collection
     clip_titles: dict[int, str] = {}
+
+
+class EditRequest(BaseModel):
+    instruction: str = Field(min_length=2, max_length=500)
 
 
 class RenderRequest(BaseModel):

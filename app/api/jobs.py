@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app import pipeline
 from app.core import store
-from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest, ReselectRequest, JobPatch
+from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest, ReselectRequest, JobPatch, EditRequest, ClipSpan
 from app.core.config import settings
 from app.services import downloader, instagram, publisher
 from app.services.downloader import is_supported_url
@@ -174,6 +174,41 @@ def reselect_job(job_id: str, body: ReselectRequest, tasks: BackgroundTasks) -> 
     store.update(job, status=JobStatus.selecting, message="Finding new moments")
     tasks.add_task(pipeline.reselect, job)
     return job
+
+
+@router.post("/{job_id}/edit", status_code=202)
+def chat_edit(job_id: str, body: EditRequest, tasks: BackgroundTasks) -> dict:
+    """Edit by asking ("remove silences, add emoji, make it square"): changes options and re-renders."""
+    from app.services import chat_edit as ce
+
+    job = _get(job_id)
+    if job.status not in (JobStatus.awaiting_review, JobStatus.done):
+        raise HTTPException(409, f"Job is {job.status.value}; wait until clips are ready")
+    current = job.options.model_dump(mode="json")
+    changes = ce.parse(body.instruction, current)
+    if not changes:
+        raise HTTPException(422, "I could not turn that into an edit. Try: remove silences, add zoom, square, bigger captions.")
+    try:
+        job.options = JobOptions(**{**current, **changes})
+    except ValidationError as exc:
+        raise HTTPException(422, exc.errors(include_url=False)) from exc
+    spans = [ClipSpan(start=c.start, end=c.end, title=c.title, cuts=c.cuts, crop_x=c.crop_x) for c in job.clips]
+    store.update(job, status=JobStatus.rendering, message="Applying your edit")
+    tasks.add_task(pipeline.run_render, job, spans)
+    return {"changes": changes, "job": job.model_dump(mode="json")}
+
+
+@router.post("/{job_id}/ideas")
+def video_ideas(job_id: str) -> list[dict]:
+    """Next video ideas with hooks and short scripts, from this video's transcript."""
+    import json as _json
+
+    from app.services import chat_edit as ce
+
+    job = _get(job_id)
+    tr = store.job_dir(job.id) / "transcript.json"
+    text = " ".join(s["text"] for s in _json.loads(tr.read_text(encoding="utf-8"))["segments"]) if tr.exists() else ""
+    return ce.ideas([c.title or "" for c in job.clips], text or " ".join(c.text for c in job.clips), job.options.language)
 
 
 @router.post("/{job_id}/render", response_model=Job, status_code=202)

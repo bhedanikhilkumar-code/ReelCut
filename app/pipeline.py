@@ -81,14 +81,16 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
     transcript = Transcript.from_json(d / "transcript.json")
 
     if spans:
+        old = {(round(c.start, 2), round(c.end, 2)): c for c in job.clips}
         clips = []
         for i, s in enumerate(spans):
             text = " ".join(seg.text for seg in transcript.segments if seg.end > s.start and seg.start < s.end)
             meta = metadata.generate_meta(text, transcript.language)
             if s.title:
                 meta.title = s.title
-            clips.append(ClipOut(index=i, start=s.start, end=s.end, score=0, text=text, cuts=s.cuts, crop_x=s.crop_x,
-                                 **meta.as_dict()))
+            prev = old.get((round(s.start, 2), round(s.end, 2)))
+            clips.append(ClipOut(index=i, start=s.start, end=s.end, score=prev.score if prev else 0, text=text, cuts=s.cuts,
+                                 crop_x=s.crop_x, viral=prev.viral if prev else None, **meta.as_dict()))
         job.clips = clips
 
     store.update(job, status=JobStatus.rendering, progress=70, message="Rendering clips")
