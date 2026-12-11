@@ -58,6 +58,19 @@ def create_app() -> FastAPI:
     app.include_router(youtube_router)
     app.include_router(instagram_router)
 
+    @app.post("/mcp", tags=["mcp"])
+    async def mcp_http(request: Request):
+        """MCP over HTTP (JSON-RPC). Tools call this same server."""
+        from starlette.concurrency import run_in_threadpool
+
+        from app import mcp_server
+
+        msg = await request.json()
+        key = request.headers.get("x-api-key") or settings.api_key
+        api = mcp_server.Api(str(request.base_url), key)
+        reply = await run_in_threadpool(mcp_server.handle, msg, api)
+        return JSONResponse(reply) if reply is not None else Response(status_code=202)
+
     @app.middleware("http")
     async def access_guard(request: Request, call_next):
         from app.services import access
