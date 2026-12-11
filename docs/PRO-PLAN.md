@@ -105,7 +105,7 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | C21 | Stock B-roll (Pexels) | Edit & Audio | `services/broll` | S4 | `broll`=False, env `REELCUT_PEXELS_KEY` | httpx | mocked | [x] |
 | C22 | AI image B-roll (OpenAI-compatible images API) | Edit & Audio | `broll.ai_image` | S4 | `broll_source`="ai" | user key | mocked | [x] |
 | F2 | TikTok posting (Content Posting API) | Publish + accounts | `services/social.tiktok` | after | env token | httpx | mocked | [x] (TikTok Content Posting API; unaudited apps post privately) |
-| F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [x] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky; Pinterest not done) |
+| F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [~] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky done; Pinterest not done) |
 | F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [~] (any number of named accounts for the six new platforms; YouTube and Instagram still one each) |
 | F5 | Post analytics (YouTube stats) | Results | `publisher.stats` | – | – | google | mocked | [x] (YouTube views, likes, comments; Instagram insights not done) |
 | F6 | Trend analysis (YouTube most popular) | Clipping | `publisher.trending` | – | – | google | mocked | [x] (YouTube most-popular chart per region) |
@@ -151,6 +151,28 @@ download at all · unlimited length · local storage · YouTube Shorts and Insta
 
 ## Progress log
 
-(commit hashes are added as features land)
+Summary (11 Dec 2026): 58 done · 6 partial (A5, C19, F3, F4, C24, C26) · 0 pending · 11 not possible right now.
+Every row above carries its status; partial and not-possible rows say what is missing and why.
 
-- E1 16:9, 2K/4K, 30/60 fps + Pro tab and render engine: see git log `feat(pro): render engine`
+| Commit | Features |
+|---|---|
+| 6424f9c | E1 + Pro tab and render engine |
+| 24763ef | C1 C2 C3 C4 |
+| 8f55294 | C5 C6 C8 C9 C11 |
+| dcc21ad | B1 B2 B3 B4 B5 B6 C7 |
+| 31dab2c | D1 D2 D3 D4 C10 B8 B7 |
+| 0f6b8d9 | C12 C13 C14 C15 |
+| 4508cab | A2 A3 A4 A5 |
+| bf1093f | A6 C16 H1 A7 B9/H2 |
+| 8226ea8 | E2 E3 D5 |
+| b29a05a | G1 G2 G4 G5 |
+| b5b263e | F1 A8 |
+| 7708bb9 | G3 |
+| 6ab9a73 | F2 F3 F4 |
+| e27d649 | F5 F6 E4 |
+| 334fec4 | C21 C22 |
+| aba72f0 | C17 C18 C19 C20 |
+| ef16796 | C24 C26 (+ not-possible decisions) |
+| 53a358a | SR1 SR2 |
+
+To resume: pick any `[~]` row; the note in its status cell says what is left.

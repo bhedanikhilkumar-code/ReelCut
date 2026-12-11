@@ -154,6 +154,26 @@ The token from step A lasts about 1 hour. To stay connected for 60 days, open **
 
 ---
 
+## Pro features (free)
+
+Other clip apps charge for these. In ReelCut they are free and run on your computer.
+Open the **Pro** tab next to Settings. Everything starts switched off, so nothing changes until you turn it on.
+
+- **Clipping:** clip types (viral, educational, funny, story, podcast Q&A …), "find clips about …", a viral score with
+  Hook / Pacing / Engagement for every clip, Find other clips, auto-clip new videos from a channel, YouTube trends.
+- **Captions:** your colours and font, word animations, auto emoji, key-word highlight, curse-word censor with bleep,
+  your own spellings for names, translation, 99 spoken languages.
+- **Edit & Audio:** cut silences, filler words and bad takes, click words to cut them, auto zoom, clean audio,
+  sound effects, B-roll (free Pexels key), text and pictures on screen, split screen with gameplay, square frame,
+  follow the speaker, a framing slider, one-switch full auto edit, "Ask to edit" in plain words, a teleprompter.
+- **Brand:** logo or watermark, brand colour, intro and outro, saved presets (brand kits), media library.
+- **Export:** 16:9, 2K and 4K, 60 fps, thumbnails, posts written for every platform, ZIP download,
+  Premiere / DaVinci / Final Cut timelines, Save to Google Drive.
+- **Publish:** schedule posts; TikTok, LinkedIn, X, Facebook, Threads and Bluesky with several accounts; view counts.
+- **Integrations:** share pages with embed code, webhooks for Zapier / Make / n8n, use from Claude, ChatGPT or Cursor.
+
+Some features need a free key or an extra install (Pexels, an AI model, Piper voices). The Pro tab says so next to them.
+
 ## Common problems
 
 | Problem | Fix |

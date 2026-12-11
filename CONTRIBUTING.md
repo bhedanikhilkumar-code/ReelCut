@@ -115,3 +115,22 @@ Ideas (PRs welcome):
 
 ## License
 By contributing you agree your code is released under the MIT License.
+
+
+## Pro features (developer notes)
+
+Plan and status of every Pro feature: [docs/PRO-PLAN.md](docs/PRO-PLAN.md). API: [docs/API.md](docs/API.md). MCP: [docs/MCP.md](docs/MCP.md).
+
+- Every Pro option is a `JobOptions` field that defaults to off; `Fx()` with no arguments renders exactly as before.
+- Render order per clip: cut plan (`services/editing.py`, `services/pro.plan_clip`) → framing (`face_tracker.track`,
+  layouts card / crop / split / square) → zoom → overlays (B-roll, media, emoji, logo, progress bar) → captions
+  (`captions.build_ass` + `pro.caption_extras`) → audio (bleeps, clean audio, SFX, music) → fades → intro/outro
+  (`pro.add_cards`) → encode. All of it is one FFmpeg graph built by `renderer.build_command`.
+- New modules: `editing`, `pro`, `sfx`, `censor`, `vocab`, `fonts`, `emoji`, `media`, `cards`, `translate`,
+  `thumbnail`, `exporters`, `access`, `webhooks`, `sharing`, `posting`, `scheduler`, `watcher`, `background`,
+  `social`, `broll`, `chat_edit`, `voice`, plus `app/mcp_server.py`.
+- The Pro tab is generated from the `PRO_SPEC` list in `app/static/index.html`; add an entry and its strings
+  (English, Hindi, Gujarati) to `UI`.
+- Optional heavy extras live in `requirements-extra.txt` and are imported lazily with a clear message when missing.
+- Cloud features use the user's own keys (env `REELCUT_PEXELS_KEY`, `REELCUT_IMAGE_*`, `REELCUT_API_KEY`,
+  `REELCUT_USERS`, `REELCUT_WEBHOOK_URL`, `REELCUT_PIPER_MODEL`, or the UI). Tests mock every external API.
