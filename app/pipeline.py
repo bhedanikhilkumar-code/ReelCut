@@ -8,7 +8,7 @@ from pathlib import Path
 from app.core import store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
-from app.services import audio, captions, downloader, face_tracker, metadata, pro, renderer, vocab
+from app.services import audio, captions, downloader, editing, face_tracker, media, metadata, pro, renderer, vocab
 from app.services.ai_picker import pick_clips
 from app.services.selector import Clip
 from app.services.transcriber import Transcript, transcribe
@@ -63,7 +63,8 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             meta = metadata.generate_meta(text, transcript.language)
             if s.title:
                 meta.title = s.title
-            clips.append(ClipOut(index=i, start=s.start, end=s.end, score=0, text=text, cuts=s.cuts, **meta.as_dict()))
+            clips.append(ClipOut(index=i, start=s.start, end=s.end, score=0, text=text, cuts=s.cuts, crop_x=s.crop_x,
+                                 **meta.as_dict()))
         job.clips = clips
 
     store.update(job, status=JobStatus.rendering, progress=70, message="Rendering clips")
@@ -74,15 +75,16 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
     if opts.music and music is None:
         raise FileNotFoundError(f"Music track not found: {opts.music}")
     for n, clip in enumerate(job.clips):
-        layout, crop_x = (opts.layout, 0.5)
-        if opts.layout in ("auto", "crop"):
-            found, x = face_tracker.choose_layout(_source_path(job), clip.start, clip.end)
-            layout, crop_x = (found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)
+        layout, crop_x, track = _framing(job, opts, clip)
         words = captions.clip_words(transcript, clip.start, clip.end)
         plan = pro.plan_clip(opts, words, clip.start, clip.end, clip.cuts)
         extra = pro.caption_extras(opts, plan, out_dir, n)
         pro.brand_fx(opts, plan)
         words, fx = plan.words, plan.fx
+        if track:
+            fx.track = [(t2, x) for t, x in track if (t2 := editing.remap_time(t, plan.keep)) is not None]
+        if layout == "split":
+            fx.split_video = media.media_path(opts.split_video)
         if opts.caption_script == "roman":
             words = captions.romanize_words(words)
         ass = None
@@ -104,6 +106,26 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         store.update(job, progress=70 + int(30 * (n + 1) / len(job.clips)), message=f"Rendered clip {n + 1}")
 
     return store.update(job, status=JobStatus.done, progress=100, message="Done")
+
+
+def _framing(job: Job, opts, clip: ClipOut) -> tuple[str, float, list]:
+    """(renderer layout, crop x, tracking samples) for one clip."""
+    src = _source_path(job)
+    if clip.crop_x is not None:  # manual reframe from the review step
+        return ("split" if opts.layout == "split" else "crop"), clip.crop_x, []
+    if opts.layout in ("track", "motion"):
+        pts = face_tracker.track(src, clip.start, clip.end, mode="face" if opts.layout == "track" else "motion")
+        if pts:
+            return "crop", pts[0][1], pts
+        found, x = face_tracker.choose_layout(src, clip.start, clip.end)
+        return found, x, []
+    if opts.layout == "split":
+        _, x = face_tracker.choose_layout(src, clip.start, clip.end)
+        return "split", x, []
+    if opts.layout in ("auto", "crop"):
+        found, x = face_tracker.choose_layout(src, clip.start, clip.end)
+        return ((found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)) + ([],)
+    return opts.layout, 0.5, []
 
 
 MUSIC_EXTS = {".mp3", ".m4a", ".wav", ".aac", ".ogg"}

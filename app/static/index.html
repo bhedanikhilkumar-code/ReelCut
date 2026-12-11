@@ -321,6 +321,7 @@
   .pro-body textarea { width:100%; resize:vertical; min-height:58px; font:inherit; font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
 
   .trim-lbl { margin-top:10px; }
+  .reframe { margin-top:10px; } .reframe input[type=range] { width:100%; }
   .words { line-height:1.9; font-size:13.5px; }
   .wd { border:0; background:none; padding:1px 3px; border-radius:5px; font:inherit; color:var(--text); cursor:pointer; }
   .wd:hover { background:var(--soft2); }
@@ -491,7 +492,7 @@
         </div>
         <div class="grid">
           <div class="field"><label for="layout" data-i18n="framing">Framing</label>
-            <select id="layout"><option value="auto" data-i18n="frAuto">Auto – follow the speaker's face</option><option value="card" data-i18n="frCard">Blurred background card</option><option value="crop" data-i18n="frCrop">Centre crop</option></select></div>
+            <select id="layout"><option value="auto" data-i18n="frAuto">Auto – follow the speaker's face</option><option value="card" data-i18n="frCard">Blurred background card</option><option value="crop" data-i18n="frCrop">Centre crop</option><option value="track" data-i18n="frTrack">Follow the speaker as they move</option><option value="motion" data-i18n="frMotion">Follow the action (movement)</option><option value="split" data-i18n="frSplit">Split screen: speaker on top</option></select></div>
           <div class="field"><span class="lbl" data-i18n="length">Clip length (seconds)</span>
             <div style="display:flex;gap:8px;align-items:center">
               <input id="min_len" type="number" min="5" max="120" aria-label="Shortest clip in seconds" />
@@ -704,6 +705,7 @@ const PRO_SPEC = [
     { key:"sfx", type:"toggle", def:false, hint:"sfxS" },
     { key:"progress_bar", type:"toggle", def:false, hint:"progress_barS" },
     { key:"transition", type:"select", def:"none", opts:[["none", "trNone"], ["fade", "trFade"]] },
+    { key:"split_video", type:"file", def:"", upload:"/media", accept:".mp4,.mov,.webm", hint:"split_videoS" },
     { key:"media_overlays", type:"media", def:"", ph:"moPh", hint:"moS", wide:true, rows:2 },
     { key:"text_overlays", type:"overlays", def:"", ph:"ovPh", hint:"ovS", wide:true, rows:2 },
   ]},
@@ -1037,6 +1039,12 @@ Object.assign(UI, {
   custom_emojis: ["Your own emoji pictures", "आपकी अपनी इमोजी तस्वीरें", "તમારી પોતાની ઇમોજી તસવીરો"],
   cePh: ["money=coin.png, love=heart.gif", "money=coin.png, love=heart.gif", "money=coin.png, love=heart.gif"],
   ceS: ["word=picture: the picture pops up when the word is said", "शब्द=तस्वीर: शब्द बोलते ही तस्वीर दिखती है", "શબ્દ=તસવીર: શબ્દ બોલાય ત્યારે તસવીર દેખાય"],
+  frTrack: ["Follow the speaker as they move", "बोलने वाले के साथ फ़्रेम चले", "બોલનાર સાથે ફ્રેમ ચાલે"],
+  frMotion: ["Follow the action (movement)", "हलचल के साथ फ़्रेम चले", "હલનચલન સાથે ફ્રેમ ચાલે"],
+  frSplit: ["Split screen: speaker on top", "स्प्लिट स्क्रीन: ऊपर बोलने वाला", "સ્પ્લિટ સ્ક્રીન: ઉપર બોલનાર"],
+  split_video: ["Video under the speaker", "बोलने वाले के नीचे वीडियो", "બોલનારની નીચે વીડિયો"],
+  split_videoS: ["For split screen: gameplay or any loop. Empty shows the full frame.", "स्प्लिट स्क्रीन के लिए: गेमप्ले या कोई लूप। ख़ाली रखें तो पूरा फ़्रेम।", "સ્પ્લિટ સ્ક્રીન માટે: ગેમપ્લે અથવા કોઈ લૂપ. ખાલી રાખો તો આખી ફ્રેમ."],
+  reframe: ["Framing (left to right)", "फ़्रेमिंग (बाएँ से दाएँ)", "ફ્રેમિંગ (ડાબેથી જમણે)"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1285,11 +1293,15 @@ function showReview(job) {
         </div>
         <label class="lbl" style="margin-top:10px">Title</label><input data-k="title" value="${esc(c.title || "")}" />
         <p class="quote">“${esc(c.text)}”</p>
+        <div class="reframe"><label class="lbl" for="cx${i}">${esc(t("reframe"))} <span class="muted" data-cxo>${c.crop_x == null ? esc(t("auto")) : Math.round(c.crop_x * 100) + "%"}</span></label>
+          <input id="cx${i}" type="range" min="0" max="100" value="${c.crop_x == null ? 50 : Math.round(c.crop_x * 100)}" data-cx="${c.crop_x == null ? "" : "1"}" /></div>
         <p class="lbl trim-lbl">${esc(t("trimHint"))}</p><div class="words" data-words></div>
       </div>
     </div>`).join("");
   $("reviewList").querySelectorAll(".rv").forEach((row) => {
     row.querySelector(".use").onchange = (e) => row.classList.toggle("off", !e.target.checked);
+    const cx = row.querySelector("[data-cx]");
+    cx.oninput = () => { cx.dataset.cx = "1"; row.querySelector("[data-cxo]").textContent = cx.value + "%"; };
     row.querySelectorAll("[data-k=start],[data-k=end]").forEach((inp) => inp.oninput = () => {
       const s = parseTime(row.querySelector("[data-k=start]").value), en = parseTime(row.querySelector("[data-k=end]").value);
       row.querySelector("[data-len]").textContent = isFinite(en - s) ? `${(en - s).toFixed(0)}s` : "?";
@@ -1326,7 +1338,8 @@ $("renderBtn").onclick = async () => {
     if (!row.querySelector(".use").checked) continue;
     const start = parseTime(row.querySelector("[data-k=start]").value), end = parseTime(row.querySelector("[data-k=end]").value);
     if (!(end > start)) { toast("Each clip needs an end after its start", "bad"); return; }
-    clips.push({ start, end, title: row.querySelector("[data-k=title]").value, cuts: rowCuts(row) });
+    clips.push({ start, end, title: row.querySelector("[data-k=title]").value, cuts: rowCuts(row),
+      crop_x: row.querySelector("[data-cx]").dataset.cx ? Number(row.querySelector("[data-cx]").value) / 100 : null });
   }
   if (!clips.length) { toast("Pick at least one clip", "bad"); return; }
   try { await api(`/jobs/${jobId}/render`, json({ clips })); hide("review"); show("progress"); show("spin"); poll(); }

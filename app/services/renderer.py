@@ -64,6 +64,7 @@ class Fx:
     bleeps: list[tuple[float, float]] = field(default_factory=list)  # output ranges to bleep
     clean_audio: bool = False
     sfx: list[tuple[Path, float]] = field(default_factory=list)  # (sound file, output t)
+    split_video: Path | None = None  # gameplay / background video for the bottom of the split layout
     fontsdir: Path | None = None
 
     def duration(self, start: float, end: float) -> float:
@@ -113,6 +114,7 @@ def build_filter(
     src: str = "[0:v]",
     size: tuple[int, int] | None = None,
     fx: Fx | None = None,
+    bottom: str | None = None,
 ) -> str:
     w, h = size or output_size(aspect)
     fx = fx or Fx()
@@ -132,13 +134,16 @@ def build_filter(
         )
     elif layout == "split":
         half = h // 2 // 2 * 2
+        lower = (f"{bottom}scale={w}:{h - half}:force_original_aspect_ratio=increase,crop={w}:{h - half}[b1];"
+                 if bottom else
+                 f"[bot]scale={w}:{h - half}:force_original_aspect_ratio=decrease,"
+                 f"pad={w}:{h - half}:(ow-iw)/2:(oh-ih)/2:color=black[b1];")
         graph = (
-            f"{src}split=2[top][bot];"
+            (f"{src}null[top];" if bottom else f"{src}split=2[top][bot];") +
             f"[top]scale={w}:{half}:force_original_aspect_ratio=increase,"
             f"crop={w}:{half}:x='max(0,min(iw-{w},iw*({xexpr})-{w}/2))':y='(ih-{half})/2'[t1];"
-            f"[bot]scale={w}:{h - half}:force_original_aspect_ratio=decrease,"
-            f"pad={w}:{h - half}:(ow-iw)/2:(oh-ih)/2:color=black[b1];"
-            f"[t1][b1]vstack=inputs=2,setsar=1"
+            + lower +
+            f"[t1][b1]vstack=inputs=2:shortest=1,setsar=1"
         )
     else:
         raise ValueError(f"Unknown layout {layout}")
@@ -212,7 +217,12 @@ def build_command(
         music_label = f"[{n_in}:a]"
         n_in += 1
 
-    vgraph = build_filter(subtitles, aspect, layout, crop_x, src=vsrc, size=size, fx=fx)
+    bottom = None
+    if layout == "split" and fx.split_video is not None:
+        inputs += ["-stream_loop", "-1", "-i", str(fx.split_video)]
+        bottom = f"[{n_in}:v]"
+        n_in += 1
+    vgraph = build_filter(subtitles, aspect, layout, crop_x, src=vsrc, size=size, fx=fx, bottom=bottom)
     if fx.overlays or fx.progress_bar or fx.fade:
         vgraph = vgraph[: -len("[v]")] + "[base]"
         cur = "[base]"

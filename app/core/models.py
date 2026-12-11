@@ -39,7 +39,7 @@ class JobOptions(BaseModel):
     min_len: float = Field(20, ge=5, le=120)
     max_len: float = Field(60, ge=10, le=180)
     aspect: Literal["9:16", "4:5", "1:1", "16:9"] = "9:16"
-    layout: Literal["auto", "card", "crop"] = "auto"
+    layout: Literal["auto", "card", "crop", "split", "track", "motion"] = "auto"
     caption_style: Literal["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single", "none"] = "karaoke"
     caption_position: Literal["bottom", "middle", "top"] = "bottom"
     # "roman" writes Hindi/Gujarati speech in Roman letters (Hinglish style).
@@ -84,6 +84,7 @@ class JobOptions(BaseModel):
     intro_media: str | None = None  # a video from the media library played before the clip
     outro_media: str | None = None
     media_overlays: list[MediaOverlay] = []
+    split_video: str | None = None  # library video under the speaker in the split layout
 
     @model_validator(mode="after")
     def _check_lengths(self):
@@ -111,6 +112,7 @@ class ClipSpan(BaseModel):
     end: float = Field(gt=0)
     title: str | None = None
     cuts: list[tuple[float, float]] = []  # source-time ranges removed by text-based trimming
+    crop_x: float | None = Field(None, ge=0, le=1)  # manual framing: 0 = left edge, 1 = right edge
 
 
 class RenderRequest(BaseModel):
@@ -139,6 +141,7 @@ class ClipOut(BaseModel):
     text: str
     title: str | None = None
     cuts: list[tuple[float, float]] = []
+    crop_x: float | None = None
     description: str | None = None
     hashtags: list[str] = []
     layout: str | None = None

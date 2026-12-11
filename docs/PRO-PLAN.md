@@ -70,10 +70,10 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | C10 | Upload own media overlays (image, GIF, video) | Edit & Audio | `renderer` overlay enable= | S4 | `overlays`=[] | – | cmd | [x] |
 | B8 | Custom emojis (word → your image) | Captions | `emoji` → overlays | S4 | `custom_emojis`={} | – | cmd | [x] |
 | C11 | Sound effects (generated whoosh/pop/ding pack) | Edit & Audio | `services/sfx` lavfi | S6 | `sfx`=False | FFmpeg | files | [x] |
-| C12 | Split-screen / screenshare / gameplay layout (your own gameplay or background video under the speaker) | Settings framing | `renderer` vstack | S2 | `layout` +"split" | – | filter | [ ] |
-| C13 | Custom / manual reframing | Review card slider + Settings | `ClipSpan.crop_x` | S2 | per clip | – | api | [ ] |
-| C14 | Active-speaker / face tracking over time | Settings framing | `face_tracker.track` piecewise x | S2 | `layout` +"track" | OpenCV | expr | [ ] |
-| C15 | Moving-object tracking (motion centroid) | Settings framing | `face_tracker.motion_track` | S2 | `layout` +"motion" | OpenCV | expr | [ ] |
+| C12 | Split-screen / screenshare / gameplay layout (your own gameplay or background video under the speaker) | Settings framing | `renderer` vstack | S2 | `layout` +"split" | – | filter | [x] |
+| C13 | Custom / manual reframing | Review card slider + Settings | `ClipSpan.crop_x` | S2 | per clip | – | api | [x] |
+| C14 | Active-speaker / face tracking over time | Settings framing | `face_tracker.track` piecewise x | S2 | `layout` +"track" | OpenCV | expr | [x] |
+| C15 | Moving-object tracking (motion centroid) | Settings framing | `face_tracker.motion_track` | S2 | `layout` +"motion" | OpenCV | expr | [x] (OpenCV motion centroid; no YOLO object classes) |
 | A2 | Virality score per clip (with Hook 40 % / Pacing 35 % / Engagement 25 % breakdown, High/Medium/Low) | Results + review badge | `selector.virality` 0-100 | analyse | – | – | score | [ ] |
 | A3 | Re-run clipping with a new prompt | Results "Find again" | `POST /jobs/{id}/reselect` | analyse | – | – | api | [ ] |
 | A4 | Prompt-to-clip (topic search) + Clip Type templates | Clipping | `ai_picker` prompt / keyword boost | analyse | `clip_prompt`=None | LLM optional | pick | [ ] |
