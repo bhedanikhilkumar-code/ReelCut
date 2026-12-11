@@ -64,7 +64,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         job.clips = clips
 
     store.update(job, status=JobStatus.rendering, progress=70, message="Rendering clips")
-    w, h = renderer.output_size(opts.aspect)
+    w, h = renderer.output_size(opts.aspect, opts.resolution)
     out_dir = d / "clips"
     out_dir.mkdir(exist_ok=True)
     music = music_path(opts.music) if opts.music else None
@@ -75,6 +75,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         if opts.layout in ("auto", "crop"):
             found, x = face_tracker.choose_layout(_source_path(job), clip.start, clip.end)
             layout, crop_x = (found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)
+        fx = renderer.Fx(resolution=opts.resolution, fps=opts.fps)
         words = captions.clip_words(transcript, clip.start, clip.end)
         if opts.caption_script == "roman":
             words = captions.romanize_words(words)
@@ -88,7 +89,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         captions.write_srt(words, out_dir / f"clip_{n}.srt")
         renderer.render_clip(_source_path(job), out_dir / f"clip_{n}.mp4", clip.start, clip.end, ass,
                              aspect=opts.aspect, layout=layout, crop_x=crop_x,
-                             music=music, music_volume=opts.music_volume)
+                             music=music, music_volume=opts.music_volume, fx=fx)
         clip.layout = layout
         clip.video_url = f"/jobs/{job.id}/clips/{n}/video"
         clip.srt_url = f"/jobs/{job.id}/clips/{n}/srt"

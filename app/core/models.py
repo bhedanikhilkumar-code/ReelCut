@@ -23,7 +23,7 @@ class JobOptions(BaseModel):
     clips: int = Field(3, ge=1, le=10)
     min_len: float = Field(20, ge=5, le=120)
     max_len: float = Field(60, ge=10, le=180)
-    aspect: Literal["9:16", "4:5", "1:1"] = "9:16"
+    aspect: Literal["9:16", "4:5", "1:1", "16:9"] = "9:16"
     layout: Literal["auto", "card", "crop"] = "auto"
     caption_style: Literal["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single", "none"] = "karaoke"
     caption_position: Literal["bottom", "middle", "top"] = "bottom"
@@ -34,6 +34,10 @@ class JobOptions(BaseModel):
     review: bool = False  # stop after picking so the user can approve/edit clips
     music: str | None = Field(None, description="name of a track uploaded via POST /music")
     music_volume: float = Field(0.12, ge=0.0, le=1.0)
+
+    # ---- Pro (free) features; every one defaults to off / unchanged output ----
+    resolution: Literal[1080, 1440, 2160] = 1080
+    fps: Literal[0, 24, 25, 30, 50, 60] = 0  # 0 = same as the source
 
     @model_validator(mode="after")
     def _check_lengths(self):
