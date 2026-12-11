@@ -107,9 +107,9 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | F2 | TikTok posting (Content Posting API) | Publish + accounts | `services/social.tiktok` | after | env token | httpx | mocked | [x] (TikTok Content Posting API; unaudited apps post privately) |
 | F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [x] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky; Pinterest not done) |
 | F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [~] (any number of named accounts for the six new platforms; YouTube and Instagram still one each) |
-| F5 | Post analytics (YouTube stats) | Results | `publisher.stats` | – | – | google | mocked | [ ] |
-| F6 | Trend analysis (YouTube most popular) | Clipping | `publisher.trending` | – | – | google | mocked | [ ] |
-| E4 | Save to Google Drive | Export | `services/drive` | after | OAuth drive.file | google | mocked | [ ] |
+| F5 | Post analytics (YouTube stats) | Results | `publisher.stats` | – | – | google | mocked | [x] (YouTube views, likes, comments; Instagram insights not done) |
+| F6 | Trend analysis (YouTube most popular) | Clipping | `publisher.trending` | – | – | google | mocked | [x] (YouTube most-popular chart per region) |
+| E4 | Save to Google Drive | Export | `services/drive` | after | OAuth drive.file | google | mocked | [x] |
 
 ## Phase 3 – GPU / heavy models (optional plugins only)
 

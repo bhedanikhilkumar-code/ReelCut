@@ -18,6 +18,8 @@ from typing import Literal
 from app.core.config import settings
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+# Asked for on new connections: read stats/trends and save clips to Google Drive (Pro, free).
+EXTRA_SCOPES = ["https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/drive.file"]
 Privacy = Literal["private", "unlisted", "public"]
 
 
@@ -43,7 +45,7 @@ def authorize(client_secrets: Path, port: int = 0) -> Path:
     """Run the browser OAuth flow once and save the refresh token."""
     from google_auth_oauthlib.flow import InstalledAppFlow
 
-    flow = InstalledAppFlow.from_client_secrets_file(str(client_secrets), SCOPES)
+    flow = InstalledAppFlow.from_client_secrets_file(str(client_secrets), SCOPES + EXTRA_SCOPES)
     creds = flow.run_local_server(port=port, open_browser=True)
     token_path().parent.mkdir(parents=True, exist_ok=True)
     token_path().write_text(creds.to_json(), encoding="utf-8")
@@ -86,7 +88,7 @@ def _flow(redirect_uri: str):
     from google_auth_oauthlib.flow import Flow
 
     os.environ.setdefault("OAUTHLIB_INSECURE_TRANSPORT", "1")  # callback is plain http on localhost
-    return Flow.from_client_secrets_file(str(client_path()), SCOPES, redirect_uri=redirect_uri)
+    return Flow.from_client_secrets_file(str(client_path()), SCOPES + EXTRA_SCOPES, redirect_uri=redirect_uri)
 
 
 def start_auth(redirect_uri: str) -> str:
@@ -113,6 +115,72 @@ def finish_auth(state: str, code: str) -> None:
 
 def disconnect() -> None:
     token_path().unlink(missing_ok=True)
+
+
+def granted_scopes() -> set[str]:
+    import json as _json
+
+    try:
+        data = _json.loads(token_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    sc = data.get("scopes") or data.get("scope") or SCOPES
+    return set(sc.split() if isinstance(sc, str) else sc)
+
+
+def credentials(need: str | None = None):
+    """Saved Google credentials, refreshed. ``need`` is a scope the call requires."""
+    if not is_authorized():
+        raise PublishError("YouTube is not connected yet")
+    if need and need not in granted_scopes():
+        raise PublishError("Reconnect YouTube once to allow stats, trends and Google Drive (Disconnect, then Connect)")
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    creds = Credentials.from_authorized_user_file(str(token_path()), sorted(granted_scopes()))
+    if not creds.valid and creds.refresh_token:
+        creds.refresh(Request())
+        token_path().write_text(creds.to_json(), encoding="utf-8")
+    return creds
+
+
+def video_stats(urls: list[str]) -> dict[str, dict]:
+    """Views, likes and comments for published Shorts (by URL)."""
+    from googleapiclient.discovery import build
+
+    ids = {u.rsplit("/", 1)[-1].split("=")[-1]: u for u in urls if u}
+    if not ids:
+        return {}
+    yt = build("youtube", "v3", credentials=credentials(EXTRA_SCOPES[0]), cache_discovery=False)
+    res = yt.videos().list(part="statistics", id=",".join(ids)).execute()
+    return {ids[i["id"]]: {k: int(v) for k, v in i.get("statistics", {}).items() if v.isdigit()}
+            for i in res.get("items", []) if i["id"] in ids}
+
+
+def trending(region: str = "IN", limit: int = 15) -> list[dict]:
+    """What is popular on YouTube right now in a region (title, channel, views, tags)."""
+    from googleapiclient.discovery import build
+
+    yt = build("youtube", "v3", credentials=credentials(EXTRA_SCOPES[0]), cache_discovery=False)
+    res = yt.videos().list(part="snippet,statistics", chart="mostPopular", regionCode=region, maxResults=limit).execute()
+    return [{"title": i["snippet"]["title"], "channel": i["snippet"]["channelTitle"],
+             "views": int(i.get("statistics", {}).get("viewCount", 0)), "tags": i["snippet"].get("tags", [])[:6],
+             "url": f"https://www.youtube.com/watch?v={i['id']}"} for i in res.get("items", [])]
+
+
+def drive_upload(path: Path, name: str, folder: str = "ReelCut") -> str:
+    """Upload a file to Google Drive (inside a ReelCut folder) and return its link."""
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+
+    drive = build("drive", "v3", credentials=credentials(EXTRA_SCOPES[1]), cache_discovery=False)
+    q = f"name='{folder}' and mimeType='application/vnd.google-apps.folder' and trashed=false"
+    found = drive.files().list(q=q, fields="files(id)").execute().get("files", [])
+    fid = found[0]["id"] if found else drive.files().create(
+        body={"name": folder, "mimeType": "application/vnd.google-apps.folder"}, fields="id").execute()["id"]
+    f = drive.files().create(body={"name": name, "parents": [fid]}, media_body=MediaFileUpload(str(path), resumable=True),
+                             fields="id,webViewLink").execute()
+    return f.get("webViewLink") or f"https://drive.google.com/file/d/{f['id']}/view"
 
 
 def _service():

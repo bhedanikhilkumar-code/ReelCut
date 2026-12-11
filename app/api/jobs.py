@@ -227,6 +227,39 @@ def share_clip(job_id: str, n: int, request: Request) -> Job:
     return store.update(job)
 
 
+@router.get("/{job_id}/stats")
+def job_stats(job_id: str) -> dict:
+    """Views, likes and comments of this job's clips that are on YouTube."""
+    job = _get(job_id)
+    try:
+        stats = publisher.video_stats([c.youtube_url for c in job.clips if c.youtube_url])
+    except publisher.PublishError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    return {str(c.index): stats.get(c.youtube_url) for c in job.clips if c.youtube_url}
+
+
+@router.post("/{job_id}/clips/{n}/drive", response_model=Job)
+def save_to_drive(job_id: str, n: int) -> Job:
+    """Save one clip to Google Drive (folder ReelCut)."""
+    job = _get(job_id)
+    path = _clip_file(job_id, n, "mp4")
+    try:
+        link = publisher.drive_upload(path, f"{(job.clips[n].title or 'clip')[:80]}.mp4")
+    except publisher.PublishError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    job.clips[n].social_urls = {**(job.clips[n].social_urls or {}), "drive": link}
+    return store.update(job)
+
+
+@router.get("/trends/youtube")
+def youtube_trends(region: str = "IN") -> list[dict]:
+    """Popular YouTube videos in a region, for clip ideas."""
+    try:
+        return publisher.trending(region.upper()[:2])
+    except publisher.PublishError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
 @router.post("/{job_id}/clips/{n}/publish", response_model=Job)
 def publish_clip(job_id: str, n: int, body: PublishRequest) -> Job:
     """Upload one rendered clip to the connected YouTube channel as a Short."""
