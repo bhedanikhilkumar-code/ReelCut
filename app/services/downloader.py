@@ -28,10 +28,21 @@ def is_youtube_url(url: str) -> bool:
     return bool(YOUTUBE_RE.match(url.strip()))
 
 
+SUPPORTED_SITES = ("YouTube", "Vimeo", "Twitch", "Kick", "Loom", "Rumble", "Dailymotion", "Wistia", "Vidyard",
+                   "Streamable", "Facebook", "Instagram", "X", "TikTok", "Google Drive (public)", "Dropbox (public)",
+                   "direct .mp4 links")
+URL_RE = re.compile(r"^https?://[^\s/$.?#][^\s]*$", re.I)
+
+
+def is_supported_url(url: str) -> bool:
+    """Any public http(s) link; yt-dlp knows 1,800+ sites and falls back to direct media links."""
+    return bool(URL_RE.match(url.strip()))
+
+
 def download_video(url: str, out_dir: Path, max_height: int = 1080) -> DownloadResult:
     """Download the best mp4 up to ``max_height`` into ``out_dir/source.mp4``."""
-    if not is_youtube_url(url):
-        raise DownloadError(f"Not a valid YouTube URL: {url}")
+    if not is_supported_url(url):
+        raise DownloadError(f"Not a web link: {url}")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     opts = {

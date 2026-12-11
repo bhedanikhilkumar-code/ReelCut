@@ -78,11 +78,11 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | A3 | Re-run clipping with a new prompt | Results "Find again" | `POST /jobs/{id}/reselect` | analyse | – | – | api | [x] |
 | A4 | Prompt-to-clip (topic search) + Clip Type templates | Clipping | `ai_picker` prompt / keyword boost | analyse | `clip_prompt`=None | LLM optional | pick | [x] |
 | A5 | Clipping by sound peaks / emotion (laughter, loudness) | Clipping | `selector` signal | analyse | `clip_signal`="speech" | numpy | pick | [~] (loudness and laughter/emotion signals; no visual object or genre models) |
-| A6 | Title / description / hashtags + per-platform post rewrite | Results "Copy for…" | `metadata.platform_posts` | after | `platform_posts`=False | LLM optional | posts | [ ] |
-| C16 | Thumbnail generator | Export + result card | `services/thumbnail` | after | `thumbnail`=False | OpenCV, FFmpeg | jpg | [ ] |
-| H1 | 99 transcription languages | Languages | `transcriber` any Whisper code | analyse | `language` any code | – | validate | [ ] |
-| A7 | Import from Vimeo, Twitch, Kick, Loom, Rumble, Dailymotion, Wistia, Vidyard, Streamable, Drive/Dropbox public and direct links; 3-4 h sources | Video box | `downloader` any yt-dlp URL | ingest | – | yt-dlp | url | [ ] |
-| B9/H2 | Caption translation | Languages | `services/translate` (LLM; NLLB optional) | S5 | `translate_to`=None | LLM / extra | ass | [ ] |
+| A6 | Title / description / hashtags + per-platform post rewrite | Results "Copy for…" | `metadata.platform_posts` | after | `platform_posts`=False | LLM optional | posts | [x] |
+| C16 | Thumbnail generator | Export + result card | `services/thumbnail` | after | `thumbnail`=False | OpenCV, FFmpeg | jpg | [x] |
+| H1 | 99 transcription languages | Languages | `transcriber` any Whisper code | analyse | `language` any code | – | validate | [x] |
+| A7 | Import from Vimeo, Twitch, Kick, Loom, Rumble, Dailymotion, Wistia, Vidyard, Streamable, Drive/Dropbox public and direct links; 3-4 h sources | Video box | `downloader` any yt-dlp URL | ingest | – | yt-dlp | url | [x] |
+| B9/H2 | Caption translation | Languages | `services/translate` (LLM; NLLB optional) | S5 | `translate_to`=None | LLM / extra | ass | [x] |
 | E2 | Bulk export (ZIP of clips, SRT, thumbnails) | Results "Download all" | `GET /jobs/{id}/zip` | after | – | zipfile | api | [ ] |
 | E3 | Export EDL / FCPXML (Premiere, DaVinci, FCP) | Export + results | `services/exporters` | after | – | – | xml | [ ] |
 | D5 | Rename clips and projects; collections | Results / Recent | `PATCH /jobs/{id}` | – | – | – | api | [ ] |

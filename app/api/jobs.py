@@ -13,7 +13,7 @@ from app.core import store
 from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest, ReselectRequest
 from app.core.config import settings
 from app.services import downloader, instagram, publisher
-from app.services.downloader import is_youtube_url
+from app.services.downloader import is_supported_url
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 ALLOWED_UPLOADS = {".mp4", ".mov", ".mkv", ".webm"}
@@ -34,8 +34,8 @@ def list_jobs(limit: int = 10) -> list[Job]:
 
 @router.post("", response_model=Job, status_code=202)
 def create_job(body: JobCreate, tasks: BackgroundTasks) -> Job:
-    if not is_youtube_url(body.url):
-        raise HTTPException(422, "Please send a valid YouTube link")
+    if not is_supported_url(body.url):
+        raise HTTPException(422, "Please send a video link (YouTube, Vimeo, Twitch, Loom, a direct .mp4 ...)")
     job = store.create(body.url, JobOptions(**body.model_dump(exclude={"url"})))
     tasks.add_task(pipeline.run, job)
     return job
@@ -147,6 +147,11 @@ def clip_video(job_id: str, n: int) -> FileResponse:
 @router.get("/{job_id}/clips/{n}/srt")
 def clip_srt(job_id: str, n: int) -> FileResponse:
     return FileResponse(_clip_file(job_id, n, "srt"), media_type="application/x-subrip", filename=f"reelcut_{job_id}_{n}.srt")
+
+
+@router.get("/{job_id}/clips/{n}/thumb")
+def clip_thumb(job_id: str, n: int) -> FileResponse:
+    return FileResponse(_clip_file(job_id, n, "jpg"), media_type="image/jpeg", filename=f"reelcut_{job_id}_{n}.jpg")
 
 
 @router.post("/{job_id}/clips/{n}/publish", response_model=Job)

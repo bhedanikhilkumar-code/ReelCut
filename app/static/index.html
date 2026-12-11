@@ -742,17 +742,29 @@ const PRO_SPEC = [
   { id:"export", icon:"export", items:[
     { key:"resolution", type:"select", def:1080, num:true, opts:[[1080, "res1080"], [1440, "res1440"], [2160, "res2160"]] },
     { key:"fps", type:"select", def:0, num:true, opts:[[0, "fpsSrc"], [30, "fps30"], [60, "fps60"]] },
+    { key:"thumbnail", type:"toggle", def:false, hint:"thumbnailS" },
+    { key:"platform_posts", type:"toggle", def:false, hint:"platform_postsS" },
   ]},
   { id:"publish", icon:"publish", items:[] },
   { id:"integrations", icon:"plug", items:[] },
-  { id:"languages", icon:"globe", items:[] },
+  { id:"languages", icon:"globe", items:[
+    { key:"language", type:"select", def:"auto", optsFn:() => langOpts(["auto", "langAuto"]), hint:"languageS" },
+    { key:"translate_to", type:"select", def:"", optsFn:() => langOpts(["", "trOff"]), hint:"translate_toS" },
+  ]},
 ];
+const WHISPER_LANGS = "en zh de es ru ko fr ja pt tr pl ca nl ar sv it id hi fi vi he uk el ms cs ro da hu ta no th ur hr bg lt la mi ml cy sk te fa lv bn sr az sl kn et mk br eu is hy ne mn bs kk sq sw gl mr pa si km sn yo so af oc ka be tg sd gu am yi lo uz fo ht ps tk nn mt sa lb my bo tl mg as tt haw ln ha ba jw su yue".split(" ");
+function langOpts(first) {
+  let dn = null; try { dn = new Intl.DisplayNames([uiLang], { type: "language" }); } catch {}
+  const name = (c) => { try { return (dn && dn.of(c === "jw" ? "jv" : c)) || c; } catch { return c; } };
+  return [first, ...WHISPER_LANGS.map((c) => [c, name(c), true]).sort((a, b) => a[1].localeCompare(b[1]))];
+}
 const PRO_ITEMS = () => PRO_SPEC.flatMap((g) => g.items);
 function proDefaults() { const d = {}; for (const it of PRO_ITEMS()) if (it.key) d[it.key] = it.def; return d; }
 function proIsOn(it) { const v = S[it.key]; return Array.isArray(v) ? v.length > 0 : (it.type === "select" ? v !== it.def : Boolean(v) && v !== it.def); }
 function proOptions(o) {
   for (const it of PRO_ITEMS()) {
     if (!it.key) continue;
+    if (it.type === "select" && o[it.key] === "") o[it.key] = null;
     if (it.type === "list") o[it.key] = String(S[it.key] || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
     if (it.type === "media") o[it.key] = String(S[it.key] || "").split("\n").map(parseMedia).filter(Boolean);
     if (it.type === "overlays") o[it.key] = String(S[it.key] || "").split("\n").map(parseOverlay).filter(Boolean);
@@ -816,7 +828,7 @@ function proField(it) {
   if (it.type === "toggle")
     return `<label class="toggle${it.wide ? " wide" : ""}"><input id="${id}" type="checkbox" data-pro="${it.key}" /><span><span>${esc(lab)}</span>${hint ? `<small>${esc(hint)}</small>` : ""}</span></label>`;
   let ctl = "";
-  if (it.type === "select") ctl = `<select id="${id}" data-pro="${it.key}">${it.opts.map(([v, k]) => `<option value="${esc(v)}">${esc(t(k))}</option>`).join("")}</select>`;
+  if (it.type === "select") ctl = `<select id="${id}" data-pro="${it.key}">${(it.optsFn ? it.optsFn() : it.opts).map(([v, k, raw]) => `<option value="${esc(v)}">${esc(raw ? k : t(k))}</option>`).join("")}</select>`;
   else if (it.type === "color") ctl = `<div class="color-row"><input id="${id}" type="color" data-pro="${it.key}" /><button class="btn sm" type="button" data-clear="${it.key}">${esc(t("auto"))}</button></div>`;
   else if (it.type === "number") ctl = `<input id="${id}" type="number" min="${it.min}" max="${it.max}" step="${it.step || 1}" data-pro="${it.key}" />`;
   else if (it.type === "file") ctl = `<div class="file-row"><select id="${id}" data-pro="${it.key}"><option value="">${esc(t("none"))}</option></select><button class="btn sm" type="button" data-upload="${it.key}" aria-label="${esc(t("addFile"))}">${svg('<path d="M12 5v14M5 12h14"/>', 15)}</button><input type="file" class="hidden" accept="${it.accept}" data-file="${it.key}" /></div>`;
@@ -923,7 +935,7 @@ const UI = {
   bannerS: ["One-time setup with a step-by-step guide.", "एक बार का सेटअप, स्टेप बाय स्टेप गाइड के साथ।", "એક જ વારનું સેટઅપ, સ્ટેપ બાય સ્ટેપ ગાઇડ સાથે."],
   setUp: ["Set up", "सेट करें", "સેટ કરો"],
   video: ["Video", "वीडियो", "વીડિયો"],
-  urlPh: ["Paste a YouTube video or playlist link", "YouTube वीडियो या playlist लिंक डालें", "YouTube વીડિયો અથવા playlist લિંક નાખો"],
+  urlPh: ["Paste a video link: YouTube, Vimeo, Twitch, Loom, a playlist…", "वीडियो लिंक डालें: YouTube, Vimeo, Twitch, Loom, playlist…", "વીડિયો લિંક નાખો: YouTube, Vimeo, Twitch, Loom, playlist…"],
   paste: ["Paste", "Paste", "Paste"],
   orDrop: ["or drop a video file here ·", "या वीडियो फ़ाइल यहाँ छोड़ें ·", "અથવા વીડિયો ફાઇલ અહીં મૂકો ·"],
   browse: ["browse files", "फ़ाइल चुनें", "ફાઇલ પસંદ કરો"],
@@ -1105,6 +1117,17 @@ Object.assign(UI, {
   findAgainS: ["Describe what you want, or leave it empty for the best moments.", "क्या चाहिए लिखें, या सबसे अच्छे पलों के लिए ख़ाली छोड़ें।", "શું જોઈએ તે લખો, અથવા શ્રેષ્ઠ પળો માટે ખાલી રાખો."],
   vHigh: ["High", "ऊँचा", "ઊંચો"], vMed: ["Medium", "मध्यम", "મધ્યમ"], vLow: ["Low", "कम", "ઓછો"],
   vHook: ["Hook", "हुक", "હૂક"], vPace: ["Pacing", "रफ़्तार", "ઝડપ"], vEng: ["Engagement", "जुड़ाव", "જોડાણ"],
+  language: ["Spoken language (99)", "बोली जाने वाली भाषा (99)", "બોલાતી ભાષા (99)"], langAuto: ["Detect automatically", "अपने-आप पहचानें", "આપમેળે ઓળખો"],
+  languageS: ["Any language Whisper knows. Overrides the choice in Settings.", "Whisper की कोई भी भाषा। Settings वाला चुनाव बदल देता है।", "Whisper ની કોઈપણ ભાષા. Settings ની પસંદગી બદલે છે."],
+  translate_to: ["Translate captions to", "कैप्शन का अनुवाद", "કૅપ્શનનો અનુવાદ"], trOff: ["Don't translate", "अनुवाद नहीं", "અનુવાદ નહીં"],
+  translate_toS: ["Needs the AI model or Argos Translate (see the guide)", "AI मॉडल या Argos Translate चाहिए (गाइड देखें)", "AI મૉડલ અથવા Argos Translate જોઈએ (ગાઇડ જુઓ)"],
+  thumbnail: ["Thumbnail for each clip", "हर क्लिप का थंबनेल", "દરેક ક્લિપનું થંબનેલ"], thumbnailS: ["Best frame with the title on it", "सबसे अच्छा फ़्रेम, ऊपर टाइटल", "શ્રેષ્ઠ ફ્રેમ, ઉપર ટાઇટલ"],
+  platform_posts: ["Posts for every platform", "हर प्लेटफ़ॉर्म के लिए पोस्ट", "દરેક પ્લેટફોર્મ માટે પોસ્ટ"],
+  platform_postsS: ["Captions for YouTube, Instagram, TikTok, LinkedIn and X", "YouTube, Instagram, TikTok, LinkedIn और X के कैप्शन", "YouTube, Instagram, TikTok, LinkedIn અને X ના કૅપ્શન"],
+  thumbDl: ["Thumbnail (.jpg)", "थंबनेल (.jpg)", "થંબનેલ (.jpg)"], copyFor: ["Copy post for…", "पोस्ट कॉपी करें…", "પોસ્ટ કૉપી કરો…"],
+  copiedPost: ["Post copied", "पोस्ट कॉपी हो गई", "પોસ્ટ કૉપી થઈ"],
+  pf_youtube: ["YouTube", "YouTube", "YouTube"], pf_instagram: ["Instagram", "Instagram", "Instagram"], pf_tiktok: ["TikTok", "TikTok", "TikTok"],
+  pf_linkedin: ["LinkedIn", "LinkedIn", "LinkedIn"], pf_x: ["X (Twitter)", "X (Twitter)", "X (Twitter)"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1160,7 +1183,7 @@ function paint() {
 const STYLE_LABEL = { karaoke:"Karaoke", boxed:"Boxed", minimal:"Minimal", hormozi:"Hormozi", beast:"Beast", pop:"Pop", neon:"Neon", single:"Single" };
 function summarize() {
   const st = S.caption_style === "none" ? t("noCaps") : STYLE_LABEL[S.caption_style];
-  const lang = { auto:t("auto"), hi:"हिंदी", gu:"ગુજરાતી", en:"English" }[S.language];
+  const lang = { auto:t("auto"), hi:"हिंदी", gu:"ગુજરાતી", en:"English" }[S.language] || S.language;
   $("moreSummary").textContent = `${st} · ${lang} · ${S.min_len}–${S.max_len}s${S.music ? " · ♫" : ""}`;
 }
 
@@ -1431,8 +1454,14 @@ function showResults(job) {
         ${c.instagram_url ? `<a class="done-link full" href="${esc(c.instagram_url)}" target="_blank" rel="noopener">${t("onIg")}</a>`
           : `<button class="btn sm ig full" type="button" data-ig="${c.index}">${t("pubIg")}</button>`}
         <a class="btn sm ghost full" href="${esc(c.srt_url)}" download>${t("srt")}</a>
+        ${c.thumb_url ? `<a class="btn sm ghost full" href="${esc(c.thumb_url)}" download>${esc(t("thumbDl"))}</a>` : ""}
+        ${c.posts ? `<select class="full post-copy" data-posts="${c.index}" aria-label="${esc(t("copyFor"))}"><option value="">${esc(t("copyFor"))}</option>${["youtube", "instagram", "tiktok", "linkedin", "x"].map((k) => `<option value="${k}">${esc(t("pf_" + k))}</option>`).join("")}</select>` : ""}
       </div>
     </article>`).join("");
+  $("clipGrid").querySelectorAll("[data-posts]").forEach((sel) => sel.onchange = async () => {
+    const txt = (job.clips[sel.dataset.posts].posts || {})[sel.value]; sel.value = ""; if (!txt) return;
+    try { await navigator.clipboard.writeText(txt); toast(t("copiedPost"), "ok"); } catch { toast(txt); }
+  });
   $("clipGrid").querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => copyCaption(job.clips[b.dataset.copy]));
   $("clipGrid").querySelectorAll("[data-yt]").forEach((b) => b.onclick = () => publishYT(b));
   $("clipGrid").querySelectorAll("[data-ig]").forEach((b) => b.onclick = () => publishIG(b));

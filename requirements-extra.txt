@@ -1,0 +1,3 @@
+# Optional extras for ReelCut Pro features. Install with:  pip install -r requirements-extra.txt
+# Each one is used only when installed; without it the feature says what is missing.
+argostranslate>=1.9     # offline caption translation when no AI model is set up

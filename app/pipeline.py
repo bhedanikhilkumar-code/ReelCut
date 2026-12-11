@@ -98,11 +98,13 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
     music = music_path(opts.music) if opts.music else None
     if opts.music and music is None:
         raise FileNotFoundError(f"Music track not found: {opts.music}")
+    warnings: list[str] = []
     for n, clip in enumerate(job.clips):
         layout, crop_x, track = _framing(job, opts, clip)
         words = captions.clip_words(transcript, clip.start, clip.end)
         plan = pro.plan_clip(opts, words, clip.start, clip.end, clip.cuts)
         extra = pro.caption_extras(opts, plan, out_dir, n)
+        warnings += [w for w in plan.warnings if w not in warnings]
         pro.brand_fx(opts, plan)
         words, fx = plan.words, plan.fx
         if track:
@@ -124,12 +126,22 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
                              music=music, music_volume=opts.music_volume, fx=fx)
         if opts.intro_text or opts.outro_text or opts.intro_media or opts.outro_media:
             pro.add_cards(opts, out_dir / f"clip_{n}.mp4", (w, h), fx.fontsdir)
+        if opts.thumbnail:
+            from app.services import thumbnail
+
+            at = clip.start + thumbnail.best_time(_source_path(job), clip.start, clip.end)
+            thumbnail.make_thumbnail(_source_path(job), out_dir / f"clip_{n}.jpg", at, (w, h), _hook(clip.title, opts),
+                                     opts.aspect, layout, crop_x, opts.brand_color)
+            clip.thumb_url = f"/jobs/{job.id}/clips/{n}/thumb"
+        if opts.platform_posts:
+            clip.posts = metadata.platform_posts(clip.title or "", clip.description or "", clip.hashtags,
+                                                 clip.text, transcript.language)
         clip.layout = layout
         clip.video_url = f"/jobs/{job.id}/clips/{n}/video"
         clip.srt_url = f"/jobs/{job.id}/clips/{n}/srt"
         store.update(job, progress=70 + int(30 * (n + 1) / len(job.clips)), message=f"Rendered clip {n + 1}")
 
-    return store.update(job, status=JobStatus.done, progress=100, message="Done")
+    return store.update(job, status=JobStatus.done, progress=100, message="Done" + (f" ({'; '.join(warnings)})" if warnings else ""))
 
 
 def _framing(job: Job, opts, clip: ClipOut) -> tuple[str, float, list]:

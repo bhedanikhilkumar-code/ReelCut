@@ -60,3 +60,40 @@ def generate_meta(text: str, language: str = "hi") -> ClipMeta:
         except (llm.LLMError, KeyError, TypeError):
             pass
     return template_meta(text, language)
+
+
+PLATFORMS = ("youtube", "instagram", "tiktok", "linkedin", "x")
+
+
+def _cut(text: str, n: int) -> str:
+    return text if len(text) <= n else text[: n - 1].rsplit(" ", 1)[0] + "…"
+
+
+def template_posts(title: str, description: str, hashtags: list[str]) -> dict[str, str]:
+    tags = [t for t in hashtags if t.lower() not in ("#shorts", "#reels")]
+    return {
+        "youtube": f"{title}\n\n{description}\n\n{' '.join(['#shorts'] + tags[:4])}",
+        "instagram": f"{title}\n\n{description}\n.\n{' '.join(['#reels'] + tags[:9])}",
+        "tiktok": _cut(f"{title} {' '.join(['#fyp'] + tags[:4])}", 150),
+        "linkedin": f"{title}\n\n{description}\n\nWhat do you think?\n\n{' '.join(tags[:3])}",
+        "x": _cut(f"{title} {' '.join(tags[:2])}", 280),
+    }
+
+
+def platform_posts(title: str, description: str, hashtags: list[str], text: str, language: str = "hi") -> dict[str, str]:
+    """A ready-to-paste post for each platform (LLM rewrite when available, else templates)."""
+    base = template_posts(title, description, hashtags)
+    if llm.is_enabled():
+        try:
+            data = llm.chat_json(
+                "You write social posts for short videos, honest and in the clip's language. Reply with JSON only.",
+                f"Language: {language}. Title: {title}\nClip transcript:\n{text[:2000]}\n\n"
+                'Return {"youtube": "...", "instagram": "...", "tiktok": "<=150 chars", "linkedin": "...", "x": "<=280 chars"}. '
+                "Include fitting hashtags.",
+            )
+            for k in PLATFORMS:
+                if isinstance(data, dict) and str(data.get(k, "")).strip():
+                    base[k] = _cut(str(data[k]).strip(), 280) if k == "x" else str(data[k]).strip()
+        except (llm.LLMError, TypeError):
+            pass
+    return base

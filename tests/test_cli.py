@@ -8,7 +8,7 @@ def test_parser_defaults():
 
 def test_rejects_unknown_source(capsys):
     assert main(["not-a-file-or-link"]) == 2
-    assert "Not a file or YouTube link" in capsys.readouterr().err
+    assert "Not a file or video link" in capsys.readouterr().err
 
 
 def test_playlist_runs_each_video(monkeypatch, tmp_path):

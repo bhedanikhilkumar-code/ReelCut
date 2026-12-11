@@ -11,7 +11,7 @@ from app import pipeline
 from app.core import store
 from app.core.models import JobOptions, JobStatus
 from app.services import publisher
-from app.services.downloader import is_playlist_url, is_youtube_url, list_playlist
+from app.services.downloader import is_playlist_url, is_supported_url, list_playlist
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -75,10 +75,10 @@ def process(args: argparse.Namespace) -> int:
         job = store.create(f"upload:{local.name}", opts)
         with local.open("rb") as fh:
             pipeline.save_upload(job, fh, local.name)
-    elif is_youtube_url(args.source):
+    elif is_supported_url(args.source):
         job = store.create(args.source, opts)
     else:
-        print(f"Not a file or YouTube link: {args.source}", file=sys.stderr)
+        print(f"Not a file or video link: {args.source}", file=sys.stderr)
         return 2
 
     print(f"Job {job.id}: working...")

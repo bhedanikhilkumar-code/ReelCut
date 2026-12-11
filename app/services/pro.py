@@ -16,6 +16,7 @@ class ClipPlan:
     words: list[Word]  # caption words on the output timeline
     duration: float
     fx: renderer.Fx = field(default_factory=renderer.Fx)
+    warnings: list[str] = field(default_factory=list)
 
 
 def plan_clip(opts, words: list[Word], start: float, end: float, manual_cuts=()) -> ClipPlan:
@@ -72,6 +73,13 @@ def caption_extras(opts, plan: ClipPlan, out_dir, n: int) -> dict:
     """Censor, emoji, keyword colours, fonts and text overlays. Returns extra ``build_ass`` kwargs
     and updates ``plan.words`` / ``plan.fx`` in place."""
     kw: dict = {}
+    if getattr(opts, "translate_to", None):
+        from app.services import translate
+
+        try:
+            plan.words = translate.translate_words(plan.words, opts.translate_to)
+        except (translate.TranslateError, Exception) as exc:  # noqa: BLE001 - keep the original captions
+            plan.warnings.append(f"Captions not translated: {exc}")
     if getattr(opts, "censor", False):
         plan.words, plan.fx.bleeps = censor.apply(plan.words, opts.censor_words)
     if getattr(opts, "caption_color", None):

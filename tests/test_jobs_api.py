@@ -30,7 +30,7 @@ def client(tmp_path, monkeypatch):
 
 
 def test_rejects_bad_url(client):
-    assert client.post("/jobs", json={"url": "https://vimeo.com/1"}).status_code == 422
+    assert client.post("/jobs", json={"url": "not a link"}).status_code == 422
 
 
 def test_rejects_bad_upload_type(client):

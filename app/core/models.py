@@ -34,7 +34,7 @@ class MediaOverlay(BaseModel):
 
 
 class JobOptions(BaseModel):
-    language: Literal["hi", "gu", "en", "auto"] = "auto"
+    language: str = "auto"  # "auto" or any Whisper language code (99 languages)
     clips: int = Field(3, ge=1, le=10)
     min_len: float = Field(20, ge=5, le=120)
     max_len: float = Field(60, ge=10, le=180)
@@ -88,6 +88,20 @@ class JobOptions(BaseModel):
     outro_media: str | None = None
     media_overlays: list[MediaOverlay] = []
     split_video: str | None = None  # library video under the speaker in the split layout
+    # export / languages
+    thumbnail: bool = False  # best frame + title as JPG for every clip
+    platform_posts: bool = False  # ready-to-paste posts for YouTube, Instagram, TikTok, LinkedIn, X
+    translate_to: str | None = None  # caption language code (LLM or Argos Translate)
+
+    @model_validator(mode="after")
+    def _check_language(self):
+        from app.services.transcriber import SUPPORTED_LANGUAGES
+
+        if self.language not in SUPPORTED_LANGUAGES:
+            raise ValueError(f"Unknown spoken language '{self.language}'")
+        if self.translate_to and self.translate_to not in SUPPORTED_LANGUAGES - {"auto"}:
+            raise ValueError(f"Unknown caption language '{self.translate_to}'")
+        return self
 
     @model_validator(mode="after")
     def _check_lengths(self):
@@ -152,6 +166,8 @@ class ClipOut(BaseModel):
     cuts: list[tuple[float, float]] = []
     crop_x: float | None = None
     viral: dict | None = None  # {"score", "tier", "hook", "pacing", "engagement"}
+    posts: dict[str, str] | None = None  # per-platform post text
+    thumb_url: str | None = None
     description: str | None = None
     hashtags: list[str] = []
     layout: str | None = None
