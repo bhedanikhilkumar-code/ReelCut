@@ -773,6 +773,7 @@ const PRO_SPEC = [
     { key:"sfx", type:"toggle", def:false, hint:"sfxS" },
     { key:"progress_bar", type:"toggle", def:false, hint:"progress_barS" },
     { key:"transition", type:"select", def:"none", opts:[["none", "trNone"], ["fade", "trFade"]] },
+    { key:"voiceover", type:"toggle", def:false, hint:"voiceoverS" },
     { key:"broll", type:"toggle", def:false, hint:"brollS" },
     { key:"broll_source", type:"select", def:"pexels", opts:[["pexels", "brPexels"], ["ai", "brAi"]] },
     { type:"pexels", wide:true },
@@ -794,6 +795,7 @@ const PRO_SPEC = [
   { id:"export", icon:"export", items:[
     { key:"resolution", type:"select", def:1080, num:true, opts:[[1080, "res1080"], [1440, "res1440"], [2160, "res2160"]] },
     { key:"fps", type:"select", def:0, num:true, opts:[[0, "fpsSrc"], [30, "fps30"], [60, "fps60"]] },
+    { key:"enhance", type:"toggle", def:false, hint:"enhanceS" },
     { key:"thumbnail", type:"toggle", def:false, hint:"thumbnailS" },
     { key:"platform_posts", type:"toggle", def:false, hint:"platform_postsS" },
   ]},
@@ -1303,6 +1305,8 @@ Object.assign(UI, {
   apply: ["Apply", "लागू करें", "લાગુ કરો"], editing: ["Applying {n} changes", "{n} बदलाव लग रहे हैं", "{n} ફેરફાર લાગુ થાય છે"],
   ideas: ["Ideas", "आइडिया", "આઇડિયા"], tp: ["Teleprompter", "टेलीप्रॉम्प्टर", "ટેલિપ્રૉમ્પ્ટર"], tpPh: ["Paste your script", "अपनी स्क्रिप्ट डालें", "તમારી સ્ક્રિપ્ટ નાખો"],
   tpSpeed: ["Speed", "रफ़्तार", "ઝડપ"], tpStart: ["Start", "शुरू", "શરૂ"], tpEmpty: ["Paste your script first.", "पहले स्क्रिप्ट डालें।", "પહેલા સ્ક્રિપ્ટ નાખો."],
+  enhance: ["Sharper upscale", "ज़्यादा शार्प अपस्केल", "વધુ શાર્પ અપસ્કેલ"], enhanceS: ["For small videos sent to 2K or 4K", "छोटे वीडियो को 2K या 4K करने पर", "નાના વીડિયોને 2K અથવા 4K કરતી વખતે"],
+  voiceover: ["AI voiceover of the title", "टाइटल की AI आवाज़", "ટાઇટલનો AI અવાજ"], voiceoverS: ["Needs Piper installed (see the guide)", "Piper इंस्टॉल होना चाहिए (गाइड देखें)", "Piper ઇન્સ્ટૉલ હોવું જોઈએ (ગાઇડ જુઓ)"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });

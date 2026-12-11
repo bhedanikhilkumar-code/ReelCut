@@ -113,6 +113,13 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             ovs, warn = broll.plan(plan.words, plan.duration, opts.broll_source, h > w)
             plan.fx.overlays[:0] = ovs  # under logo and emoji
             warnings += [x for x in warn if x not in warnings]
+        if opts.voiceover and clip.title:
+            from app.services import voice
+
+            try:
+                plan.fx.sfx.insert(0, (voice.speak(_hook(clip.title, opts)), 0.2))
+            except voice.VoiceError as exc:
+                warnings += [str(exc)] if str(exc) not in warnings else []
         pro.brand_fx(opts, plan)
         words, fx = plan.words, plan.fx
         if track:

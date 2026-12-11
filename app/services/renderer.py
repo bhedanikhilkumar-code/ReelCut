@@ -65,6 +65,7 @@ class Fx:
     clean_audio: bool = False
     sfx: list[tuple[Path, float]] = field(default_factory=list)  # (sound file, output t)
     split_video: Path | None = None  # gameplay / background video for the bottom of the split layout
+    enhance: bool = False  # Lanczos scaling plus a light unsharp mask
     fontsdir: Path | None = None
 
     def duration(self, start: float, end: float) -> float:
@@ -151,6 +152,9 @@ def build_filter(
         z = f"(1+{fx.zoom_amount:.3f}*min(1,{_between(fx.zoom)}))"
         graph += (f",scale=w='trunc({w}*{z}/2)*2':h='trunc({h}*{z}/2)*2':eval=frame,"
                   f"crop={w}:{h}:(iw-{w})/2:(ih-{h})/2")
+    if fx.enhance:
+        graph = graph.replace(":force_original_aspect_ratio=", ":flags=lanczos:force_original_aspect_ratio=")
+        graph += ",unsharp=5:5:0.7:5:5:0.0"
     if subtitles is not None:
         graph += f",subtitles='{_escape_filter_path(subtitles)}'"
         if fx.fontsdir is not None:

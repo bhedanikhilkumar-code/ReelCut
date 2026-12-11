@@ -40,6 +40,7 @@ def plan_clip(opts, words: list[Word], start: float, end: float, manual_cuts=())
         fx.zoom = zoom_ranges(out_words, total)
     if getattr(opts, "clean_audio", False):
         fx.clean_audio = True
+    fx.enhance = getattr(opts, "enhance", False)
     if getattr(opts, "transition", "none") == "fade":
         fx.fade = 0.25
     if getattr(opts, "progress_bar", False):

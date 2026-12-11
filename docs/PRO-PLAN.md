@@ -115,19 +115,19 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 
 | ID | Feature | Decision | Status |
 |---|---|---|---|
-| C23 | Speech enhancement with DeepFilterNet | optional import inside C6 | [ ] |
-| C24 | AI voiceover (TTS) | Piper CLI plugin if installed | [ ] |
-| C25 | Background removal / green screen | rembg/mediapipe plugin | [ ] |
-| C26 | AI upscaling | Real-ESRGAN plugin; Lanczos + sharpen built in | [ ] |
-| B10 | Speaker-based caption colours | pyannote plugin (HF token) | [ ] |
-| C27 | Premium music / SFX / stock library | licensed library | [ ] |
-| C28 | AI music generation (MusicGen) | GPU | [ ] |
-| C29 | AI voice clone | GPU | [ ] |
-| C30 | Eye-contact correction | GPU | [ ] |
-| C31 | AI video B-roll | cloud-only generators | [ ] |
-| C32 | AI avatars / actors / skits | cloud-only | [ ] |
-| H3 | AI dubbing (voice translation) | GPU | [ ] |
-| H4 | AI lip-sync dub | GPU | [ ] |
+| C23 | Speech enhancement with DeepFilterNet | optional import inside C6 | [-] not possible right now: DeepFilterNet needs PyTorch (~2 GB); FFmpeg denoise in C6 is used instead |
+| C24 | AI voiceover (TTS) | Piper CLI plugin if installed | [~] (Piper plugin reads the hook title; needs piper-tts + a voice; Gujarati voices are weak) |
+| C25 | Background removal / green screen | rembg/mediapipe plugin | [-] not possible right now: per-frame segmentation (rembg/MediaPipe) is too slow on CPU and needs large models |
+| C26 | AI upscaling | Real-ESRGAN plugin; Lanczos + sharpen built in | [~] (built-in Lanczos + unsharp; Real-ESRGAN not added: minutes per clip on CPU) |
+| B10 | Speaker-based caption colours | pyannote plugin (HF token) | [-] not possible right now: pyannote diarization needs PyTorch, a Hugging Face token and model licence |
+| C27 | Premium music / SFX / stock library | licensed library | [-] not possible right now: licensed music/stock libraries cannot be bundled; generated SFX pack (C11) and your own music cover the free part |
+| C28 | AI music generation (MusicGen) | GPU | [-] not possible right now: MusicGen needs a GPU and ~3 GB of models |
+| C29 | AI voice clone | GPU | [-] not possible right now: XTTS/F5 voice cloning needs a GPU |
+| C30 | Eye-contact correction | GPU | [-] not possible right now: no usable open eye-contact model on CPU |
+| C31 | AI video B-roll | cloud-only generators | [-] not possible right now: only paid cloud video generators exist |
+| C32 | AI avatars / actors / skits | cloud-only | [-] not possible right now: avatars/actors need cloud generators |
+| H3 | AI dubbing (voice translation) | GPU | [-] not possible right now: dubbing needs voice cloning (GPU) |
+| H4 | AI lip-sync dub | GPU | [-] not possible right now: Wav2Lip/LatentSync need a GPU |
 
 ## Phase 4 – ScaleReach-only additions (built after every feature from the research list)
 

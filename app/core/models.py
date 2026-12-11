@@ -90,6 +90,8 @@ class JobOptions(BaseModel):
     media_overlays: list[MediaOverlay] = []
     split_video: str | None = None  # library video under the speaker in the split layout
     broll: bool = False  # cutaways over key moments
+    enhance: bool = False  # sharper upscale (Lanczos + unsharp) when the source is smaller than the output
+    voiceover: bool = False  # Piper reads the hook title at the start (optional plugin)
     broll_source: Literal["pexels", "ai"] = "pexels"
     # export / languages
     thumbnail: bool = False  # best frame + title as JPG for every clip

@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     image_base_url: str | None = None  # OpenAI-compatible images API for AI B-roll (defaults to the LLM one)
     image_api_key: str | None = None
     image_model: str = "gpt-image-1"
+    piper_model: str | None = None  # path to a Piper voice .onnx for AI voiceover
 
 
 settings = Settings()
