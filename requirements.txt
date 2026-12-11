@@ -10,3 +10,4 @@ numpy>=1.26
 python-multipart>=0.0.9
 google-api-python-client>=2.130
 google-auth-oauthlib>=1.2
+pillow>=10

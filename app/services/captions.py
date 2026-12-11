@@ -43,6 +43,7 @@ WrapStyle: 2
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,{font},{size},{primary},&H0000FFFF,{outline_c},{back},1,0,0,0,100,100,0,0,{border},{outline},{shadow},{align},60,60,{margin_v},1
 Style: Title,{font},{title_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&HB4000000,1,0,0,0,100,100,0,0,3,18,0,8,60,60,{title_margin},1
+Style: Overlay,{font},{title_size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,1,0,0,0,100,100,0,0,3,14,0,5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -82,6 +83,24 @@ def romanize_words(words: list[Word]) -> list[Word]:
     return [Word(start=w.start, end=w.end, text=romanize(w.text)) for w in words]
 
 
+def ass_colour(hex_rgb: str | None, fallback: str) -> str:
+    """'#RRGGBB' -> '&H00BBGGRR' (ASS colour), or ``fallback`` when empty."""
+    h = (hex_rgb or "").lstrip("#")
+    if len(h) != 6:
+        return fallback
+    return f"&H00{h[4:6]}{h[2:4]}{h[0:2]}".upper()
+
+
+ANIMS = {
+    "none": "",
+    "pop": "{\\fscx70\\fscy70\\t(0,120,\\fscx100\\fscy100)}",
+    "fade": "{\\fad(120,0)}",
+    "bounce": "{\\fscy125\\t(0,90,\\fscy92)\\t(90,180,\\fscy100)}",
+    "rise": "{\\fad(80,0)\\frx50\\t(0,160,\\frx0)}",
+}
+OVERLAY_Y = {"top": 0.18, "middle": 0.5, "bottom": 0.75}
+
+
 def chunk_words(words: list[Word], max_words: int = 3) -> list[list[Word]]:
     chunks: list[list[Word]] = []
     for w in words:
@@ -103,11 +122,29 @@ def build_ass(
     max_words: int = 3,
     title: str | None = None,
     title_seconds: float = 3.0,
+    color: str | None = None,
+    highlight: str | None = None,
+    anim: str = "none",
+    keywords: set[str] | None = None,
+    emojis: dict[int, str] | None = None,
+    emoji_font: str | None = None,
+    overlays: list[dict] | None = None,
 ) -> str:
-    """Return an ASS document. Styles with a highlight colour light up the spoken word."""
+    """Return an ASS document. Styles with a highlight colour light up the spoken word.
+
+    Pro extras: custom ``color`` / ``highlight`` (#RRGGBB), entry ``anim``, ``keywords`` shown in the
+    highlight colour, ``emojis`` (word index -> emoji text) and timed text ``overlays``.
+    """
     spec = _STYLES[style]
     primary, outline_c, back, border, outline, shadow = spec["base"]
+    primary = ass_colour(color, primary)
     hl, upper, scale, blur = spec.get("hl"), spec.get("upper", False), spec.get("scale"), spec.get("blur")
+    if highlight and hl:
+        hl = "&H" + ass_colour(highlight, "")[4:] + "&"
+    kw_colour = "&H" + ass_colour(highlight or "#FFD400", "")[4:] + "&"
+    keywords = {k.lower() for k in (keywords or set())}
+    emojis = emojis or {}
+    entry = ANIMS.get(anim, "")
     max_words = spec.get("words", max_words)
     margin_v = int(height * 0.2) if position == "bottom" else int(height * 0.08)
     header = ASS_HEADER.format(
@@ -119,21 +156,37 @@ def build_ass(
     lines = [header]
     if title:
         lines.append(f"Dialogue: 1,{_ts(0)},{_ts(title_seconds)},Title,,0,0,0,,{title}")
+    for ov in overlays or []:
+        y = int(height * OVERLAY_Y.get(ov.get("position", "top"), 0.18))
+        text = str(ov.get("text", "")).replace("\n", " ").replace("{", "(").replace("}", ")")
+        lines.append(f"Dialogue: 2,{_ts(ov['start'])},{_ts(ov['end'])},Overlay,,0,0,0,,"
+                     f"{{\\pos({width // 2},{y})\\fad(150,150)}}{text}")
+    index = {id(w): i for i, w in enumerate(words)}
+    base_off = "{\\c&H%s&%s}" % (primary[4:], "\\fscx100\\fscy100" if scale else "")
 
     def word(w: Word) -> str:
-        return w.text.upper() if upper else w.text
+        text = w.text.upper() if upper else w.text
+        emo = emojis.get(index.get(id(w), -1))
+        if emo:
+            text += " " + ("{\\fn%s}%s{\\fn%s}" % (emoji_font, emo, font) if emoji_font else emo)
+        return text
+
+    def kw(w: Word, text: str) -> str:
+        if keywords and w.text.lower().strip(".,!?।") in keywords:
+            return "{\\c%s}%s%s" % (kw_colour, text, base_off)
+        return text
 
     for chunk in chunk_words(words, max_words):
         if hl:
             for i, active in enumerate(chunk):
                 end = chunk[i + 1].start if i + 1 < len(chunk) else active.end
                 on = "{\\c%s%s}" % (hl, "\\fscx%d\\fscy%d" % (scale, scale) if scale else "")
-                off = "{\\c&H%s&%s}" % (primary[4:], "\\fscx100\\fscy100" if scale else "")
-                parts = [on + word(w) + off if w is active else word(w) for w in chunk]
-                lines.append(f"Dialogue: 0,{_ts(active.start)},{_ts(end)},Default,,0,0,0,,{lead}{' '.join(parts)}")
+                parts = [on + word(w) + base_off if w is active else kw(w, word(w)) for w in chunk]
+                lead_i = lead + (entry if i == 0 else "")
+                lines.append(f"Dialogue: 0,{_ts(active.start)},{_ts(end)},Default,,0,0,0,,{lead_i}{' '.join(parts)}")
         else:
-            text = " ".join(word(w) for w in chunk)
-            lines.append(f"Dialogue: 0,{_ts(chunk[0].start)},{_ts(chunk[-1].end)},Default,,0,0,0,,{lead}{text}")
+            text = " ".join(kw(w, word(w)) for w in chunk)
+            lines.append(f"Dialogue: 0,{_ts(chunk[0].start)},{_ts(chunk[-1].end)},Default,,0,0,0,,{lead}{entry}{text}")
     return "\n".join(lines) + "\n"
 
 

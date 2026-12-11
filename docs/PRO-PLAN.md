@@ -52,15 +52,15 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | C3 | Bad-takes removal (LLM, offline restart detector fallback) | Edit & Audio | `editing.bad_take_cuts` | S1 | `remove_bad_takes`=False | LLM optional | cuts | [x] |
 | C4 | Text-based trimming | Review card: click words to strike | `ClipSpan.cuts`, `editing` | S1 | per clip `cuts`=[] | – | api + ranges | [x] |
 | C5 | Auto-zoom punch-ins | Edit & Audio | `renderer` scale eval=frame | S3 | `auto_zoom`=False | FFmpeg | filter | [x] |
-| B1 | Auto-censor curse words (mask + bleep, custom list) | Captions | `services/censor` | S5+S6 | `censor`=False, `censor_words`=[] | – | mask, bleep | [ ] |
-| B2 | Custom vocabulary (hotwords + find/replace) | Captions | `transcriber` initial_prompt, `vocab.apply` | analyse | `vocabulary`=[] | – | replace | [ ] |
-| B3 | Custom caption colours | Captions | `captions.build_ass` | S5 | `caption_color`, `highlight_color`=None | – | ass | [ ] |
-| B4 | Caption animation control | Captions | `captions` \fad / \t | S5 | `caption_anim`="none" | – | ass | [ ] |
-| B5 | Custom font upload | Captions | `/fonts`, `subtitles fontsdir` | S5 | `caption_font`=None | – | upload, ass | [ ] |
-| B6 | Auto emoji + keyword highlight | Captions | `services/emoji` | S5 | `auto_emoji`=False, `keyword_highlight`=False | emoji font if present | ass | [ ] |
+| B1 | Auto-censor curse words (mask + bleep, custom list) | Captions | `services/censor` | S5+S6 | `censor`=False, `censor_words`=[] | – | mask, bleep | [x] |
+| B2 | Custom vocabulary (hotwords + find/replace) | Captions | `transcriber` initial_prompt, `vocab.apply` | analyse | `vocabulary`=[] | – | replace | [x] |
+| B3 | Custom caption colours | Captions | `captions.build_ass` | S5 | `caption_color`, `highlight_color`=None | – | ass | [x] |
+| B4 | Caption animation control | Captions | `captions` \fad / \t | S5 | `caption_anim`="none" | – | ass | [x] |
+| B5 | Custom font upload | Captions | `/fonts`, `subtitles fontsdir` | S5 | `caption_font`=None | – | upload, ass | [x] |
+| B6 | Auto emoji + keyword highlight | Captions | `services/emoji` | S5 | `auto_emoji`=False, `keyword_highlight`=False | emoji font if present | ass | [x] |
 | B7 | Saved caption templates / presets | Style tab + Brand | `/presets` JSON store | UI | – | – | api | [ ] |
 | C6 | Clean audio (denoise, de-hum, loudness) | Edit & Audio | `renderer.audio_chain` afftdn/loudnorm | S6 | `clean_audio`=False | FFmpeg (DeepFilterNet optional) | filter | [x] |
-| C7 | Text overlays | Edit & Audio | `captions` extra events | S5 | `text_overlays`=[] | – | ass | [ ] |
+| C7 | Text overlays | Edit & Audio | `captions` extra events | S5 | `text_overlays`=[] | – | ass | [x] |
 | C8 | Motion graphics (progress bar, animated lower third) | Edit & Audio | `renderer` drawbox / ASS | S4 | `progress_bar`=False | – | filter | [x] |
 | C9 | Transitions (fade in/out, jump-cut fades) | Edit & Audio | `renderer` fade/afade | S7 | `transition`="none" | – | filter | [x] (fade in/out of each clip and audio) |
 | D1 | Logo / watermark overlay | Brand | `renderer` overlay | S4 | `logo`=None, `logo_position`="tr" | – | cmd | [ ] |

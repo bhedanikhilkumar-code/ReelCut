@@ -18,6 +18,13 @@ class JobStatus(str, Enum):
     failed = "failed"
 
 
+class TextOverlay(BaseModel):
+    text: str = Field(max_length=120)
+    start: float = Field(0, ge=0)
+    end: float = Field(3, gt=0)
+    position: Literal["top", "middle", "bottom"] = "top"
+
+
 class JobOptions(BaseModel):
     language: Literal["hi", "gu", "en", "auto"] = "auto"
     clips: int = Field(3, ge=1, le=10)
@@ -47,6 +54,17 @@ class JobOptions(BaseModel):
     transition: Literal["none", "fade"] = "none"
     progress_bar: bool = False
     sfx: bool = False  # whoosh on jump cuts, pop on punch-ins
+    # captions
+    censor: bool = False  # mask curse words and bleep them
+    censor_words: list[str] = []  # extra words to censor
+    vocabulary: list[str] = []  # "Term" hints or "wrong=right" fixes
+    caption_color: str | None = Field(None, pattern=r"^#?[0-9A-Fa-f]{6}$")
+    highlight_color: str | None = Field(None, pattern=r"^#?[0-9A-Fa-f]{6}$")
+    caption_anim: Literal["none", "pop", "fade", "bounce", "rise"] = "none"
+    caption_font: str | None = None  # an uploaded font from POST /fonts
+    auto_emoji: bool = False
+    keyword_highlight: bool = False
+    text_overlays: list[TextOverlay] = []
 
     @model_validator(mode="after")
     def _check_lengths(self):

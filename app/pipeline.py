@@ -8,7 +8,7 @@ from pathlib import Path
 from app.core import store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
-from app.services import audio, captions, downloader, face_tracker, metadata, pro, renderer
+from app.services import audio, captions, downloader, face_tracker, metadata, pro, renderer, vocab
 from app.services.ai_picker import pick_clips
 from app.services.selector import Clip
 from app.services.transcriber import Transcript, transcribe
@@ -33,7 +33,10 @@ def analyse(job: Job) -> Job:
 
     store.update(job, status=JobStatus.transcribing, progress=25, message="Transcribing speech")
     wav = audio.extract_wav(src, d / "audio.wav")
-    transcript = transcribe(wav, language=opts.language, model_size=settings.whisper_model)
+    hint = vocab.prompt(opts.vocabulary)
+    transcript = transcribe(wav, language=opts.language, model_size=settings.whisper_model,
+                            **({"initial_prompt": hint} if hint else {}))
+    transcript = vocab.fix_transcript(transcript, opts.vocabulary)
     transcript.to_json(d / "transcript.json")
     energy = audio.loudness_per_second(wav)
 
@@ -77,6 +80,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             layout, crop_x = (found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)
         words = captions.clip_words(transcript, clip.start, clip.end)
         plan = pro.plan_clip(opts, words, clip.start, clip.end, clip.cuts)
+        extra = pro.caption_extras(opts, plan, out_dir, n)
         words, fx = plan.words, plan.fx
         if opts.caption_script == "roman":
             words = captions.romanize_words(words)
@@ -85,7 +89,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             ass = captions.write_ass(
                 words, out_dir / f"clip_{n}.ass", width=w, height=h, style=opts.caption_style,
                 position=opts.caption_position, font_size=opts.font_size,
-                title=_hook(clip.title, opts) if opts.hook_title else None,
+                title=_hook(clip.title, opts) if opts.hook_title else None, **extra,
             )
         captions.write_srt(words, out_dir / f"clip_{n}.srt")
         renderer.render_clip(_source_path(job), out_dir / f"clip_{n}.mp4", clip.start, clip.end, ass,

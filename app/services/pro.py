@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 import re
 
-from app.services import editing, renderer, sfx
+from app.services import censor, editing, emoji, fonts, renderer, sfx, vocab
 from app.services.selector import HOOK_WORDS, NUMBER_RE
 from app.services.transcriber import Word
 
@@ -21,6 +21,7 @@ class ClipPlan:
 def plan_clip(opts, words: list[Word], start: float, end: float, manual_cuts=()) -> ClipPlan:
     """``words`` are clip-relative; ``manual_cuts`` are absolute source times (text-based trimming)."""
     duration = end - start
+    words = vocab.fix_words(words, getattr(opts, "vocabulary", None))
     cuts: list[tuple[float, float]] = [(a - start, b - start) for a, b in manual_cuts]
     if getattr(opts, "remove_silence", False):
         cuts += editing.silence_cuts(words, duration, opts.silence_gap)
@@ -65,3 +66,41 @@ def zoom_ranges(words: list[Word], duration: float, hold: float = 1.6, spacing: 
     if not picks:
         picks = [t for t in [i * 5.0 + 1.0 for i in range(int(duration // 5))] if t < duration - 1]
     return [(round(t, 3), round(min(t + hold, duration), 3)) for t in picks if t < duration]
+
+
+def caption_extras(opts, plan: ClipPlan, out_dir, n: int) -> dict:
+    """Censor, emoji, keyword colours, fonts and text overlays. Returns extra ``build_ass`` kwargs
+    and updates ``plan.words`` / ``plan.fx`` in place."""
+    kw: dict = {}
+    if getattr(opts, "censor", False):
+        plan.words, plan.fx.bleeps = censor.apply(plan.words, opts.censor_words)
+    if getattr(opts, "caption_color", None):
+        kw["color"] = opts.caption_color
+    if getattr(opts, "highlight_color", None):
+        kw["highlight"] = opts.highlight_color
+    if getattr(opts, "caption_anim", "none") != "none":
+        kw["anim"] = opts.caption_anim
+    if getattr(opts, "keyword_highlight", False):
+        kw["keywords"] = emoji.keywords(plan.words)
+    if getattr(opts, "auto_emoji", False):
+        picks = emoji.pick(plan.words)
+        spot = {"bottom": "bottom", "middle": "top", "top": "center"}[opts.caption_position]
+        inline = {}
+        for i, emo in picks.items():
+            png = emoji.render_png(emo, out_dir / f"clip_{n}_emoji_{i}.png")
+            if png is None:
+                inline[i] = emo
+            else:
+                w = plan.words[i]
+                plan.fx.overlays.append(renderer.Overlay(png, w.start, w.start + 1.3, spot, 0.16))
+        if inline:
+            kw["emojis"], kw["emoji_font"] = inline, emoji.FONT_NAME
+    font = fonts.font_path(getattr(opts, "caption_font", None))
+    if font is not None:
+        family = fonts.family_name(font)
+        if family:
+            kw["font"] = family
+            plan.fx.fontsdir = fonts.fonts_dir()
+    if getattr(opts, "text_overlays", None):
+        kw["overlays"] = [o.model_dump() if hasattr(o, "model_dump") else dict(o) for o in opts.text_overlays]
+    return kw

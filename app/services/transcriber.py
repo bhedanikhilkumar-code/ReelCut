@@ -55,7 +55,8 @@ def _load_model(model_size: str):
     return WhisperModel(model_size, device="auto", compute_type="int8")
 
 
-def transcribe(audio_path: Path, language: str = "auto", model_size: str = "small") -> Transcript:
+def transcribe(audio_path: Path, language: str = "auto", model_size: str = "small",
+               initial_prompt: str | None = None) -> Transcript:
     """Transcribe ``audio_path`` and return segments with word timestamps.
 
     ``language`` is ``hi`` (Hindi), ``gu`` (Gujarati), ``en`` or ``auto``.
@@ -69,6 +70,7 @@ def transcribe(audio_path: Path, language: str = "auto", model_size: str = "smal
         language=None if language == "auto" else language,
         word_timestamps=True,
         vad_filter=True,
+        **({"initial_prompt": initial_prompt} if initial_prompt else {}),
     )
 
     segments: list[Segment] = []

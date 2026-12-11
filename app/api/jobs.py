@@ -183,3 +183,30 @@ def upload_music(file: UploadFile = File(...)) -> dict:
     with (pipeline.music_dir() / name).open("wb") as fh:
         shutil.copyfileobj(file.file, fh)
     return {"name": name}
+
+
+fonts_router = APIRouter(prefix="/fonts", tags=["fonts"])
+
+
+@fonts_router.get("")
+def list_fonts() -> list[str]:
+    from app.services import fonts
+
+    return fonts.list_fonts()
+
+
+@fonts_router.post("", status_code=201)
+def upload_font(file: UploadFile = File(...)) -> dict:
+    from app.services import fonts
+
+    name = Path(file.filename or "").name
+    if Path(name).suffix.lower() not in fonts.FONT_EXTS:
+        raise HTTPException(422, "Use a .ttf or .otf font file")
+    path = fonts.fonts_dir() / name
+    with path.open("wb") as fh:
+        shutil.copyfileobj(file.file, fh)
+    family = fonts.family_name(path)
+    if not family:
+        path.unlink(missing_ok=True)
+        raise HTTPException(422, "This file does not look like a font")
+    return {"name": name, "family": family}

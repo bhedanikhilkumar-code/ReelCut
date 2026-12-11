@@ -318,6 +318,7 @@
   .pro-body .file-row select { flex:1; min-width:0; }
   .pro-body input[type=color] { width:44px; height:36px; padding:2px; border-radius:8px; border:1px solid var(--line); background:var(--card); }
   .pro-body .color-row { display:flex; gap:8px; align-items:center; }
+  .pro-body textarea { width:100%; resize:vertical; min-height:58px; font:inherit; font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
 
   .trim-lbl { margin-top:10px; }
   .words { line-height:1.9; font-size:13.5px; }
@@ -681,7 +682,17 @@ const ICONS = {
 const svg = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PRO_SPEC = [
   { id:"clipping", icon:"clip", items:[] },
-  { id:"captions", icon:"cc", items:[] },
+  { id:"captions", icon:"cc", items:[
+    { key:"caption_color", type:"color", def:"" },
+    { key:"highlight_color", type:"color", def:"" },
+    { key:"caption_anim", type:"select", def:"none", opts:[["none", "anNone"], ["pop", "anPop"], ["fade", "anFade"], ["bounce", "anBounce"], ["rise", "anRise"]] },
+    { key:"caption_font", type:"file", def:"", upload:"/fonts", accept:".ttf,.otf" },
+    { key:"auto_emoji", type:"toggle", def:false, hint:"auto_emojiS" },
+    { key:"keyword_highlight", type:"toggle", def:false, hint:"keyword_highlightS" },
+    { key:"censor", type:"toggle", def:false, hint:"censorS" },
+    { key:"censor_words", type:"list", def:"", ph:"censorPh" },
+    { key:"vocabulary", type:"list", def:"", ph:"vocabPh", hint:"vocabS", wide:true, rows:2 },
+  ]},
   { id:"editing", icon:"edit", items:[
     { key:"remove_silence", type:"toggle", def:false, hint:"remove_silenceS" },
     { key:"silence_gap", type:"select", def:0.6, num:true, opts:[[0.4, "gapTight"], [0.6, "gapNormal"], [1.0, "gapGentle"]] },
@@ -692,6 +703,7 @@ const PRO_SPEC = [
     { key:"sfx", type:"toggle", def:false, hint:"sfxS" },
     { key:"progress_bar", type:"toggle", def:false, hint:"progress_barS" },
     { key:"transition", type:"select", def:"none", opts:[["none", "trNone"], ["fade", "trFade"]] },
+    { key:"text_overlays", type:"overlays", def:"", ph:"ovPh", hint:"ovS", wide:true, rows:2 },
   ]},
   { id:"brand", icon:"brand", items:[] },
   { id:"export", icon:"export", items:[
@@ -709,9 +721,16 @@ function proOptions(o) {
   for (const it of PRO_ITEMS()) {
     if (!it.key) continue;
     if (it.type === "list") o[it.key] = String(S[it.key] || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+    if (it.type === "overlays") o[it.key] = String(S[it.key] || "").split("\n").map(parseOverlay).filter(Boolean);
     if ((it.type === "text" || it.type === "file" || it.type === "color") && !S[it.key]) o[it.key] = null;
   }
   return o;
+}
+function parseOverlay(line) {
+  const m = String(line).trim().match(/^([\d:.]+)\s*-\s*([\d:.]+)\s+(.+?)(?:\s+@(top|middle|bottom))?$/);
+  if (!m) return null;
+  const start = parseTime(m[1]), end = parseTime(m[2]);
+  return end > start ? { start, end, text: m[3].slice(0, 120), position: m[4] || "top" } : null;
 }
 function proField(it) {
   const id = "pro_" + it.key, lab = t(it.label || it.key), hint = it.hint ? t(it.hint) : "";
@@ -723,6 +742,7 @@ function proField(it) {
   else if (it.type === "number") ctl = `<input id="${id}" type="number" min="${it.min}" max="${it.max}" step="${it.step || 1}" data-pro="${it.key}" />`;
   else if (it.type === "file") ctl = `<div class="file-row"><select id="${id}" data-pro="${it.key}"><option value="">${esc(t("none"))}</option></select><button class="btn sm" type="button" data-upload="${it.key}" aria-label="${esc(t("addFile"))}">${svg('<path d="M12 5v14M5 12h14"/>', 15)}</button><input type="file" class="hidden" accept="${it.accept}" data-file="${it.key}" /></div>`;
   else if (it.type === "button") ctl = `<button class="btn sm block" type="button" data-act="${it.act}">${esc(t(it.label))}</button>`;
+  else if (it.rows) ctl = `<textarea id="${id}" rows="${it.rows}" data-pro="${it.key}" placeholder="${esc(it.ph ? t(it.ph) : "")}"></textarea>`;
   else ctl = `<input id="${id}" type="text" data-pro="${it.key}" placeholder="${esc(it.ph ? t(it.ph) : "")}" autocomplete="off" />`;
   const head = it.type === "button" ? "" : `<label class="lbl" for="${id}">${esc(lab)}</label>`;
   return `<div class="field${it.wide ? " wide" : ""}">${head}${ctl}${hint && it.type !== "toggle" ? `<p class="note">${esc(hint)}</p>` : ""}</div>`;
@@ -927,6 +947,20 @@ Object.assign(UI, {
   sfx: ["Sound effects", "साउंड इफ़ेक्ट", "સાઉન્ડ ઇફેક્ટ"], sfxS: ["Whoosh on cuts, pop on zooms", "कट पर व्हूश, ज़ूम पर पॉप", "કટ પર વ્હૂશ, ઝૂમ પર પૉપ"],
   progress_bar: ["Progress bar", "प्रोग्रेस बार", "પ્રોગ્રેસ બાર"], progress_barS: ["Thin bar that fills as the clip plays", "क्लिप चलने के साथ भरने वाली पतली पट्टी", "ક્લિપ ચાલે તેમ ભરાતી પાતળી પટ્ટી"],
   transition: ["Transition", "ट्रांज़िशन", "ટ્રાન્ઝિશન"], trNone: ["None", "कोई नहीं", "કોઈ નહીં"], trFade: ["Fade in and out", "फ़ेड इन और आउट", "ફેડ ઇન અને આઉટ"],
+  caption_color: ["Caption colour", "कैप्शन का रंग", "કૅપ્શનનો રંગ"], highlight_color: ["Highlight colour", "हाइलाइट रंग", "હાઇલાઇટ રંગ"],
+  caption_anim: ["Word animation", "शब्द एनिमेशन", "શબ્દ ઍનિમેશન"], anNone: ["None", "कोई नहीं", "કોઈ નહીં"], anPop: ["Pop", "पॉप", "પૉપ"],
+  anFade: ["Fade", "फ़ेड", "ફેડ"], anBounce: ["Bounce", "बाउंस", "બાઉન્સ"], anRise: ["Rise", "उठना", "ઉપર આવવું"],
+  caption_font: ["Your font", "आपका फ़ॉन्ट", "તમારો ફૉન્ટ"],
+  auto_emoji: ["Auto emoji", "ऑटो इमोजी", "ઑટો ઇમોજી"], auto_emojiS: ["Adds a matching emoji on key words", "ख़ास शब्दों पर मिलता इमोजी", "ખાસ શબ્દો પર મેળ ખાતું ઇમોજી"],
+  keyword_highlight: ["Highlight key words", "ख़ास शब्द हाइलाइट", "ખાસ શબ્દો હાઇલાઇટ"], keyword_highlightS: ["Numbers and strong words in colour", "नंबर और दमदार शब्द रंग में", "નંબર અને દમદાર શબ્દો રંગમાં"],
+  censor: ["Censor curse words", "गालियाँ छुपाएँ", "ગાળો છુપાવો"], censorS: ["Masks them in captions and bleeps the audio", "कैप्शन में छुपाता और आवाज़ में बीप", "કૅપ્શનમાં છુપાવે અને અવાજમાં બીપ"],
+  censor_words: ["More words to censor", "और शब्द छुपाने के लिए", "છુપાવવાના વધુ શબ્દો"], censorPh: ["comma separated", "कॉमा से अलग", "અલ્પવિરામથી અલગ"],
+  vocabulary: ["Your words (names, brands)", "आपके शब्द (नाम, ब्रांड)", "તમારા શબ્દો (નામ, બ્રાન્ડ)"],
+  vocabPh: ["ReelCut, Atmiya, reel cut=ReelCut", "ReelCut, Atmiya, reel cut=ReelCut", "ReelCut, Atmiya, reel cut=ReelCut"],
+  vocabS: ["Helps spelling. Use wrong=right to fix a word everywhere.", "स्पेलिंग सुधारता है। हर जगह ठीक करने को गलत=सही लिखें।", "સ્પેલિંગ સુધારે છે. બધે સુધારવા ખોટું=સાચું લખો."],
+  text_overlays: ["Text on screen", "स्क्रीन पर टेक्स्ट", "સ્ક્રીન પર ટેક્સ્ટ"],
+  ovPh: ["0:02-0:05 Follow for part 2 @top", "0:02-0:05 पार्ट 2 के लिए फ़ॉलो करें @top", "0:02-0:05 પાર્ટ 2 માટે ફૉલો કરો @top"],
+  ovS: ["One per line: start-end text, optional @top, @middle or @bottom", "हर लाइन में एक: शुरू-अंत टेक्स्ट, चाहें तो @top, @middle या @bottom", "દરેક લાઇનમાં એક: શરૂ-અંત ટેક્સ્ટ, ઇચ્છો તો @top, @middle અથવા @bottom"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1002,6 +1036,8 @@ function renderPreview() {
   const hl = !["boxed", "minimal", "single"].includes(S.caption_style);
   const html = chunk.map((w, j) => (hl && startAt + j === i ? `<em>${esc(w)}</em>` : esc(w))).join(" ");
   cap.innerHTML = `<span class="cap cap-${S.caption_style}" style="font-size:${Math.round(S.font_size / 4.2)}px;white-space:normal">${html}</span>`;
+  if (S.caption_color) cap.firstChild.style.color = S.caption_color;
+  if (S.highlight_color) cap.querySelectorAll("em").forEach((e) => { e.style.color = S.highlight_color; });
 }
 function tickPreview() { pvWord++; renderPreview(); }
 pvTimer = setInterval(tickPreview, 450);
