@@ -8,7 +8,7 @@ from pathlib import Path
 from app.core import store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
-from app.services import audio, captions, downloader, editing, face_tracker, media, metadata, pro, renderer, vocab
+from app.services import audio, captions, downloader, editing, face_tracker, media, metadata, pro, renderer, selector, vocab
 from app.services.ai_picker import pick_clips
 from app.services.selector import Clip
 from app.services.transcriber import Transcript, transcribe
@@ -41,13 +41,37 @@ def analyse(job: Job) -> Job:
     energy = audio.loudness_per_second(wav)
 
     store.update(job, status=JobStatus.selecting, progress=55, message="Finding the best moments")
-    clips, method = pick_clips(transcript, opts.clips, opts.min_len, opts.max_len, energy)
+    return select(job, transcript, energy)
+
+
+def select(job: Job, transcript: Transcript, energy: list[float]) -> Job:
+    """Pick clips (honouring clip type, prompt and signal) and score their viral potential."""
+    opts = job.options
+    clips, method = pick_clips(transcript, opts.clips, opts.min_len, opts.max_len, energy,
+                               clip_type=opts.clip_type, prompt=opts.clip_prompt, signal=opts.clip_signal)
     outs = []
     for i, c in enumerate(clips):
         meta = metadata.generate_meta(c.text, transcript.language)
-        outs.append(ClipOut(index=i, start=c.start, end=c.end, score=c.score, text=c.text, **meta.as_dict()))
+        viral = selector.viral_breakdown(c.text, c.end - c.start, audio.window_energy(energy, c.start, c.end))
+        outs.append(ClipOut(index=i, start=c.start, end=c.end, score=c.score, text=c.text, viral=viral, **meta.as_dict()))
     store.update(job, clips=outs, method=method)
     return job
+
+
+def reselect(job: Job) -> Job:
+    """Run clip picking again on the saved transcript (new prompt, type or count)."""
+    try:
+        d = store.job_dir(job.id)
+        transcript = Transcript.from_json(d / "transcript.json")
+        wav = d / "audio.wav"
+        energy = audio.loudness_per_second(wav) if wav.exists() else []
+        store.update(job, status=JobStatus.selecting, progress=55, message="Finding new moments")
+        select(job, transcript, energy)
+        return store.update(job, status=JobStatus.awaiting_review, progress=60,
+                            message="Review the suggested clips, then render")
+    except Exception as exc:  # noqa: BLE001
+        log.exception("Reselect for job %s failed", job.id)
+        return store.update(job, status=JobStatus.failed, error=str(exc), message="Failed")
 
 
 def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:

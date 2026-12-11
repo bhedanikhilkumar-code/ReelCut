@@ -321,6 +321,15 @@
   .pro-body textarea { width:100%; resize:vertical; min-height:58px; font:inherit; font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
 
   .trim-lbl { margin-top:10px; }
+  #askDlg { width:min(440px, 92vw); } #askDlg input { width:100%; margin-bottom:4px; }
+  .vchip { display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 9px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; background:var(--soft); color:var(--text); }
+  .vchip b { font-weight:600; color:var(--muted); }
+  .vchip.vhigh { background:var(--ok-soft); color:var(--ok); } .vchip.vmed { background:var(--accent-soft); color:var(--accent); }
+  .vline { margin:4px 0 6px; }
+  .vparts { display:grid; gap:4px; margin:0 0 8px; }
+  .vpart { display:grid; grid-template-columns:90px 1fr 28px; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+  .vpart i { height:6px; border-radius:6px; background:var(--soft2); overflow:hidden; } .vpart u { display:block; height:100%; background:var(--text); border-radius:6px; }
+  .vpart em { font-style:normal; text-align:right; color:var(--text); font-weight:600; }
   .reframe { margin-top:10px; } .reframe input[type=range] { width:100%; }
   .words { line-height:1.9; font-size:13.5px; }
   .wd { border:0; background:none; padding:1px 3px; border-radius:5px; font:inherit; color:var(--text); cursor:pointer; }
@@ -562,13 +571,14 @@
   </section>
 
   <section class="hidden" id="review" style="margin-top:16px">
-    <div class="res-head"><h2 data-i18n="checkTitle">Check your clips</h2><span class="muted small" data-i18n="untick">Untick a clip to skip it</span></div>
+    <div class="res-head"><h2 data-i18n="checkTitle">Check your clips</h2><span class="muted small" data-i18n="untick">Untick a clip to skip it</span><span class="spacer"></span><button class="btn sm" type="button" id="findAgainBtn2" data-i18n="findAgain">Find other clips</button></div>
     <div class="stack" id="reviewList"></div>
     <div style="margin-top:14px"><button class="btn primary big" id="renderBtn" type="button" data-i18n="makeThese">Make these clips</button></div>
   </section>
 
   <section class="hidden" id="results">
     <div class="res-head"><h2 id="resTitle"></h2>
+      <button class="btn sm" type="button" id="findAgainBtn" data-i18n="findAgain">Find other clips</button>
       <button class="btn sm" type="button" id="dlAll" data-i18n="dlAll">Download all</button>
       <button class="btn sm primary" type="button" id="newBtn" data-i18n="newVideo">New video</button></div>
     <div class="clips" id="clipGrid"></div>
@@ -633,6 +643,11 @@
   <div class="g-prog"><div class="bar"><div id="gBar"></div></div><p class="small muted" id="gCount" style="margin:6px 0 0"></p></div>
   <div class="g-body" id="gBody"></div>
 </dialog>
+<dialog id="askDlg">
+  <h3 id="askTitle"></h3><p class="muted small" id="askBody" style="margin:0 0 10px"></p>
+  <input id="askInput" type="text" autocomplete="off" />
+  <div class="row"><button class="btn" id="askNo" type="button" data-i18n="cancel">Cancel</button><button class="btn primary" id="askYes" type="button">OK</button></div>
+</dialog>
 <div id="toasts" aria-live="polite"></div>
 
 <script>
@@ -682,7 +697,11 @@ const ICONS = {
 };
 const svg = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PRO_SPEC = [
-  { id:"clipping", icon:"clip", items:[] },
+  { id:"clipping", icon:"clip", items:[
+    { key:"clip_type", type:"select", def:"auto", opts:[["auto", "ctAuto"], ["viral", "ctViral"], ["educational", "ctEdu"], ["funny", "ctFunny"], ["story", "ctStory"], ["motivational", "ctMotiv"], ["podcast", "ctPod"], ["product", "ctProduct"]] },
+    { key:"clip_signal", type:"select", def:"speech", opts:[["speech", "sgSpeech"], ["energy", "sgEnergy"], ["emotion", "sgEmotion"]] },
+    { key:"clip_prompt", type:"text", def:"", ph:"promptPh", hint:"promptS", wide:true },
+  ]},
   { id:"captions", icon:"cc", items:[
     { key:"caption_color", type:"color", def:"" },
     { key:"highlight_color", type:"color", def:"" },
@@ -781,7 +800,7 @@ function wirePresets() {
   if (!$("presetSel")) return;
   $("presetSel").onchange = () => { const p = presets[$("presetSel").value]; if (p) { applyPreset(p); toast(t("presetOn"), "ok"); } };
   $("presetSave").onclick = async () => {
-    const name = prompt(t("presetName"), $("presetSel").value || ""); if (!name) return;
+    const name = await askText(t("presetName"), "", $("presetSel").value || "", "", t("save")); if (!name) return;
     try { presets = await api(`/presets/${encodeURIComponent(name)}`, { ...json(options()), method:"PUT" }); await loadPresets(); $("presetSel").value = name; toast(t("saved"), "ok"); }
     catch (e) { toast(e.message, "bad"); }
   };
@@ -859,6 +878,36 @@ function paintPro() {
     const n = g.items.filter((it) => it.key && proIsOn(it)).length;
     c.textContent = n ? t("nOn", { n }) : "";
   }
+}
+
+function askText(title, body = "", value = "", placeholder = "", yes = "OK") {
+  return new Promise((resolve) => {
+    const dlg = $("askDlg"), inp = $("askInput");
+    $("askTitle").textContent = title; $("askBody").textContent = body; $("askYes").textContent = yes;
+    inp.value = value; inp.placeholder = placeholder;
+    const done = (v) => { dlg.close(); resolve(v); };
+    $("askYes").onclick = () => done(inp.value.trim()); $("askNo").onclick = () => done(null);
+    inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); done(inp.value.trim()); } };
+    dlg.oncancel = () => resolve(null);
+    dlg.showModal(); inp.focus();
+  });
+}
+function viralChip(v) {
+  if (!v) return "";
+  const tier = { High: "vHigh", Medium: "vMed", Low: "vLow" }[v.tier] || "vLow";
+  const tip = `${t("vHook")} ${v.hook} · ${t("vPace")} ${v.pacing} · ${t("vEng")} ${v.engagement}`;
+  return `<span class="vchip ${tier.toLowerCase()}" title="${esc(tip)}">${svg('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', 13)}${v.score} <b>${esc(t(tier))}</b></span>`;
+}
+function viralRow(v) {
+  if (!v) return "";
+  const bar = (k, n) => `<span class="vpart"><span>${esc(t(k))}</span><i><u style="width:${n}%"></u></i><em>${n}</em></span>`;
+  return `<div class="vparts">${bar("vHook", v.hook)}${bar("vPace", v.pacing)}${bar("vEng", v.engagement)}</div>`;
+}
+async function reselect() {
+  const q = await askText(t("findAgain"), t("findAgainS"), S.clip_prompt || "", t("promptPh"), t("find"));
+  if (q === null) return;
+  try { await api(`/jobs/${jobId}/reselect`, json({ clip_prompt: q, clip_type: S.clip_type })); hide("results"); hide("review"); show("progress"); show("spin"); poll(); }
+  catch (e) { toast(e.message, "bad"); }
 }
 
 /* ---------- site language: English (default), Hindi, Gujarati ---------- */
@@ -1045,6 +1094,17 @@ Object.assign(UI, {
   split_video: ["Video under the speaker", "बोलने वाले के नीचे वीडियो", "બોલનારની નીચે વીડિયો"],
   split_videoS: ["For split screen: gameplay or any loop. Empty shows the full frame.", "स्प्लिट स्क्रीन के लिए: गेमप्ले या कोई लूप। ख़ाली रखें तो पूरा फ़्रेम।", "સ્પ્લિટ સ્ક્રીન માટે: ગેમપ્લે અથવા કોઈ લૂપ. ખાલી રાખો તો આખી ફ્રેમ."],
   reframe: ["Framing (left to right)", "फ़्रेमिंग (बाएँ से दाएँ)", "ફ્રેમિંગ (ડાબેથી જમણે)"],
+  clip_type: ["Clip type", "क्लिप का प्रकार", "ક્લિપનો પ્રકાર"], ctAuto: ["Best overall", "सबसे अच्छे", "શ્રેષ્ઠ"], ctViral: ["Viral moments", "वायरल पल", "વાયરલ પળો"],
+  ctEdu: ["Educational tips", "सीखने वाले टिप्स", "શીખવાની ટીપ્સ"], ctFunny: ["Funny moments", "मज़ेदार पल", "રમુજી પળો"], ctStory: ["Stories", "कहानियाँ", "વાર્તાઓ"],
+  ctMotiv: ["Motivational", "प्रेरणादायक", "પ્રેરણાદાયી"], ctPod: ["Podcast Q&A", "पॉडकास्ट सवाल-जवाब", "પૉડકાસ્ટ સવાલ-જવાબ"], ctProduct: ["Product and offers", "प्रोडक्ट और ऑफ़र", "પ્રોડક્ટ અને ઑફર"],
+  clip_signal: ["Find moments by", "पल किससे ढूँढें", "પળો શેનાથી શોધવી"], sgSpeech: ["What is said", "क्या बोला गया", "શું બોલાયું"],
+  sgEnergy: ["Loud, excited parts", "ज़ोरदार, जोशीले हिस्से", "જોરદાર, જોશીલા ભાગ"], sgEmotion: ["Laughter and emotion", "हँसी और भावना", "હાસ્ય અને લાગણી"],
+  clip_prompt: ["Find clips about", "इस बारे में क्लिप ढूँढें", "આ વિશે ક્લિપ શોધો"], promptPh: ["e.g. pricing, the morning routine", "जैसे कीमत, सुबह की आदतें", "જેમ કે કિંમત, સવારની ટેવો"],
+  promptS: ["Uses the AI model when set up, otherwise matches these words in the transcript", "AI मॉडल हो तो उससे, नहीं तो ट्रांसक्रिप्ट में इन शब्दों से", "AI મૉડલ હોય તો તેનાથી, નહીં તો ટ્રાન્સક્રિપ્ટમાં આ શબ્દોથી"],
+  findAgain: ["Find other clips", "दूसरी क्लिप ढूँढें", "બીજી ક્લિપ શોધો"], find: ["Find", "ढूँढें", "શોધો"],
+  findAgainS: ["Describe what you want, or leave it empty for the best moments.", "क्या चाहिए लिखें, या सबसे अच्छे पलों के लिए ख़ाली छोड़ें।", "શું જોઈએ તે લખો, અથવા શ્રેષ્ઠ પળો માટે ખાલી રાખો."],
+  vHigh: ["High", "ऊँचा", "ઊંચો"], vMed: ["Medium", "मध्यम", "મધ્યમ"], vLow: ["Low", "कम", "ઓછો"],
+  vHook: ["Hook", "हुक", "હૂક"], vPace: ["Pacing", "रफ़्तार", "ઝડપ"], vEng: ["Engagement", "जुड़ाव", "જોડાણ"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1227,6 +1287,7 @@ async function start() {
   finally { btn.disabled = false; btn.textContent = t("make"); }
 }
 $("retryBtn").onclick = start;
+$("findAgainBtn").onclick = reselect; $("findAgainBtn2").onclick = reselect;
 $("newBtn").onclick = () => { $("crumb").dataset.i18n = "newProj"; $("crumb").textContent = t("newProj"); hide("results"); hide("progress"); hide("review"); hide("playlist"); $("url").value = ""; $("clearFile").click(); scrollTo({ top:0 }); $("url").focus(); };
 
 function renderPlaylist(jobs) {
@@ -1289,7 +1350,7 @@ function showReview(job) {
           <div><label class="lbl">Start</label><input data-k="start" value="${mmss(c.start)}" /></div>
           <div><label class="lbl">End</label><input data-k="end" value="${mmss(c.end)}" /></div>
           <span class="chip" data-len>${(c.end - c.start).toFixed(0)}s</span>
-          ${i === 0 ? `<span class="chip">${t("best")}</span>` : ""}
+          ${i === 0 ? `<span class="chip">${t("best")}</span>` : ""}${viralChip(c.viral)}
         </div>
         <label class="lbl" style="margin-top:10px">Title</label><input data-k="title" value="${esc(c.title || "")}" />
         <p class="quote">“${esc(c.text)}”</p>
@@ -1360,6 +1421,7 @@ function showResults(job) {
         <span class="badge dur">${(c.end - c.start).toFixed(0)}s</span>
       </div>
       <h3>${esc(c.title || "Clip " + (c.index + 1))}</h3>
+      ${c.viral ? `<div class="vline">${viralChip(c.viral)}</div>${viralRow(c.viral)}` : ""}
       ${(c.hashtags || []).length ? `<p class="tags">${esc(c.hashtags.join(" "))}</p>` : ""}
       <div class="actions">
         <a class="btn sm" href="${esc(c.video_url)}" download>${t("vid")}</a>

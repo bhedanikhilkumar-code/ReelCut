@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from app import pipeline
 from app.core import store
-from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest
+from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest, ReselectRequest
 from app.core.config import settings
 from app.services import downloader, instagram, publisher
 from app.services.downloader import is_youtube_url
@@ -95,6 +95,26 @@ def get_transcript(job_id: str) -> FileResponse:
     if not path.exists():
         raise HTTPException(404, "No transcript yet")
     return FileResponse(path, media_type="application/json", filename=f"reelcut_{job_id}_transcript.json")
+
+
+@router.post("/{job_id}/reselect", response_model=Job, status_code=202)
+def reselect_job(job_id: str, body: ReselectRequest, tasks: BackgroundTasks) -> Job:
+    """Find clips again on the same transcript, e.g. with a new prompt ("clips about pricing")."""
+    job = _get(job_id)
+    if job.status not in (JobStatus.awaiting_review, JobStatus.done):
+        raise HTTPException(409, f"Job is {job.status.value}; wait until clips are suggested")
+    if not (store.job_dir(job.id) / "transcript.json").exists():
+        raise HTTPException(409, "No transcript for this job")
+    changes = {k: v for k, v in body.model_dump().items() if v is not None}
+    if body.clip_prompt == "":
+        changes["clip_prompt"] = None
+    try:
+        job.options = JobOptions(**{**job.options.model_dump(), **changes})
+    except ValidationError as exc:
+        raise HTTPException(422, exc.errors(include_url=False)) from exc
+    store.update(job, status=JobStatus.selecting, message="Finding new moments")
+    tasks.add_task(pipeline.reselect, job)
+    return job
 
 
 @router.post("/{job_id}/render", response_model=Job, status_code=202)

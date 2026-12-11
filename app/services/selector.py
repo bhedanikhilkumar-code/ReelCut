@@ -76,16 +76,25 @@ def select_clips(
     min_len: float = 20.0,
     max_len: float = 60.0,
     energy: list[float] | None = None,
+    focus: list[str] | None = None,
+    signal: str = "speech",
 ) -> list[Clip]:
     """Return up to ``count`` best non-overlapping clips, sorted by start time.
 
     ``energy`` (per-second loudness 0..1) adds up to 2 points for lively audio.
+    ``focus`` terms (from a prompt or clip type) add up to 18 points, so they outweigh hooks; ``signal`` "energy"
+    favours loud, excited moments and "emotion" favours laughter and exclamations.
     """
+    focus = [f.lower() for f in (focus or []) if f]
     candidates = []
     for s, e, t in _windows(transcript.segments, min_len, max_len):
         score = score_text(t, e - s)
         if energy:
-            score += round(2.0 * window_energy(energy, s, e), 3)
+            score += round((6.0 if signal == "energy" else 2.0) * window_energy(energy, s, e), 3)
+        if focus:
+            score += min(18.0, 6.0 * focus_hits(t, focus))
+        if signal == "emotion":
+            score += min(12.0, 2.0 * emotion_hits(t))
         candidates.append(Clip(start=s, end=e, score=score, text=t))
     candidates.sort(key=lambda c: c.score, reverse=True)
 
@@ -96,3 +105,45 @@ def select_clips(
         if len(chosen) == count:
             break
     return sorted(chosen, key=lambda c: c.start)
+
+
+LAUGH_RE = re.compile(r"\b(?:ha){2,}\b|\[laugh\w*\]|\(laugh\w*\)|हा\s?हा|હા\s?હા|lol|😂", re.I)
+
+
+def emotion_hits(text: str) -> int:
+    """Laughter, exclamations and other signs of strong feeling."""
+    return len(LAUGH_RE.findall(text)) * 2 + text.count("!")
+
+
+def viral_breakdown(text: str, duration: float, energy: float = 0.0) -> dict:
+    """Viral score 0-100 with Hook (40 %), Pacing (35 %) and Engagement (25 %) parts."""
+    tokens = [t.lower() for t in WORD_RE.findall(text)]
+    if not tokens or duration <= 0:
+        return {"score": 0, "tier": "Low", "hook": 0, "pacing": 0, "engagement": 0}
+    first = tokens[:10]
+    hook = 25 + 30 * min(2, sum(t in HOOK_WORDS for t in first)) + (20 if "?" in text[:100] else 0)
+    hook += 10 if NUMBER_RE.search(" ".join(first)) else 0
+    wps = len(tokens) / duration  # lively speech is about 2.3-3.2 words a second
+    pacing = 100 - min(100, abs(wps - 2.7) * 45)
+    fillers = sum(t in FILLERS for t in tokens) / len(tokens)
+    pacing -= min(30, fillers * 300)
+    per_min = 60 / duration
+    engagement = 20 + 12 * min(4, (text.count("?") + len(NUMBER_RE.findall(text))) * per_min / 2)
+    engagement += 6 * min(3, sum(t in HOOK_WORDS for t in tokens) * per_min / 3) + 4 * min(3, emotion_hits(text))
+    engagement += 20 * energy
+    parts = {k: int(max(0, min(100, round(v)))) for k, v in (("hook", hook), ("pacing", pacing), ("engagement", engagement))}
+    score = round(0.40 * parts["hook"] + 0.35 * parts["pacing"] + 0.25 * parts["engagement"])
+    return {"score": score, "tier": "High" if score >= 75 else "Medium" if score >= 50 else "Low", **parts}
+
+
+def focus_hits(text: str, focus: list[str]) -> int:
+    """How many focus terms appear (loose match: 'offers' finds 'offer', '?' counts questions)."""
+    tokens = [t.lower() for t in WORD_RE.findall(text)]
+    hits = 0
+    for f in focus:
+        if not f.isalnum() and len(f) <= 2:
+            hits += text.count(f)
+            continue
+        stem = f[:5] if len(f) > 5 else f
+        hits += sum(1 for t in tokens if t.startswith(stem) or (len(t) >= 4 and f.startswith(t))) if " " not in f else text.lower().count(f)
+    return hits

@@ -51,6 +51,9 @@ class JobOptions(BaseModel):
     music_volume: float = Field(0.12, ge=0.0, le=1.0)
 
     # ---- Pro (free) features; every one defaults to off / unchanged output ----
+    clip_type: Literal["auto", "viral", "educational", "funny", "story", "motivational", "podcast", "product"] = "auto"
+    clip_prompt: str | None = Field(None, max_length=300)  # "find clips about pricing"
+    clip_signal: Literal["speech", "energy", "emotion"] = "speech"
     resolution: Literal[1080, 1440, 2160] = 1080
     fps: Literal[0, 24, 25, 30, 50, 60] = 0  # 0 = same as the source
     remove_silence: bool = False
@@ -115,6 +118,12 @@ class ClipSpan(BaseModel):
     crop_x: float | None = Field(None, ge=0, le=1)  # manual framing: 0 = left edge, 1 = right edge
 
 
+class ReselectRequest(BaseModel):
+    clip_prompt: str | None = Field(None, max_length=300)
+    clip_type: str | None = None
+    clips: int | None = Field(None, ge=1, le=10)
+
+
 class RenderRequest(BaseModel):
     clips: list[ClipSpan] | None = None  # None = render the suggested clips as-is
 
@@ -142,6 +151,7 @@ class ClipOut(BaseModel):
     title: str | None = None
     cuts: list[tuple[float, float]] = []
     crop_x: float | None = None
+    viral: dict | None = None  # {"score", "tier", "hook", "pacing", "engagement"}
     description: str | None = None
     hashtags: list[str] = []
     layout: str | None = None
