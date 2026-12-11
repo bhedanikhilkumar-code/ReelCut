@@ -5,12 +5,12 @@ import shutil
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from pydantic import ValidationError
 
 from app import pipeline
 from app.core import store
-from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest, ReselectRequest
+from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest, ReselectRequest, JobPatch
 from app.core.config import settings
 from app.services import downloader, instagram, publisher
 from app.services.downloader import is_supported_url
@@ -27,9 +27,16 @@ def _get(job_id: str) -> Job:
 
 
 @router.get("", response_model=list[Job])
-def list_jobs(limit: int = 10) -> list[Job]:
-    """Recent jobs, newest first (shown as "Recent" in the web UI)."""
+def list_jobs(limit: int = 10, collection: str | None = None) -> list[Job]:
+    """Recent jobs, newest first (shown as "Recent" in the web UI); filter by ``collection``."""
+    if collection:
+        return [j for j in store.recent(500) if j.collection == collection][: max(1, min(limit, 50))]
     return store.recent(max(1, min(limit, 50)))
+
+
+@router.get("/collections")
+def list_collections() -> list[str]:
+    return sorted({j.collection for j in store.recent(500) if j.collection})
 
 
 @router.post("", response_model=Job, status_code=202)
@@ -86,6 +93,58 @@ def upload_job(
 @router.get("/{job_id}", response_model=Job)
 def get_job(job_id: str) -> Job:
     return _get(job_id)
+
+
+@router.patch("/{job_id}", response_model=Job)
+def patch_job(job_id: str, body: JobPatch) -> Job:
+    """Rename a project or its clips, or file it in a collection."""
+    job = _get(job_id)
+    if body.title is not None:
+        job.title = body.title.strip() or job.title
+    if body.collection is not None:
+        job.collection = body.collection.strip() or None
+    for n, title in body.clip_titles.items():
+        if 0 <= n < len(job.clips):
+            job.clips[n].title = title.strip()[:120] or job.clips[n].title
+    return store.update(job)
+
+
+@router.get("/{job_id}/zip")
+def job_zip(job_id: str) -> Response:
+    """Every clip, subtitle, thumbnail and post text of a job in one ZIP."""
+    from app.services import exporters
+
+    job = _get(job_id)
+    if not job.clips or not (store.job_dir(job.id) / "clips").exists():
+        raise HTTPException(404, "No clips rendered yet")
+    data = exporters.job_zip(job, store.job_dir(job.id))
+    return Response(data, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="reelcut_{job.id}.zip"'})
+
+
+@router.get("/{job_id}/export.{fmt}")
+def export_timeline(job_id: str, fmt: str) -> PlainTextResponse:
+    """The clips as an edit for Premiere / DaVinci Resolve (``edl``) or Final Cut / Resolve (``fcpxml``)."""
+    from app.services import exporters
+
+    job = _get(job_id)
+    if fmt not in ("edl", "fcpxml"):
+        raise HTTPException(404, "Use export.edl or export.fcpxml")
+    if not job.clips:
+        raise HTTPException(404, "No clips yet")
+    src = pipeline._source_path(job)
+    fps = exporters.probe_fps(src)
+    spans = [(c.start, c.end, c.title or f"Clip {c.index + 1}") for c in job.clips]
+    if fmt == "edl":
+        body, mt = exporters.edl(job.title, spans, fps), "text/plain"
+    else:
+        tr = store.job_dir(job.id) / "transcript.json"
+        import json as _json
+
+        dur = _json.loads(tr.read_text(encoding="utf-8"))["duration"] if tr.exists() else max(c.end for c in job.clips)
+        body, mt = exporters.fcpxml(job.title, src, dur, spans, fps), "application/xml"
+    return PlainTextResponse(body, media_type=mt,
+                             headers={"Content-Disposition": f'attachment; filename="reelcut_{job.id}.{fmt}"'})
 
 
 @router.get("/{job_id}/transcript")

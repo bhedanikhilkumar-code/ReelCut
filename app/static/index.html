@@ -321,6 +321,8 @@
   .pro-body textarea { width:100%; resize:vertical; min-height:58px; font:inherit; font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
 
   .trim-lbl { margin-top:10px; }
+  .ctitle { display:flex; align-items:flex-start; gap:6px; } .ctitle span { flex:1; min-width:0; }
+  .iconbtn.sm { width:26px; height:26px; flex:none; }
   #askDlg { width:min(440px, 92vw); } #askDlg input { width:100%; margin-bottom:4px; }
   .vchip { display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 9px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; background:var(--soft); color:var(--text); }
   .vchip b { font-weight:600; color:var(--muted); }
@@ -383,6 +385,9 @@
     :root { --glass:rgba(255,255,255,.94); --glass-strong:#fff; } :root[data-theme="dark"] { --glass:rgba(28,28,32,.96); --glass-strong:#26262b; } }
   @media (prefers-reduced-transparency: reduce) {
     :root { --glass:var(--card); --glass-strong:var(--card); } body::before { display:none; } }
+  /* brand buttons keep their colour on glass */
+  .btn.yt, .btn.yt:hover { background:var(--yt); color:#fff; }
+  .btn.ig, .btn.ig:hover { background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af); color:#fff; }
 </style>
 </head>
 <body>
@@ -578,6 +583,9 @@
 
   <section class="hidden" id="results">
     <div class="res-head"><h2 id="resTitle"></h2>
+      <button class="btn sm" type="button" id="renameBtn" data-i18n="rename">Rename</button>
+      <button class="btn sm" type="button" id="collBtn" data-i18n="collection">Collection</button>
+      <select class="btn sm" id="exportSel" aria-label="Export for editing apps" style="width:auto"><option value="" data-i18n="exportFor">Export for editors</option><option value="edl">Premiere / DaVinci (.edl)</option><option value="fcpxml">Final Cut / DaVinci (.fcpxml)</option></select>
       <button class="btn sm" type="button" id="findAgainBtn" data-i18n="findAgain">Find other clips</button>
       <button class="btn sm" type="button" id="dlAll" data-i18n="dlAll">Download all</button>
       <button class="btn sm primary" type="button" id="newBtn" data-i18n="newVideo">New video</button></div>
@@ -986,7 +994,7 @@ const UI = {
   checkTitle: ["Check your clips", "अपनी क्लिप देखें", "તમારી ક્લિપ જુઓ"],
   untick: ["Untick a clip to skip it", "जो क्लिप नहीं चाहिए उसका टिक हटाएँ", "જે ક્લિપ ન જોઈએ તેનું ટિક હટાવો"],
   makeThese: ["Make these clips", "ये क्लिप बनाएँ", "આ ક્લિપ બનાવો"],
-  dlAll: ["⬇ Download all", "⬇ सब डाउनलोड", "⬇ બધું ડાઉનલોડ"],
+  dlAll: ["Download all (.zip)", "सब डाउनलोड (.zip)", "બધું ડાઉનલોડ (.zip)"],
   newVideo: ["＋ New video", "＋ नया वीडियो", "＋ નવો વીડિયો"],
   recent: ["Recent", "हाल के", "તાજેતરના"],
   drawerIntro: ["Connect once, then post any clip with one tap. Your keys stay on this computer. New to this? Open the setup guide, it walks you through every click.",
@@ -1128,6 +1136,11 @@ Object.assign(UI, {
   copiedPost: ["Post copied", "पोस्ट कॉपी हो गई", "પોસ્ટ કૉપી થઈ"],
   pf_youtube: ["YouTube", "YouTube", "YouTube"], pf_instagram: ["Instagram", "Instagram", "Instagram"], pf_tiktok: ["TikTok", "TikTok", "TikTok"],
   pf_linkedin: ["LinkedIn", "LinkedIn", "LinkedIn"], pf_x: ["X (Twitter)", "X (Twitter)", "X (Twitter)"],
+  rename: ["Rename", "नाम बदलें", "નામ બદલો"], renameP: ["Project name", "प्रोजेक्ट का नाम", "પ્રોજેક્ટનું નામ"], renameClip: ["Clip title", "क्लिप का टाइटल", "ક્લિપનું ટાઇટલ"],
+  collection: ["Collection", "कलेक्शन", "કલેક્શન"], collP: ["Put this project in a collection", "इस प्रोजेक्ट को कलेक्शन में रखें", "આ પ્રોજેક્ટને કલેક્શનમાં મૂકો"],
+  collS: ["Type a name, or leave it empty to remove.", "नाम लिखें, या हटाने के लिए ख़ाली छोड़ें।", "નામ લખો, અથવા કાઢવા ખાલી રાખો."],
+  collHave: ["Yours: {list}. Empty removes it.", "आपके: {list}। ख़ाली छोड़ें तो हट जाएगा।", "તમારા: {list}. ખાલી રાખો તો નીકળી જશે."],
+  exportFor: ["Export for editors", "एडिटर के लिए एक्सपोर्ट", "એડિટર માટે એક્સપોર્ટ"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1443,7 +1456,7 @@ function showResults(job) {
         ${c.score === best && job.clips.length > 1 ? `<span class="badge best">${t("best")}</span>` : `<span class="badge">#${c.index + 1}</span>`}
         <span class="badge dur">${(c.end - c.start).toFixed(0)}s</span>
       </div>
-      <h3>${esc(c.title || "Clip " + (c.index + 1))}</h3>
+      <h3 class="ctitle"><span>${esc(c.title || "Clip " + (c.index + 1))}</span><button class="iconbtn sm" type="button" data-rename="${c.index}" aria-label="${esc(t("rename"))}">${svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>', 14)}</button></h3>
       ${c.viral ? `<div class="vline">${viralChip(c.viral)}</div>${viralRow(c.viral)}` : ""}
       ${(c.hashtags || []).length ? `<p class="tags">${esc(c.hashtags.join(" "))}</p>` : ""}
       <div class="actions">
@@ -1458,6 +1471,10 @@ function showResults(job) {
         ${c.posts ? `<select class="full post-copy" data-posts="${c.index}" aria-label="${esc(t("copyFor"))}"><option value="">${esc(t("copyFor"))}</option>${["youtube", "instagram", "tiktok", "linkedin", "x"].map((k) => `<option value="${k}">${esc(t("pf_" + k))}</option>`).join("")}</select>` : ""}
       </div>
     </article>`).join("");
+  $("clipGrid").querySelectorAll("[data-rename]").forEach((b) => b.onclick = async () => {
+    const c = job.clips[b.dataset.rename]; const v = await askText(t("renameClip"), "", c.title || "", "", t("save"));
+    if (v) patchJob({ clip_titles: { [c.index]: v } });
+  });
   $("clipGrid").querySelectorAll("[data-posts]").forEach((sel) => sel.onchange = async () => {
     const txt = (job.clips[sel.dataset.posts].posts || {})[sel.value]; sel.value = ""; if (!txt) return;
     try { await navigator.clipboard.writeText(txt); toast(t("copiedPost"), "ok"); } catch { toast(txt); }
@@ -1473,9 +1490,22 @@ async function copyCaption(c) {
 }
 $("dlAll").onclick = () => {
   if (!currentJob) return;
-  currentJob.clips.forEach((c, i) => setTimeout(() => {
-    const a = document.createElement("a"); a.href = c.video_url; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
-  }, i * 600));
+  const a = document.createElement("a"); a.href = `/jobs/${currentJob.id}/zip`; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
+};
+$("exportSel").onchange = () => {
+  const f = $("exportSel").value; $("exportSel").value = ""; if (!f || !currentJob) return;
+  const a = document.createElement("a"); a.href = `/jobs/${currentJob.id}/export.${f}`; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
+};
+async function patchJob(body) {
+  try { currentJob = await api(`/jobs/${currentJob.id}`, { ...json(body), method:"PATCH" }); showResults(currentJob); loadRecent(); toast(t("saved"), "ok"); }
+  catch (e) { toast(e.message, "bad"); }
+}
+$("renameBtn").onclick = async () => { if (!currentJob) return; const v = await askText(t("renameP"), "", currentJob.title || "", "", t("save")); if (v) patchJob({ title: v }); };
+$("collBtn").onclick = async () => {
+  if (!currentJob) return;
+  let have = []; try { have = await api("/jobs/collections"); } catch {}
+  const v = await askText(t("collP"), have.length ? t("collHave", { list: have.join(", ") }) : t("collS"), currentJob.collection || "", "", t("save"));
+  if (v !== null) patchJob({ collection: v });
 };
 async function publishYT(b) {
   if (!accounts.yt) { toast(t("ytFirst")); openDrawer(); return; }
@@ -1501,7 +1531,7 @@ async function loadRecent() {
     $("recentList").innerHTML = jobs.map((j) => `
       <button class="ritem" type="button" data-id="${esc(j.id)}">
         <span aria-hidden="true">${icon[j.status] || "⏳"}</span>
-        <span class="t">${esc(j.title || j.source.replace(/^upload:/, ""))}</span>
+        <span class="t">${esc(j.title || j.source.replace(/^upload:/, ""))}</span>${j.collection ? `<span class="chip">${esc(j.collection)}</span>` : ""}
         <span class="muted small">${j.status === "done" ? j.clips.length + " " + t("clipsShort") : esc(LABEL[j.status] || j.status)}</span>
       </button>`).join("");
     $("recentList").querySelectorAll(".ritem").forEach((b) => b.onclick = () => openJob(b.dataset.id));

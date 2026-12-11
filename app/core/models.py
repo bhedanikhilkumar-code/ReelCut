@@ -138,6 +138,12 @@ class ReselectRequest(BaseModel):
     clips: int | None = Field(None, ge=1, le=10)
 
 
+class JobPatch(BaseModel):
+    title: str | None = Field(None, max_length=120)
+    collection: str | None = Field(None, max_length=60)  # "" removes it from its collection
+    clip_titles: dict[int, str] = {}
+
+
 class RenderRequest(BaseModel):
     clips: list[ClipSpan] | None = None  # None = render the suggested clips as-is
 
@@ -188,6 +194,7 @@ class Job(BaseModel):
     method: str | None = None
     clips: list[ClipOut] = []
     error: str | None = None
+    collection: str | None = None  # a folder name to group projects
 
 
 PlaylistJobs.model_rebuild()

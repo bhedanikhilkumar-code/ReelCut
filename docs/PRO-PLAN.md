@@ -83,9 +83,9 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | H1 | 99 transcription languages | Languages | `transcriber` any Whisper code | analyse | `language` any code | – | validate | [x] |
 | A7 | Import from Vimeo, Twitch, Kick, Loom, Rumble, Dailymotion, Wistia, Vidyard, Streamable, Drive/Dropbox public and direct links; 3-4 h sources | Video box | `downloader` any yt-dlp URL | ingest | – | yt-dlp | url | [x] |
 | B9/H2 | Caption translation | Languages | `services/translate` (LLM; NLLB optional) | S5 | `translate_to`=None | LLM / extra | ass | [x] |
-| E2 | Bulk export (ZIP of clips, SRT, thumbnails) | Results "Download all" | `GET /jobs/{id}/zip` | after | – | zipfile | api | [ ] |
-| E3 | Export EDL / FCPXML (Premiere, DaVinci, FCP) | Export + results | `services/exporters` | after | – | – | xml | [ ] |
-| D5 | Rename clips and projects; collections | Results / Recent | `PATCH /jobs/{id}` | – | – | – | api | [ ] |
+| E2 | Bulk export (ZIP of clips, SRT, thumbnails) | Results "Download all" | `GET /jobs/{id}/zip` | after | – | zipfile | api | [x] |
+| E3 | Export EDL / FCPXML (Premiere, DaVinci, FCP) | Export + results | `services/exporters` | after | – | – | xml | [x] |
+| D5 | Rename clips and projects; collections | Results / Recent | `PATCH /jobs/{id}` | – | – | – | api | [x] |
 | G1 | Documented clipping API + optional API key | Integrations | `docs/API.md`, middleware | – | env `REELCUT_API_KEY` | – | auth | [ ] |
 | G2 | Webhooks (Zapier / Make / n8n) | Integrations | `services/webhooks` | after | `webhook_url`=None | httpx | post | [ ] |
 | G3 | MCP connector (stdio; clip and schedule from Claude, ChatGPT, Cursor) | Integrations | `app/mcp_server.py` | – | – | none | rpc | [ ] |
