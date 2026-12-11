@@ -181,6 +181,7 @@ class ClipOut(BaseModel):
     video_url: str | None = None
     srt_url: str | None = None
     share_url: str | None = None
+    social_urls: dict[str, str] | None = None  # platform -> post link
     youtube_url: str | None = None
     instagram_url: str | None = None
 

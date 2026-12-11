@@ -499,3 +499,47 @@ def remove_watch(item_id: str) -> dict:
 
     watcher.remove(item_id)
     return {"removed": item_id}
+
+
+accounts_router = APIRouter(prefix="/accounts", tags=["accounts"])
+
+
+class AccountCreate(BaseModel):
+    name: str = Field("main", max_length=40)
+    fields: dict[str, str]
+
+
+@accounts_router.get("")
+def list_accounts() -> dict:
+    """Connected account names per platform (never the tokens)."""
+    from app.services import social
+
+    out = social.accounts()
+    out["_fields"] = social.FIELDS
+    return out
+
+
+@accounts_router.get("/{platform}")
+def list_platform_accounts(platform: str) -> list[str]:
+    from app.services import social
+
+    return social.accounts(platform)
+
+
+@accounts_router.post("/{platform}", status_code=201)
+def add_account(platform: str, body: AccountCreate) -> list[str]:
+    from app.services import social
+
+    try:
+        social.save_account(platform, body.name, body.fields)
+    except social.SocialError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return social.accounts(platform)
+
+
+@accounts_router.delete("/{platform}/{name}")
+def remove_account(platform: str, name: str) -> list[str]:
+    from app.services import social
+
+    social.delete_account(platform, name)
+    return social.accounts(platform)

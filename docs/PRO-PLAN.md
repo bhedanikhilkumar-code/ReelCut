@@ -104,9 +104,9 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 |---|---|---|---|---|---|---|---|---|
 | C21 | Stock B-roll (Pexels) | Edit & Audio | `services/broll` | S4 | `broll`=False, env `REELCUT_PEXELS_KEY` | httpx | mocked | [ ] |
 | C22 | AI image B-roll (OpenAI-compatible images API) | Edit & Audio | `broll.ai_image` | S4 | `broll_source`="ai" | user key | mocked | [ ] |
-| F2 | TikTok posting (Content Posting API) | Publish + accounts | `services/social.tiktok` | after | env token | httpx | mocked | [ ] |
-| F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [ ] |
-| F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [ ] |
+| F2 | TikTok posting (Content Posting API) | Publish + accounts | `services/social.tiktok` | after | env token | httpx | mocked | [x] (TikTok Content Posting API; unaudited apps post privately) |
+| F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [x] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky; Pinterest not done) |
+| F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [~] (any number of named accounts for the six new platforms; YouTube and Instagram still one each) |
 | F5 | Post analytics (YouTube stats) | Results | `publisher.stats` | – | – | google | mocked | [ ] |
 | F6 | Trend analysis (YouTube most popular) | Clipping | `publisher.trending` | – | – | google | mocked | [ ] |
 | E4 | Save to Google Drive | Export | `services/drive` | after | OAuth drive.file | google | mocked | [ ] |

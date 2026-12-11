@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.health import router as health_router
-from app.api.jobs import fonts_router, media_router, music_router, presets_router, schedule_router, share_router, watch_router
+from app.api.jobs import accounts_router, fonts_router, media_router, music_router, presets_router, schedule_router, share_router, watch_router
 from app.api.jobs import router as jobs_router
 from app.api.instagram import router as instagram_router
 from app.api.youtube import router as youtube_router
@@ -55,6 +55,7 @@ def create_app() -> FastAPI:
     app.include_router(share_router)
     app.include_router(schedule_router)
     app.include_router(watch_router)
+    app.include_router(accounts_router)
     app.include_router(youtube_router)
     app.include_router(instagram_router)
 

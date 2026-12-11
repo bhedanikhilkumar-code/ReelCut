@@ -44,7 +44,28 @@ def instagram(job, n: int, account: str | None = None, **_) -> str:
     return clip.instagram_url
 
 
+def _social(platform: str):
+    def run(job, n: int, account: str | None = None, **_) -> str:
+        from app.services import metadata, social
+
+        clip, path = _clip(job, n)
+        text = (clip.posts or {}).get(platform)
+        if not text:
+            text = metadata.template_posts(clip.title or job.title, clip.description or "", clip.hashtags).get(
+                platform if platform in metadata.PLATFORMS else "instagram")
+        public = f"{settings.public_url.rstrip('/')}/jobs/{job.id}/clips/{n}/video" if settings.public_url else None
+        try:
+            url = social.post(platform, path, text, account, public)
+        except social.SocialError as exc:
+            raise PostError(str(exc)) from exc
+        clip.social_urls = {**(clip.social_urls or {}), platform: url}
+        return url
+    return run
+
+
 PLATFORMS: dict[str, Callable[..., str]] = {"youtube": youtube, "instagram": instagram}
+for _p in ("tiktok", "linkedin", "x", "facebook", "threads", "bluesky"):
+    PLATFORMS[_p] = _social(_p)
 
 
 def post(job, n: int, platform: str, account: str | None = None, **kw) -> str:
