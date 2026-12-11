@@ -321,6 +321,7 @@
   .pro-body textarea { width:100%; resize:vertical; min-height:58px; font:inherit; font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
 
   .trim-lbl { margin-top:10px; }
+  .info-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .info-links .btn { display:inline-flex; align-items:center; gap:6px; }
   .ctitle { display:flex; align-items:flex-start; gap:6px; } .ctitle span { flex:1; min-width:0; }
   .iconbtn.sm { width:26px; height:26px; flex:none; }
   #askDlg { width:min(440px, 92vw); } #askDlg input { width:100%; margin-bottom:4px; }
@@ -754,7 +755,10 @@ const PRO_SPEC = [
     { key:"platform_posts", type:"toggle", def:false, hint:"platform_postsS" },
   ]},
   { id:"publish", icon:"publish", items:[] },
-  { id:"integrations", icon:"plug", items:[] },
+  { id:"integrations", icon:"plug", items:[
+    { key:"webhook_url", type:"text", def:"", ph:"webhookPh", hint:"webhookS", wide:true },
+    { type:"info", wide:true, label:"apiT", hint:"apiS", links:[["/docs", "apiDocs"], ["https://github.com/bhedanikhilkumar-code/ReelCut/blob/main/docs/API.md", "apiGuide"]] },
+  ]},
   { id:"languages", icon:"globe", items:[
     { key:"language", type:"select", def:"auto", optsFn:() => langOpts(["auto", "langAuto"]), hint:"languageS" },
     { key:"translate_to", type:"select", def:"", optsFn:() => langOpts(["", "trOff"]), hint:"translate_toS" },
@@ -832,6 +836,8 @@ function wirePresets() {
 }
 function proField(it) {
   if (it.type === "presets") return presetField(it);
+  if (it.type === "info") return `<div class="field wide info-card"><span class="lbl">${esc(t(it.label))}</span><p class="note">${esc(t(it.hint))}</p>
+    <div class="info-links">${it.links.map(([href, k]) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${esc(t(k))}${svg('<path d="M7 17 17 7M9 7h8v8"/>', 13)}</a>`).join("")}</div></div>`;
   const id = "pro_" + it.key, lab = t(it.label || it.key), hint = it.hint ? t(it.hint) : "";
   if (it.type === "toggle")
     return `<label class="toggle${it.wide ? " wide" : ""}"><input id="${id}" type="checkbox" data-pro="${it.key}" /><span><span>${esc(lab)}</span>${hint ? `<small>${esc(hint)}</small>` : ""}</span></label>`;
@@ -1141,6 +1147,14 @@ Object.assign(UI, {
   collS: ["Type a name, or leave it empty to remove.", "नाम लिखें, या हटाने के लिए ख़ाली छोड़ें।", "નામ લખો, અથવા કાઢવા ખાલી રાખો."],
   collHave: ["Yours: {list}. Empty removes it.", "आपके: {list}। ख़ाली छोड़ें तो हट जाएगा।", "તમારા: {list}. ખાલી રાખો તો નીકળી જશે."],
   exportFor: ["Export for editors", "एडिटर के लिए एक्सपोर्ट", "એડિટર માટે એક્સપોર્ટ"],
+  webhook_url: ["Webhook when clips are ready", "क्लिप तैयार होने पर वेबहुक", "ક્લિપ તૈયાર થાય ત્યારે વેબહૂક"],
+  webhookPh: ["https://hooks.zapier.com/…", "https://hooks.zapier.com/…", "https://hooks.zapier.com/…"],
+  webhookS: ["Zapier, Make or n8n get the titles, posts and links of every clip", "Zapier, Make या n8n को हर क्लिप के टाइटल, पोस्ट और लिंक मिलते हैं", "Zapier, Make અથવા n8n ને દરેક ક્લિપના ટાઇટલ, પોસ્ટ અને લિંક મળે છે"],
+  apiT: ["API, MCP and team access", "API, MCP और टीम ऐक्सेस", "API, MCP અને ટીમ ઍક્સેસ"],
+  apiS: ["Other apps and AI assistants (Claude, ChatGPT, Cursor) can make clips through the API or the MCP server. Teammates on your Wi-Fi can sign in. Setup is in the guide.", "दूसरे ऐप और AI असिस्टेंट (Claude, ChatGPT, Cursor) API या MCP सर्वर से क्लिप बना सकते हैं। आपके Wi-Fi पर टीम साइन इन कर सकती है। सेटअप गाइड में है।", "બીજી ઍપ અને AI આસિસ્ટન્ટ (Claude, ChatGPT, Cursor) API અથવા MCP સર્વરથી ક્લિપ બનાવી શકે છે. તમારા Wi-Fi પર ટીમ સાઇન ઇન કરી શકે છે. સેટઅપ ગાઇડમાં છે."],
+  apiDocs: ["Open API docs", "API डॉक्स खोलें", "API ડૉક્સ ખોલો"], apiGuide: ["Setup guide", "सेटअप गाइड", "સેટઅપ ગાઇડ"],
+  share: ["Share link", "शेयर लिंक", "શેર લિંક"], copyShare: ["Copy share link", "शेयर लिंक कॉपी करें", "શેર લિંક કૉપી કરો"],
+  shareCopied: ["Share link copied", "शेयर लिंक कॉपी हो गया", "શેર લિંક કૉપી થઈ"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1467,10 +1481,19 @@ function showResults(job) {
         ${c.instagram_url ? `<a class="done-link full" href="${esc(c.instagram_url)}" target="_blank" rel="noopener">${t("onIg")}</a>`
           : `<button class="btn sm ig full" type="button" data-ig="${c.index}">${t("pubIg")}</button>`}
         <a class="btn sm ghost full" href="${esc(c.srt_url)}" download>${t("srt")}</a>
+        <button class="btn sm ghost full" type="button" data-share="${c.index}">${svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>', 14)} ${esc(t(c.share_url ? "copyShare" : "share"))}</button>
         ${c.thumb_url ? `<a class="btn sm ghost full" href="${esc(c.thumb_url)}" download>${esc(t("thumbDl"))}</a>` : ""}
         ${c.posts ? `<select class="full post-copy" data-posts="${c.index}" aria-label="${esc(t("copyFor"))}"><option value="">${esc(t("copyFor"))}</option>${["youtube", "instagram", "tiktok", "linkedin", "x"].map((k) => `<option value="${k}">${esc(t("pf_" + k))}</option>`).join("")}</select>` : ""}
       </div>
     </article>`).join("");
+  $("clipGrid").querySelectorAll("[data-share]").forEach((b) => b.onclick = async () => {
+    try {
+      const j = await api(`/jobs/${job.id}/clips/${b.dataset.share}/share`, { method:"POST" });
+      const url = j.clips[b.dataset.share].share_url; currentJob = j;
+      try { await navigator.clipboard.writeText(url); toast(t("shareCopied"), "ok"); } catch { toast(url); }
+      window.open(url, "_blank", "noopener");
+    } catch (e) { toast(e.message, "bad"); }
+  });
   $("clipGrid").querySelectorAll("[data-rename]").forEach((b) => b.onclick = async () => {
     const c = job.clips[b.dataset.rename]; const v = await askText(t("renameClip"), "", c.title || "", "", t("save"));
     if (v) patchJob({ clip_titles: { [c.index]: v } });

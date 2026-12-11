@@ -24,5 +24,10 @@ class Settings(BaseSettings):
     # (Meta fetches the clip from <public_url>/jobs/<id>/clips/<n>/video).
     public_url: str | None = None
 
+    # Pro: integrations (all optional)
+    api_key: str | None = None  # other devices/apps must send it; this computer never needs it
+    users: str | None = None  # "name:password,name2:password2" for teammates on your network
+    webhook_url: str | None = None  # POSTed when any job finishes (Zapier, Make, n8n ...)
+
 
 settings = Settings()

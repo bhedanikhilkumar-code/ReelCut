@@ -2,12 +2,13 @@
 import mimetypes
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.health import router as health_router
-from app.api.jobs import fonts_router, media_router, music_router, presets_router
+from app.api.jobs import fonts_router, media_router, music_router, presets_router, share_router
 from app.api.jobs import router as jobs_router
 from app.api.instagram import router as instagram_router
 from app.api.youtube import router as youtube_router
@@ -41,8 +42,21 @@ def create_app() -> FastAPI:
     app.include_router(fonts_router)
     app.include_router(media_router)
     app.include_router(presets_router)
+    app.include_router(share_router)
     app.include_router(youtube_router)
     app.include_router(instagram_router)
+
+    @app.middleware("http")
+    async def access_guard(request: Request, call_next):
+        from app.services import access
+
+        host = request.client.host if request.client else None
+        if not access.allowed(request.url.path, host, request.headers):
+            if access.users():
+                return Response("Sign in to ReelCut", status_code=401,
+                                headers={"WWW-Authenticate": 'Basic realm="ReelCut"'})
+            return JSONResponse({"detail": "Missing or wrong API key"}, status_code=401)
+        return await call_next(request)
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 

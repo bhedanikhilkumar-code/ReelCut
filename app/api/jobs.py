@@ -4,8 +4,8 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from pydantic import ValidationError
 
 from app import pipeline
@@ -213,6 +213,20 @@ def clip_thumb(job_id: str, n: int) -> FileResponse:
     return FileResponse(_clip_file(job_id, n, "jpg"), media_type="image/jpeg", filename=f"reelcut_{job_id}_{n}.jpg")
 
 
+@router.post("/{job_id}/clips/{n}/share", response_model=Job)
+def share_clip(job_id: str, n: int, request: Request) -> Job:
+    """Make a share page for one clip (download + embed). Others can open it when this server is reachable."""
+    from app.services import sharing
+
+    job = _get(job_id)
+    if n < 0 or n >= len(job.clips):
+        raise HTTPException(404, "No such clip")
+    _clip_file(job_id, n, "mp4")
+    base = (settings.public_url or str(request.base_url)).rstrip("/")
+    job.clips[n].share_url = f"{base}/share/{sharing.create(job.id, n)}"
+    return store.update(job)
+
+
 @router.post("/{job_id}/clips/{n}/publish", response_model=Job)
 def publish_clip(job_id: str, n: int, body: PublishRequest) -> Job:
     """Upload one rendered clip to the connected YouTube channel as a Short."""
@@ -355,3 +369,50 @@ def delete_preset(name: str) -> dict:
     from app.services import media
 
     return media.delete_preset(name)
+
+
+share_router = APIRouter(prefix="/share", tags=["share"])
+
+
+def _shared(token: str):
+    from app.services import sharing
+
+    found = sharing.resolve(token)
+    if found is None:
+        raise HTTPException(404, "This share link was removed")
+    job = _get(found[0])
+    if found[1] >= len(job.clips):
+        raise HTTPException(404, "Clip not found")
+    return job, found[1]
+
+
+@share_router.get("/{token}", response_class=HTMLResponse)
+def share_page(token: str, request: Request) -> str:
+    from app.services import sharing
+
+    job, n = _shared(token)
+    base = (settings.public_url or str(request.base_url)).rstrip("/")
+    return sharing.page(job.clips[n].title or job.title, token, base, job.options.aspect.replace(":", " / "))
+
+
+@share_router.get("/{token}/embed", response_class=HTMLResponse)
+def share_embed(token: str, request: Request) -> str:
+    from app.services import sharing
+
+    _shared(token)
+    return sharing.embed(token, (settings.public_url or str(request.base_url)).rstrip("/"))
+
+
+@share_router.get("/{token}/video")
+def share_video(token: str, download: int = 0) -> FileResponse:
+    job, n = _shared(token)
+    path = _clip_file(job.id, n, "mp4")
+    return FileResponse(path, media_type="video/mp4", filename=f"{(job.clips[n].title or 'clip')[:60]}.mp4" if download else None)
+
+
+@share_router.delete("/{token}")
+def share_revoke(token: str) -> dict:
+    from app.services import sharing
+
+    sharing.revoke(token)
+    return {"revoked": token}

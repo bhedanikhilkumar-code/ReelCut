@@ -178,24 +178,32 @@ def music_path(name: str) -> Path | None:
     return path if path.exists() and path.suffix.lower() in MUSIC_EXTS else None
 
 
+def _notify(job: Job) -> Job:
+    from app.services import webhooks
+
+    if job.status in (JobStatus.done, JobStatus.failed, JobStatus.awaiting_review):
+        webhooks.notify(job, f"job.{job.status.value}")
+    return job
+
+
 def run(job: Job) -> Job:
     try:
         analyse(job)
         if job.options.review:
-            return store.update(job, status=JobStatus.awaiting_review, progress=60,
-                                message="Review the suggested clips, then render")
-        return render(job)
+            return _notify(store.update(job, status=JobStatus.awaiting_review, progress=60,
+                                        message="Review the suggested clips, then render"))
+        return _notify(render(job))
     except Exception as exc:  # noqa: BLE001 - report any failure on the job
         log.exception("Job %s failed", job.id)
-        return store.update(job, status=JobStatus.failed, error=str(exc), message="Failed")
+        return _notify(store.update(job, status=JobStatus.failed, error=str(exc), message="Failed"))
 
 
 def run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
     try:
-        return render(job, spans)
+        return _notify(render(job, spans))
     except Exception as exc:  # noqa: BLE001
         log.exception("Render for job %s failed", job.id)
-        return store.update(job, status=JobStatus.failed, error=str(exc), message="Failed")
+        return _notify(store.update(job, status=JobStatus.failed, error=str(exc), message="Failed"))
 
 
 def save_upload(job: Job, fileobj, filename: str) -> Path:

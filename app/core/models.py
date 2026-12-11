@@ -92,6 +92,7 @@ class JobOptions(BaseModel):
     thumbnail: bool = False  # best frame + title as JPG for every clip
     platform_posts: bool = False  # ready-to-paste posts for YouTube, Instagram, TikTok, LinkedIn, X
     translate_to: str | None = None  # caption language code (LLM or Argos Translate)
+    webhook_url: str | None = Field(None, pattern=r"^https?://")  # POST when this job finishes
 
     @model_validator(mode="after")
     def _check_language(self):
@@ -179,6 +180,7 @@ class ClipOut(BaseModel):
     layout: str | None = None
     video_url: str | None = None
     srt_url: str | None = None
+    share_url: str | None = None
     youtube_url: str | None = None
     instagram_url: str | None = None
 
