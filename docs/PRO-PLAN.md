@@ -140,8 +140,8 @@ YouTube, Instagram, TikTok, X, LinkedIn with several accounts per platform → F
 
 | ID | Feature | UI | Backend | Stage | JobOptions (default) | Tests | Status |
 |---|---|---|---|---|---|---|---|
-| SR1 | Square Frame layout: landscape video in a square in the middle of 9:16, hook title above, captions below | Settings framing select | `renderer` layout `square` | S2 | `layout` +"square" | filter, render | [ ] |
-| SR2 | Clip duration selector (Auto, <30 s, 30-60 s, 60-90 s, 90 s-3 min) | Settings, above clip length | UI preset sets `min_len`/`max_len` | analyse | – (existing fields) | static | [ ] |
+| SR1 | Square Frame layout: landscape video in a square in the middle of 9:16, hook title above, captions below | Settings framing select | `renderer` layout `square` | S2 | `layout` +"square" | filter, render | [x] |
+| SR2 | Clip duration selector (Auto, <30 s, 30-60 s, 60-90 s, 90 s-3 min) | Settings, above clip length | UI preset sets `min_len`/`max_len` | analyse | – (existing fields) | static | [x] |
 
 ## Already in ReelCut before this plan (HAVE)
 

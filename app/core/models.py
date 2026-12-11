@@ -39,7 +39,7 @@ class JobOptions(BaseModel):
     min_len: float = Field(20, ge=5, le=120)
     max_len: float = Field(60, ge=10, le=180)
     aspect: Literal["9:16", "4:5", "1:1", "16:9"] = "9:16"
-    layout: Literal["auto", "card", "crop", "split", "track", "motion"] = "auto"
+    layout: Literal["auto", "card", "crop", "split", "track", "motion", "square"] = "auto"
     caption_style: Literal["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single", "none"] = "karaoke"
     caption_position: Literal["bottom", "middle", "top"] = "bottom"
     # "roman" writes Hindi/Gujarati speech in Roman letters (Hinglish style).

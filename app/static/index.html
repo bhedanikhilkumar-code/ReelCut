@@ -331,6 +331,7 @@
   .idea { padding:10px 0; border-bottom:1px solid var(--line); } .idea ol { margin:6px 0 0; padding-left:18px; }
   #tpDlg { width:min(760px, 94vw); } #tpText { width:100%; font:inherit; font-size:15px; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
   .tp-roll { height:min(60vh, 520px); overflow:hidden; font-size:clamp(26px, 4.2vw, 44px); line-height:1.45; font-weight:650; white-space:pre-wrap; padding:30vh 6px; cursor:pointer; }
+  .wide-dur { grid-column:1 / -1; } #durSeg button { padding:0 6px; }
   .ctitle { display:flex; align-items:flex-start; gap:6px; } .ctitle span { flex:1; min-width:0; }
   .iconbtn.sm { width:26px; height:26px; flex:none; }
   #askDlg { width:min(440px, 92vw); } #askDlg input { width:100%; margin-bottom:4px; }
@@ -516,7 +517,12 @@
         </div>
         <div class="grid">
           <div class="field"><label for="layout" data-i18n="framing">Framing</label>
-            <select id="layout"><option value="auto" data-i18n="frAuto">Auto – follow the speaker's face</option><option value="card" data-i18n="frCard">Blurred background card</option><option value="crop" data-i18n="frCrop">Centre crop</option><option value="track" data-i18n="frTrack">Follow the speaker as they move</option><option value="motion" data-i18n="frMotion">Follow the action (movement)</option><option value="split" data-i18n="frSplit">Split screen: speaker on top</option></select></div>
+            <select id="layout"><option value="auto" data-i18n="frAuto">Auto – follow the speaker's face</option><option value="card" data-i18n="frCard">Blurred background card</option><option value="crop" data-i18n="frCrop">Centre crop</option><option value="track" data-i18n="frTrack">Follow the speaker as they move</option><option value="motion" data-i18n="frMotion">Follow the action (movement)</option><option value="split" data-i18n="frSplit">Split screen: speaker on top</option><option value="square" data-i18n="frSquare">Square frame: title above, captions below</option></select></div>
+          <div class="field wide-dur"><span class="lbl" id="lblDur" data-i18n="duration">Clip duration</span>
+            <div class="seg" role="group" aria-labelledby="lblDur" id="durSeg">
+              <button type="button" data-d="20-60" data-i18n="dAuto">Auto</button><button type="button" data-d="10-30">&lt;30s</button>
+              <button type="button" data-d="30-60">30–60s</button><button type="button" data-d="60-90">60–90s</button><button type="button" data-d="90-180">90s–3m</button>
+            </div></div>
           <div class="field"><span class="lbl" data-i18n="length">Clip length (seconds)</span>
             <div style="display:flex;gap:8px;align-items:center">
               <input id="min_len" type="number" min="5" max="120" aria-label="Shortest clip in seconds" />
@@ -1307,6 +1313,8 @@ Object.assign(UI, {
   tpSpeed: ["Speed", "रफ़्तार", "ઝડપ"], tpStart: ["Start", "शुरू", "શરૂ"], tpEmpty: ["Paste your script first.", "पहले स्क्रिप्ट डालें।", "પહેલા સ્ક્રિપ્ટ નાખો."],
   enhance: ["Sharper upscale", "ज़्यादा शार्प अपस्केल", "વધુ શાર્પ અપસ્કેલ"], enhanceS: ["For small videos sent to 2K or 4K", "छोटे वीडियो को 2K या 4K करने पर", "નાના વીડિયોને 2K અથવા 4K કરતી વખતે"],
   voiceover: ["AI voiceover of the title", "टाइटल की AI आवाज़", "ટાઇટલનો AI અવાજ"], voiceoverS: ["Needs Piper installed (see the guide)", "Piper इंस्टॉल होना चाहिए (गाइड देखें)", "Piper ઇન્સ્ટૉલ હોવું જોઈએ (ગાઇડ જુઓ)"],
+  frSquare: ["Square frame: title above, captions below", "स्क्वेयर फ़्रेम: ऊपर टाइटल, नीचे कैप्शन", "સ્ક્વેર ફ્રેમ: ઉપર ટાઇટલ, નીચે કૅપ્શન"],
+  duration: ["Clip duration", "क्लिप की लंबाई", "ક્લિપની લંબાઈ"], dAuto: ["Auto", "ऑटो", "ઑટો"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1356,6 +1364,7 @@ function paint() {
   for (const k of ["layout","min_len","max_len","font_size","music_volume"]) $(k).value = S[k];
   $("music").value = S.music || "";
   $("hook_title").checked = S.hook_title; $("review").checked = S.review;
+  document.querySelectorAll("#durSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.d === `${S.min_len}-${S.max_len}`)));
   $("fsOut").textContent = S.font_size; $("mvOut").textContent = Math.round(S.music_volume * 100) + "%";
   paintPro(); summarize(); renderPreview();
 }
@@ -1408,6 +1417,10 @@ document.querySelectorAll("[data-key]").forEach((g) => g.addEventListener("click
   const b = e.target.closest("button[data-v]"); if (!b) return;
   S[g.dataset.key] = b.dataset.v; paint(); save();
 }));
+$("durSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-d]"); if (!b) return;
+  const [a, z] = b.dataset.d.split("-").map(Number); S.min_len = a; S.max_len = z; paint(); save();
+});
 $("clipsMinus").onclick = () => { S.clips = Math.max(1, S.clips - 1); paint(); save(); };
 $("clipsPlus").onclick = () => { S.clips = Math.min(10, S.clips + 1); paint(); save(); };
 for (const k of ["layout"]) $(k).onchange = () => { S[k] = $(k).value; save(); };

@@ -163,16 +163,16 @@ def _framing(job: Job, opts, clip: ClipOut) -> tuple[str, float, list]:
     """(renderer layout, crop x, tracking samples) for one clip."""
     src = _source_path(job)
     if clip.crop_x is not None:  # manual reframe from the review step
-        return ("split" if opts.layout == "split" else "crop"), clip.crop_x, []
+        return (opts.layout if opts.layout in ("split", "square") else "crop"), clip.crop_x, []
     if opts.layout in ("track", "motion"):
         pts = face_tracker.track(src, clip.start, clip.end, mode="face" if opts.layout == "track" else "motion")
         if pts:
             return "crop", pts[0][1], pts
         found, x = face_tracker.choose_layout(src, clip.start, clip.end)
         return found, x, []
-    if opts.layout == "split":
+    if opts.layout in ("split", "square"):
         _, x = face_tracker.choose_layout(src, clip.start, clip.end)
-        return "split", x, []
+        return opts.layout, x, []
     if opts.layout in ("auto", "crop"):
         found, x = face_tracker.choose_layout(src, clip.start, clip.end)
         return ((found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)) + ([],)

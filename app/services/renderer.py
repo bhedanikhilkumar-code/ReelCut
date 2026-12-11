@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Literal
 
 AspectRatio = Literal["9:16", "4:5", "1:1", "16:9"]
-Layout = Literal["card", "crop", "split"]
+Layout = Literal["card", "crop", "split", "square"]
 
 SIZES: dict[str, tuple[int, int]] = {
     "9:16": (1080, 1920), "4:5": (1080, 1350), "1:1": (1080, 1080), "16:9": (1920, 1080),
@@ -132,6 +132,15 @@ def build_filter(
         graph = (
             f"{src}scale={w}:{h}:force_original_aspect_ratio=increase,"
             f"crop={w}:{h}:x='max(0,min(iw-{w},iw*({xexpr})-{w}/2))':y='(ih-{h})/2',setsar=1"
+        )
+    elif layout == "square":
+        # landscape video in a centred square over a blurred copy; title above it, captions below
+        graph = (
+            f"{src}split=2[bg][fg];"
+            f"[bg]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=20:2[bgb];"
+            f"[fg]scale={w}:{w}:force_original_aspect_ratio=increase,"
+            f"crop={w}:{w}:x='max(0,min(iw-{w},iw*({xexpr})-{w}/2))':y='(ih-{w})/2'[sq];"
+            f"[bgb][sq]overlay=0:(H-h)/2,setsar=1"
         )
     elif layout == "split":
         half = h // 2 // 2 * 2

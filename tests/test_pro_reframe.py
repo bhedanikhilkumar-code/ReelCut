@@ -62,3 +62,16 @@ def test_split_render_with_game_video(tmp_path):
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
                                capture_output=True, text=True).stdout)
     assert 1.8 < dur < 2.3
+
+
+def test_square_frame_layout():
+    g = build_filter(None, "9:16", "square", 0.4)
+    assert "crop=1080:1080" in g and "overlay=0:(H-h)/2" in g
+    assert JobOptions(layout="square").layout == "square"
+
+
+@needs_ffmpeg
+def test_square_render(tmp_path):
+    src = tmp_path / "s.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=25:duration=1", str(src)], check=True)
+    assert render_clip(src, tmp_path / "o.mp4", 0, 1, None, layout="square").exists()
