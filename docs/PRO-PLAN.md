@@ -70,26 +70,26 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | C10 | Upload own media overlays (image, GIF, video) | Edit & Audio | `renderer` overlay enable= | S4 | `overlays`=[] | – | cmd | [ ] |
 | B8 | Custom emojis (word → your image) | Captions | `emoji` → overlays | S4 | `custom_emojis`={} | – | cmd | [ ] |
 | C11 | Sound effects (generated whoosh/pop/ding pack) | Edit & Audio | `services/sfx` lavfi | S6 | `sfx`=False | FFmpeg | files | [ ] |
-| C12 | Split-screen / screenshare / gameplay layout | Settings framing | `renderer` vstack | S2 | `layout` +"split" | – | filter | [ ] |
+| C12 | Split-screen / screenshare / gameplay layout (your own gameplay or background video under the speaker) | Settings framing | `renderer` vstack | S2 | `layout` +"split" | – | filter | [ ] |
 | C13 | Custom / manual reframing | Review card slider + Settings | `ClipSpan.crop_x` | S2 | per clip | – | api | [ ] |
 | C14 | Active-speaker / face tracking over time | Settings framing | `face_tracker.track` piecewise x | S2 | `layout` +"track" | OpenCV | expr | [ ] |
 | C15 | Moving-object tracking (motion centroid) | Settings framing | `face_tracker.motion_track` | S2 | `layout` +"motion" | OpenCV | expr | [ ] |
-| A2 | Virality score per clip | Results + review badge | `selector.virality` 0-100 | analyse | – | – | score | [ ] |
+| A2 | Virality score per clip (with Hook 40 % / Pacing 35 % / Engagement 25 % breakdown, High/Medium/Low) | Results + review badge | `selector.virality` 0-100 | analyse | – | – | score | [ ] |
 | A3 | Re-run clipping with a new prompt | Results "Find again" | `POST /jobs/{id}/reselect` | analyse | – | – | api | [ ] |
-| A4 | Prompt-to-clip (topic search) | Clipping | `ai_picker` prompt / keyword boost | analyse | `clip_prompt`=None | LLM optional | pick | [ ] |
+| A4 | Prompt-to-clip (topic search) + Clip Type templates | Clipping | `ai_picker` prompt / keyword boost | analyse | `clip_prompt`=None | LLM optional | pick | [ ] |
 | A5 | Clipping by sound peaks / emotion (laughter, loudness) | Clipping | `selector` signal | analyse | `clip_signal`="speech" | numpy | pick | [ ] |
 | A6 | Title / description / hashtags + per-platform post rewrite | Results "Copy for…" | `metadata.platform_posts` | after | `platform_posts`=False | LLM optional | posts | [ ] |
 | C16 | Thumbnail generator | Export + result card | `services/thumbnail` | after | `thumbnail`=False | OpenCV, FFmpeg | jpg | [ ] |
 | H1 | 99 transcription languages | Languages | `transcriber` any Whisper code | analyse | `language` any code | – | validate | [ ] |
-| A7 | Import from Vimeo, Twitch, Drive/Dropbox public links … | Video box | `downloader` any yt-dlp URL | ingest | – | yt-dlp | url | [ ] |
+| A7 | Import from Vimeo, Twitch, Kick, Loom, Rumble, Dailymotion, Wistia, Vidyard, Streamable, Drive/Dropbox public and direct links; 3-4 h sources | Video box | `downloader` any yt-dlp URL | ingest | – | yt-dlp | url | [ ] |
 | B9/H2 | Caption translation | Languages | `services/translate` (LLM; NLLB optional) | S5 | `translate_to`=None | LLM / extra | ass | [ ] |
 | E2 | Bulk export (ZIP of clips, SRT, thumbnails) | Results "Download all" | `GET /jobs/{id}/zip` | after | – | zipfile | api | [ ] |
 | E3 | Export EDL / FCPXML (Premiere, DaVinci, FCP) | Export + results | `services/exporters` | after | – | – | xml | [ ] |
 | D5 | Rename clips and projects; collections | Results / Recent | `PATCH /jobs/{id}` | – | – | – | api | [ ] |
 | G1 | Documented clipping API + optional API key | Integrations | `docs/API.md`, middleware | – | env `REELCUT_API_KEY` | – | auth | [ ] |
 | G2 | Webhooks (Zapier / Make / n8n) | Integrations | `services/webhooks` | after | `webhook_url`=None | httpx | post | [ ] |
-| G3 | MCP connector (stdio) | Integrations | `app/mcp_server.py` | – | – | none | rpc | [ ] |
-| G4 | Share links (read-only clip page) | Results "Share" | `/share/{token}` | – | – | – | api | [ ] |
+| G3 | MCP connector (stdio; clip and schedule from Claude, ChatGPT, Cursor) | Integrations | `app/mcp_server.py` | – | – | none | rpc | [ ] |
+| G4 | Share links (local share page per clip, download + embed code) | Results "Share" | `/share/{token}` | – | – | – | api | [ ] |
 | G5 | Team workspace (LAN users, basic auth) | Integrations | env `REELCUT_USERS` | – | – | – | auth | [ ] |
 | F1 | Local scheduler + scheduler API (+ YouTube publishAt) | Publish + result card | `services/scheduler` | after | – | thread | api | [ ] |
 | A8 | Auto-import new videos from a channel | Clipping | `services/watcher` (RSS / yt-dlp) | ingest | – | yt-dlp | api | [ ] |
@@ -97,23 +97,6 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | C18 | Full AI auto edit (one switch) | Edit & Audio | turns on C1 C2 C5 B6 C6 | all | `auto_edit`=False | – | options | [ ] |
 | C19 | Video ideas / scripts from the transcript | Results | `ideas` endpoint (LLM; template) | after | – | LLM optional | api | [ ] |
 | C20 | Teleprompter | Video box link | UI only | – | – | – | static | [ ] |
-
-## ScaleReach (scalereach.ai) additions
-
-Requested on 11 Dec 2026. Where a row overlaps an existing one, it extends that row and both boxes tick together.
-
-| ID | Feature | UI | Backend | Stage | JobOptions (default) | Overlaps | Tests | Status |
-|---|---|---|---|---|---|---|---|---|
-| S1 | Square Frame layout: landscape video in a square in the middle of 9:16, hook title above, captions below | Settings framing select | `renderer` layout `square` (blurred bg + 1:1 centre crop) | S2 | `layout` +"square" | – | filter, render | [ ] |
-| S2 | Split screen with a gameplay / background video under the speaker | Edit & Audio (file pick) | `renderer` split bottom = looping `Overlay` input | S2 | `split_video`=None (uses `layout`="split") | C12 | render | [ ] |
-| S3 | Viral Score breakdown: 0-100, High/Medium/Low, Hook 40 %, Pacing 35 %, Engagement 25 % | Results + review badge, breakdown on hover/tap | `selector.viral_breakdown` | analyse | – | A2 | score | [ ] |
-| S4 | AI thumbnail per clip (best frame + text) | Export + result card | `services/thumbnail` | after | `thumbnail`=False | C16 | jpg | [ ] |
-| S5 | Clip Type templates (Viral, Educational, Funny, Story, Motivational, Podcast Q&A, Custom prompt) | Clipping select + prompt box | `ai_picker` type → prompt + keyword boost | analyse | `clip_type`="auto", `clip_prompt`=None | A4 | pick | [ ] |
-| S6 | Clip duration selector (Auto, <30 s, 30-60 s, 60-90 s, 90 s-3 min) | Settings next to clip length | UI preset sets `min_len`/`max_len` | analyse | – (existing fields) | – | static | [ ] |
-| S7 | Public share link: local share page per clip with download and embed code | Results "Share" | `/share/{token}`, `/share/{token}/embed` | after | – | G4 | api | [ ] |
-| S8 | More import sources (Twitch, Kick, Loom, Rumble, Dailymotion, Wistia, Vidyard, Streamable, direct links), sources of 3-4 h | Video box | `downloader` any http(s) URL via yt-dlp; no length cap | ingest | – | A7 | url | [ ] |
-| S9 | MCP server so Claude, ChatGPT or Cursor can clip and schedule | Integrations (copy config) | `app/mcp_server.py` (stdio, no deps) | – | – | G3 | rpc | [ ] |
-| S10 | Scheduler for YouTube, Instagram, TikTok, X, LinkedIn with multiple accounts per platform | Publish + result card | `services/scheduler`, named accounts | after | – | F1, F2, F3, F4 | api | [ ] |
 
 ## Phase 2 – cloud, with the user's own key / OAuth
 
@@ -145,6 +128,20 @@ Requested on 11 Dec 2026. Where a row overlaps an existing one, it extends that 
 | C32 | AI avatars / actors / skits | cloud-only | [ ] |
 | H3 | AI dubbing (voice translation) | GPU | [ ] |
 | H4 | AI lip-sync dub | GPU | [ ] |
+
+## Phase 4 – ScaleReach-only additions (built after every feature from the research list)
+
+Requested 11 Dec 2026. ScaleReach items already covered by a research-list feature are not repeated; their details are
+folded into that row: Split screen with gameplay video → C12 · Viral Score breakdown (Hook 40 %, Pacing 35 %,
+Engagement 25 %, High/Medium/Low) → A2 · AI thumbnail per clip → C16 · Clip Type templates + custom prompt → A4/A5 ·
+Public share page with download and embed → G4 · Twitch, Kick, Loom, Rumble, Dailymotion, Wistia, Vidyard, Streamable,
+direct links and 3-4 h sources → A7 · MCP server for Claude, ChatGPT, Cursor (clip and schedule) → G3 · Scheduler for
+YouTube, Instagram, TikTok, X, LinkedIn with several accounts per platform → F1 + F2 + F3 + F4.
+
+| ID | Feature | UI | Backend | Stage | JobOptions (default) | Tests | Status |
+|---|---|---|---|---|---|---|---|
+| S1 | Square Frame layout: landscape video in a square in the middle of 9:16, hook title above, captions below | Settings framing select | `renderer` layout `square` | S2 | `layout` +"square" | filter, render | [ ] |
+| S6 | Clip duration selector (Auto, <30 s, 30-60 s, 60-90 s, 90 s-3 min) | Settings, above clip length | UI preset sets `min_len`/`max_len` | analyse | – (existing fields) | static | [ ] |
 
 ## Already in ReelCut before this plan (HAVE)
 
