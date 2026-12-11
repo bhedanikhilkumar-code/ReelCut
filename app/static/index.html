@@ -322,6 +322,10 @@
 
   .trim-lbl { margin-top:10px; }
   .info-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; } .info-links .btn { display:inline-flex; align-items:center; gap:6px; }
+  .mini-list { display:grid; gap:6px; margin-top:8px; }
+  .mini-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--line); border-radius:10px; font-size:13px; }
+  .mini-item .mi-main { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #schedDlg { width:min(420px, 92vw); } #schedDlg select, #schedDlg input { width:100%; }
   .ctitle { display:flex; align-items:flex-start; gap:6px; } .ctitle span { flex:1; min-width:0; }
   .iconbtn.sm { width:26px; height:26px; flex:none; }
   #askDlg { width:min(440px, 92vw); } #askDlg input { width:100%; margin-bottom:4px; }
@@ -657,6 +661,14 @@
   <input id="askInput" type="text" autocomplete="off" />
   <div class="row"><button class="btn" id="askNo" type="button" data-i18n="cancel">Cancel</button><button class="btn primary" id="askYes" type="button">OK</button></div>
 </dialog>
+<dialog id="schedDlg">
+  <h3 data-i18n="schedNew">Schedule this clip</h3>
+  <label class="lbl" for="schPlat" data-i18n="platform">Platform</label><select id="schPlat"></select>
+  <label class="lbl" for="schAcct" style="margin-top:10px" data-i18n="account">Account</label><select id="schAcct"></select>
+  <label class="lbl" for="schWhen" style="margin-top:10px" data-i18n="when">When</label><input id="schWhen" type="datetime-local" />
+  <p class="muted small" data-i18n="schedS">Posts go out while ReelCut is running on this computer.</p>
+  <div class="row"><button class="btn" id="schNo" type="button" data-i18n="cancel">Cancel</button><button class="btn primary" id="schYes" type="button" data-i18n="schedule">Schedule</button></div>
+</dialog>
 <div id="toasts" aria-live="polite"></div>
 
 <script>
@@ -710,6 +722,7 @@ const PRO_SPEC = [
     { key:"clip_type", type:"select", def:"auto", opts:[["auto", "ctAuto"], ["viral", "ctViral"], ["educational", "ctEdu"], ["funny", "ctFunny"], ["story", "ctStory"], ["motivational", "ctMotiv"], ["podcast", "ctPod"], ["product", "ctProduct"]] },
     { key:"clip_signal", type:"select", def:"speech", opts:[["speech", "sgSpeech"], ["energy", "sgEnergy"], ["emotion", "sgEmotion"]] },
     { key:"clip_prompt", type:"text", def:"", ph:"promptPh", hint:"promptS", wide:true },
+    { type:"watch", wide:true },
   ]},
   { id:"captions", icon:"cc", items:[
     { key:"caption_color", type:"color", def:"" },
@@ -754,7 +767,9 @@ const PRO_SPEC = [
     { key:"thumbnail", type:"toggle", def:false, hint:"thumbnailS" },
     { key:"platform_posts", type:"toggle", def:false, hint:"platform_postsS" },
   ]},
-  { id:"publish", icon:"publish", items:[] },
+  { id:"publish", icon:"publish", items:[
+    { type:"schedule", wide:true },
+  ]},
   { id:"integrations", icon:"plug", items:[
     { key:"webhook_url", type:"text", def:"", ph:"webhookPh", hint:"webhookS", wide:true },
     { type:"info", wide:true, label:"apiT", hint:"apiS", links:[["/docs", "apiDocs"], ["https://github.com/bhedanikhilkumar-code/ReelCut/blob/main/docs/API.md", "apiGuide"]] },
@@ -836,6 +851,10 @@ function wirePresets() {
 }
 function proField(it) {
   if (it.type === "presets") return presetField(it);
+  if (it.type === "schedule") return `<div class="field wide"><span class="lbl">${esc(t("schedT"))}</span><div class="mini-list" id="schedList"></div><p class="note">${esc(t("schedS"))}</p></div>`;
+  if (it.type === "watch") return `<div class="field wide"><label class="lbl" for="watchUrl">${esc(t("watchT"))}</label>
+    <div class="file-row"><input id="watchUrl" type="text" placeholder="${esc(t("watchPh"))}" autocomplete="off" /><button class="btn sm" type="button" id="watchAdd">${esc(t("watchGo"))}</button></div>
+    <div class="mini-list" id="watchList"></div><p class="note">${esc(t("watchS"))}</p></div>`;
   if (it.type === "info") return `<div class="field wide info-card"><span class="lbl">${esc(t(it.label))}</span><p class="note">${esc(t(it.hint))}</p>
     <div class="info-links">${it.links.map(([href, k]) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${esc(t(k))}${svg('<path d="M7 17 17 7M9 7h8v8"/>', 13)}</a>`).join("")}</div></div>`;
   const id = "pro_" + it.key, lab = t(it.label || it.key), hint = it.hint ? t(it.hint) : "";
@@ -871,7 +890,58 @@ function buildPro() {
   $("proGroups").querySelectorAll("[data-upload]").forEach((b) => b.onclick = () => $("proGroups").querySelector(`[data-file="${b.dataset.upload}"]`).click());
   $("proGroups").querySelectorAll("[data-file]").forEach((inp) => inp.onchange = () => proUpload(PRO_ITEMS().find((x) => x.key === inp.dataset.file), inp));
   $("proGroups").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => (PRO_ACTIONS[b.dataset.act] || (() => {}))(b));
-  proLoadFiles(); wirePresets();
+  proLoadFiles(); wirePresets(); loadSchedule(); wireWatch();
+}
+const PLAT = { youtube:"YouTube", instagram:"Instagram", tiktok:"TikTok", x:"X", linkedin:"LinkedIn", facebook:"Facebook", bluesky:"Bluesky", threads:"Threads", pinterest:"Pinterest" };
+async function loadSchedule() {
+  const box = $("schedList"); if (!box) return;
+  let items = []; try { items = await api("/schedule"); } catch {}
+  const fmt = (w) => new Date(w).toLocaleString(uiLang === "en" ? "en-IN" : uiLang + "-IN", { dateStyle:"medium", timeStyle:"short" });
+  box.innerHTML = items.length ? items.slice(-12).map((i) => `<div class="mini-item"><span class="mi-main">${esc(PLAT[i.platform] || i.platform)} · ${esc(fmt(i.when))}</span>
+    <span class="chip">${esc(t("st_" + i.status))}</span>${i.status === "scheduled" ? `<button class="iconbtn sm" type="button" data-unsched="${esc(i.id)}" aria-label="${esc(t("cancel"))}">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 13)}</button>` : ""}</div>`).join("")
+    : `<p class="note">${esc(t("schedNone"))}</p>`;
+  box.querySelectorAll("[data-unsched]").forEach((b) => b.onclick = async () => { await api(`/schedule/${b.dataset.unsched}`, { method:"DELETE" }); loadSchedule(); });
+}
+async function loadWatches() {
+  const box = $("watchList"); if (!box) return;
+  let items = []; try { items = await api("/watch"); } catch {}
+  box.innerHTML = items.map((w) => `<div class="mini-item"><span class="mi-main">${esc(w.url)}</span><span class="chip">${esc(t("watchJobs", { n: w.jobs.length }))}</span>
+    <button class="iconbtn sm" type="button" data-unwatch="${esc(w.id)}" aria-label="${esc(t("delete"))}">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 13)}</button></div>`).join("");
+  box.querySelectorAll("[data-unwatch]").forEach((b) => b.onclick = async () => { await api(`/watch/${b.dataset.unwatch}`, { method:"DELETE" }); loadWatches(); });
+}
+function wireWatch() {
+  if (!$("watchAdd")) return;
+  $("watchAdd").onclick = async () => {
+    const url = $("watchUrl").value.trim(); if (!url) return;
+    $("watchAdd").disabled = true;
+    try { await api("/watch", json({ url, options: options() })); $("watchUrl").value = ""; toast(t("watchOn"), "ok"); loadWatches(); }
+    catch (e) { toast(e.message, "bad"); } finally { $("watchAdd").disabled = false; }
+  };
+  loadWatches();
+}
+function isoLocal(v) {  // "2026-12-12T18:30" in the browser's zone -> ISO with offset
+  const d = new Date(v); const off = -d.getTimezoneOffset(), sign = off >= 0 ? "+" : "-", a = Math.abs(off);
+  return `${v}:00${sign}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
+}
+async function scheduleClip(n) {
+  let plats = ["youtube", "instagram"]; try { plats = await api("/schedule/platforms"); } catch {}
+  $("schPlat").innerHTML = plats.map((p) => `<option value="${p}">${esc(PLAT[p] || p)}</option>`).join("");
+  const d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0);
+  $("schWhen").value = new Date(d - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
+  const dlg = $("schedDlg"); dlg.showModal();
+  $("schNo").onclick = () => dlg.close();
+  $("schYes").onclick = async () => {
+    try {
+      await api("/schedule", json({ job_id: currentJob.id, n: Number(n), platform: $("schPlat").value, when: isoLocal($("schWhen").value), account: $("schAcct").value || null }));
+      dlg.close(); toast(t("schedOk"), "ok"); loadSchedule();
+    } catch (e) { toast(e.message, "bad"); }
+  };
+  loadAccountsFor($("schPlat").value);
+  $("schPlat").onchange = () => loadAccountsFor($("schPlat").value);
+}
+async function loadAccountsFor(platform) {
+  const sel = $("schAcct"); sel.innerHTML = `<option value="">${esc(t("defAcct"))}</option>`;
+  try { const list = await api(`/accounts/${platform}`); sel.innerHTML += list.map((a) => `<option>${esc(a)}</option>`).join(""); } catch {}
 }
 const PRO_ACTIONS = {};
 async function proUpload(it, inp) {
@@ -1155,6 +1225,17 @@ Object.assign(UI, {
   apiDocs: ["Open API docs", "API डॉक्स खोलें", "API ડૉક્સ ખોલો"], apiGuide: ["Setup guide", "सेटअप गाइड", "સેટઅપ ગાઇડ"],
   share: ["Share link", "शेयर लिंक", "શેર લિંક"], copyShare: ["Copy share link", "शेयर लिंक कॉपी करें", "શેર લિંક કૉપી કરો"],
   shareCopied: ["Share link copied", "शेयर लिंक कॉपी हो गया", "શેર લિંક કૉપી થઈ"],
+  schedT: ["Scheduled posts", "शेड्यूल की गई पोस्ट", "શેડ્યૂલ કરેલી પોસ્ટ"], schedNone: ["Nothing scheduled. Use Schedule on a finished clip.", "कुछ शेड्यूल नहीं। तैयार क्लिप पर Schedule दबाएँ।", "કંઈ શેડ્યૂલ નથી. તૈયાર ક્લિપ પર Schedule દબાવો."],
+  schedS: ["Posts go out while ReelCut is running on this computer.", "ReelCut इस कंप्यूटर पर चालू रहे तब पोस्ट जाती है।", "ReelCut આ કમ્પ્યુટર પર ચાલુ હોય ત્યારે પોસ્ટ જાય છે."],
+  schedNew: ["Schedule this clip", "यह क्लिप शेड्यूल करें", "આ ક્લિપ શેડ્યૂલ કરો"], schedule: ["Schedule", "शेड्यूल", "શેડ્યૂલ"],
+  schedOk: ["Scheduled", "शेड्यूल हो गया", "શેડ્યૂલ થયું"], platform: ["Platform", "प्लेटफ़ॉर्म", "પ્લેટફોર્મ"], account: ["Account", "अकाउंट", "એકાઉન્ટ"],
+  when: ["When", "कब", "ક્યારે"], defAcct: ["Main account", "मुख्य अकाउंट", "મુખ્ય એકાઉન્ટ"],
+  st_scheduled: ["Waiting", "इंतज़ार", "રાહ"], st_posted: ["Posted", "पोस्ट हो गई", "પોસ્ટ થઈ"], st_failed: ["Failed", "नहीं हुई", "ન થઈ"],
+  watchT: ["Auto-clip new uploads from a channel", "चैनल के नए वीडियो की अपने-आप क्लिप", "ચેનલના નવા વીડિયોની આપમેળે ક્લિપ"],
+  watchPh: ["https://www.youtube.com/@yourchannel", "https://www.youtube.com/@yourchannel", "https://www.youtube.com/@yourchannel"],
+  watchGo: ["Watch", "देखें", "જુઓ"], watchOn: ["Watching. New videos will be clipped.", "देख रहे हैं। नए वीडियो की क्लिप बनेगी।", "જોઈ રહ્યા છીએ. નવા વીડિયોની ક્લિપ બનશે."],
+  watchS: ["Checks every hour with your current settings while ReelCut runs.", "ReelCut चालू रहे तब हर घंटे आपकी अभी की सेटिंग से जाँचता है।", "ReelCut ચાલુ હોય ત્યારે દર કલાકે તમારી હાલની સેટિંગથી તપાસે છે."],
+  watchJobs: ["{n} clipped", "{n} क्लिप हुए", "{n} ક્લિપ થયા"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
@@ -1481,11 +1562,13 @@ function showResults(job) {
         ${c.instagram_url ? `<a class="done-link full" href="${esc(c.instagram_url)}" target="_blank" rel="noopener">${t("onIg")}</a>`
           : `<button class="btn sm ig full" type="button" data-ig="${c.index}">${t("pubIg")}</button>`}
         <a class="btn sm ghost full" href="${esc(c.srt_url)}" download>${t("srt")}</a>
+        <button class="btn sm ghost full" type="button" data-sched="${c.index}">${svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>', 14)} ${esc(t("schedule"))}</button>
         <button class="btn sm ghost full" type="button" data-share="${c.index}">${svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>', 14)} ${esc(t(c.share_url ? "copyShare" : "share"))}</button>
         ${c.thumb_url ? `<a class="btn sm ghost full" href="${esc(c.thumb_url)}" download>${esc(t("thumbDl"))}</a>` : ""}
         ${c.posts ? `<select class="full post-copy" data-posts="${c.index}" aria-label="${esc(t("copyFor"))}"><option value="">${esc(t("copyFor"))}</option>${["youtube", "instagram", "tiktok", "linkedin", "x"].map((k) => `<option value="${k}">${esc(t("pf_" + k))}</option>`).join("")}</select>` : ""}
       </div>
     </article>`).join("");
+  $("clipGrid").querySelectorAll("[data-sched]").forEach((b) => b.onclick = () => scheduleClip(b.dataset.sched));
   $("clipGrid").querySelectorAll("[data-share]").forEach((b) => b.onclick = async () => {
     try {
       const j = await api(`/jobs/${job.id}/clips/${b.dataset.share}/share`, { method:"POST" });

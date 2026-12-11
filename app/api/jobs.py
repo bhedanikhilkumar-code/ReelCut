@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from app import pipeline
 from app.core import store
@@ -230,39 +230,38 @@ def share_clip(job_id: str, n: int, request: Request) -> Job:
 @router.post("/{job_id}/clips/{n}/publish", response_model=Job)
 def publish_clip(job_id: str, n: int, body: PublishRequest) -> Job:
     """Upload one rendered clip to the connected YouTube channel as a Short."""
-    job = _get(job_id)
-    if n < 0 or n >= len(job.clips):
-        raise HTTPException(404, "No such clip")
-    if not publisher.is_authorized():
-        raise HTTPException(409, "YouTube is not connected yet. Use Connect YouTube at the top of the page.")
-    clip = job.clips[n]
-    try:
-        result = publisher.upload_short(
-            _clip_file(job_id, n, "mp4"), clip.title or job.title, clip.description or "",
-            clip.hashtags, body.privacy, job.options.language,
-        )
-    except publisher.PublishError as exc:
-        raise HTTPException(502, str(exc)) from exc
-    clip.youtube_url = result.url
-    return store.update(job)
+    return _post(job_id, n, "youtube", privacy=body.privacy)
 
 
 @router.post("/{job_id}/clips/{n}/instagram", response_model=Job)
 def publish_instagram(job_id: str, n: int, body: InstagramPublishRequest) -> Job:
     """Upload one rendered clip to the connected Instagram account as a Reel."""
+    return _post(job_id, n, "instagram")
+
+
+@router.post("/{job_id}/clips/{n}/post/{platform}", response_model=Job)
+def post_clip(job_id: str, n: int, platform: str, account: str | None = None) -> Job:
+    """Post one clip now to any connected platform (see GET /schedule/platforms)."""
+    return _post(job_id, n, platform, account)
+
+
+def _post(job_id: str, n: int, platform: str, account: str | None = None, **kw) -> Job:
+    from app.services import posting
+
     job = _get(job_id)
     if n < 0 or n >= len(job.clips):
         raise HTTPException(404, "No such clip")
-    if instagram.load_account() is None:
-        raise HTTPException(409, "Instagram is not connected yet. Use Connect Instagram at the top of the page.")
-    clip = job.clips[n]
-    public = f"{settings.public_url.rstrip('/')}/jobs/{job_id}/clips/{n}/video" if settings.public_url else None
-    caption = instagram.build_caption(clip.title or job.title, clip.description or "", clip.hashtags)
     try:
-        clip.instagram_url = instagram.publish_reel(_clip_file(job_id, n, "mp4"), caption, body.share_to_feed, public)
-    except instagram.InstagramError as exc:
+        posting.post(job, n, platform, account, **kw)
+    except posting.PostError as exc:
+        msg = str(exc)
+        code = 409 if "not connected" in msg else 404 if "not rendered" in msg or "No such" in msg else 422
+        raise HTTPException(code, msg + (". Use Connect at the top of the page." if code == 409 else "")) from exc
+    except (publisher.PublishError, instagram.InstagramError) as exc:
         raise HTTPException(502, str(exc)) from exc
-    return store.update(job)
+    except Exception as exc:  # noqa: BLE001 - social APIs raise their own errors
+        raise HTTPException(502, str(exc)) from exc
+    return _get(job_id)
 
 
 music_router = APIRouter(prefix="/music", tags=["music"])
@@ -416,3 +415,87 @@ def share_revoke(token: str) -> dict:
 
     sharing.revoke(token)
     return {"revoked": token}
+
+
+schedule_router = APIRouter(prefix="/schedule", tags=["schedule"])
+
+
+class ScheduleCreate(BaseModel):
+    job_id: str
+    n: int = Field(ge=0)
+    platform: str
+    when: str  # ISO time with timezone, e.g. 2026-12-12T18:30:00+05:30
+    account: str | None = None
+
+
+@schedule_router.get("")
+def list_schedule() -> list[dict]:
+    from app.services import scheduler
+
+    return sorted(scheduler.load(), key=lambda i: i["when"])
+
+
+@schedule_router.get("/platforms")
+def list_platforms() -> list[str]:
+    from app.services import posting
+
+    return sorted(posting.PLATFORMS)
+
+
+@schedule_router.post("", status_code=201)
+def add_schedule(body: ScheduleCreate) -> dict:
+    from app.services import scheduler
+
+    job = _get(body.job_id)
+    if body.n >= len(job.clips):
+        raise HTTPException(404, "No such clip")
+    try:
+        return scheduler.add(job.id, body.n, body.platform, body.when, body.account)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@schedule_router.delete("/{item_id}")
+def cancel_schedule(item_id: str) -> dict:
+    from app.services import scheduler
+
+    if not scheduler.cancel(item_id):
+        raise HTTPException(404, "Nothing scheduled with that id")
+    return {"cancelled": item_id}
+
+
+watch_router = APIRouter(prefix="/watch", tags=["watch"])
+
+
+class WatchCreate(BaseModel):
+    url: str
+    every_minutes: int = Field(60, ge=15, le=1440)
+    options: JobOptions = JobOptions()
+
+
+@watch_router.get("")
+def list_watches() -> list[dict]:
+    from app.services import watcher
+
+    return [{k: v for k, v in w.items() if k != "seen"} for w in watcher.load()]
+
+
+@watch_router.post("", status_code=201)
+def add_watch(body: WatchCreate) -> dict:
+    from app.services import watcher
+
+    if not is_supported_url(body.url):
+        raise HTTPException(422, "Paste a channel or playlist link")
+    try:
+        item = watcher.add(body.url, body.options.model_dump(mode="json"), body.every_minutes)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {k: v for k, v in item.items() if k != "seen"}
+
+
+@watch_router.delete("/{item_id}")
+def remove_watch(item_id: str) -> dict:
+    from app.services import watcher
+
+    watcher.remove(item_id)
+    return {"removed": item_id}

@@ -1,5 +1,6 @@
 """ReelCut FastAPI entrypoint."""
 import mimetypes
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -8,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.health import router as health_router
-from app.api.jobs import fonts_router, media_router, music_router, presets_router, share_router
+from app.api.jobs import fonts_router, media_router, music_router, presets_router, schedule_router, share_router, watch_router
 from app.api.jobs import router as jobs_router
 from app.api.instagram import router as instagram_router
 from app.api.youtube import router as youtube_router
@@ -29,8 +30,17 @@ for _type, _ext in (
     mimetypes.add_type(_type, _ext)
 
 
+@asynccontextmanager
+async def lifespan(_app):
+    from app.services import background
+
+    background.start()  # scheduled posts and channel checks
+    yield
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
+        lifespan=lifespan,
         title=settings.app_name,
         version=settings.version,
         description="Turn long YouTube videos into vertical Shorts with captions.",
@@ -43,6 +53,8 @@ def create_app() -> FastAPI:
     app.include_router(media_router)
     app.include_router(presets_router)
     app.include_router(share_router)
+    app.include_router(schedule_router)
+    app.include_router(watch_router)
     app.include_router(youtube_router)
     app.include_router(instagram_router)
 

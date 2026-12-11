@@ -91,8 +91,8 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | G3 | MCP connector (stdio; clip and schedule from Claude, ChatGPT, Cursor) | Integrations | `app/mcp_server.py` | – | – | none | rpc | [ ] |
 | G4 | Share links (local share page per clip, download + embed code) | Results "Share" | `/share/{token}` | – | – | – | api | [x] |
 | G5 | Team workspace (LAN users, basic auth) | Integrations | env `REELCUT_USERS` | – | – | – | auth | [x] (shared workspace with per-person passwords; no per-user permissions) |
-| F1 | Local scheduler + scheduler API (+ YouTube publishAt) | Publish + result card | `services/scheduler` | after | – | thread | api | [ ] |
-| A8 | Auto-import new videos from a channel | Clipping | `services/watcher` (RSS / yt-dlp) | ingest | – | yt-dlp | api | [ ] |
+| F1 | Local scheduler + scheduler API (+ YouTube publishAt) | Publish + result card | `services/scheduler` | after | – | thread | api | [x] |
+| A8 | Auto-import new videos from a channel | Clipping | `services/watcher` (RSS / yt-dlp) | ingest | – | yt-dlp | api | [x] |
 | C17 | AI chat editor (LLM; rule-based offline) | Results "Ask to edit" | `services/chat_edit` | re-render | – | LLM optional | parse | [ ] |
 | C18 | Full AI auto edit (one switch) | Edit & Audio | turns on C1 C2 C5 B6 C6 | all | `auto_edit`=False | – | options | [ ] |
 | C19 | Video ideas / scripts from the transcript | Results | `ideas` endpoint (LLM; template) | after | – | LLM optional | api | [ ] |
