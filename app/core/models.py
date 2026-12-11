@@ -38,6 +38,10 @@ class JobOptions(BaseModel):
     # ---- Pro (free) features; every one defaults to off / unchanged output ----
     resolution: Literal[1080, 1440, 2160] = 1080
     fps: Literal[0, 24, 25, 30, 50, 60] = 0  # 0 = same as the source
+    remove_silence: bool = False
+    silence_gap: float = Field(0.6, ge=0.2, le=3.0)  # pauses longer than this are cut
+    remove_fillers: bool = False  # um, uh, hmm ...
+    remove_bad_takes: bool = False  # restarts and repeated attempts (LLM when set up)
 
     @model_validator(mode="after")
     def _check_lengths(self):
@@ -64,6 +68,7 @@ class ClipSpan(BaseModel):
     start: float = Field(ge=0)
     end: float = Field(gt=0)
     title: str | None = None
+    cuts: list[tuple[float, float]] = []  # source-time ranges removed by text-based trimming
 
 
 class RenderRequest(BaseModel):
@@ -91,6 +96,7 @@ class ClipOut(BaseModel):
     score: float
     text: str
     title: str | None = None
+    cuts: list[tuple[float, float]] = []
     description: str | None = None
     hashtags: list[str] = []
     layout: str | None = None

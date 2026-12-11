@@ -88,6 +88,15 @@ def get_job(job_id: str) -> Job:
     return _get(job_id)
 
 
+@router.get("/{job_id}/transcript")
+def get_transcript(job_id: str) -> FileResponse:
+    """Word-timed transcript (used by text-based trimming; also a transcript download)."""
+    path = store.job_dir(_get(job_id).id) / "transcript.json"
+    if not path.exists():
+        raise HTTPException(404, "No transcript yet")
+    return FileResponse(path, media_type="application/json", filename=f"reelcut_{job_id}_transcript.json")
+
+
 @router.post("/{job_id}/render", response_model=Job, status_code=202)
 def render_job(job_id: str, body: RenderRequest, tasks: BackgroundTasks) -> Job:
     job = _get(job_id)

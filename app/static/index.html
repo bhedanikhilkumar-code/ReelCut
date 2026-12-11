@@ -319,6 +319,12 @@
   .pro-body input[type=color] { width:44px; height:36px; padding:2px; border-radius:8px; border:1px solid var(--line); background:var(--card); }
   .pro-body .color-row { display:flex; gap:8px; align-items:center; }
 
+  .trim-lbl { margin-top:10px; }
+  .words { line-height:1.9; font-size:13.5px; }
+  .wd { border:0; background:none; padding:1px 3px; border-radius:5px; font:inherit; color:var(--text); cursor:pointer; }
+  .wd:hover { background:var(--soft2); }
+  .wd.cut { text-decoration:line-through; color:var(--muted); background:var(--bad-soft); }
+
   /* ---------- Liquid Glass (iOS 26 style) ---------- */
   :root { --glass:rgba(255,255,255,.40); --glass-strong:rgba(255,255,255,.62); --glass-line:rgba(255,255,255,.75); --glass-edge:rgba(0,0,0,.06);
     --glass-hi:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25); --glass-blur:blur(28px) saturate(185%);
@@ -676,7 +682,12 @@ const svg = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const PRO_SPEC = [
   { id:"clipping", icon:"clip", items:[] },
   { id:"captions", icon:"cc", items:[] },
-  { id:"editing", icon:"edit", items:[] },
+  { id:"editing", icon:"edit", items:[
+    { key:"remove_silence", type:"toggle", def:false, hint:"remove_silenceS" },
+    { key:"silence_gap", type:"select", def:0.6, num:true, opts:[[0.4, "gapTight"], [0.6, "gapNormal"], [1.0, "gapGentle"]] },
+    { key:"remove_fillers", type:"toggle", def:false, hint:"remove_fillersS" },
+    { key:"remove_bad_takes", type:"toggle", def:false, hint:"remove_bad_takesS" },
+  ]},
   { id:"brand", icon:"brand", items:[] },
   { id:"export", icon:"export", items:[
     { key:"resolution", type:"select", def:1080, num:true, opts:[[1080, "res1080"], [1440, "res1440"], [2160, "res2160"]] },
@@ -898,6 +909,15 @@ Object.assign(UI, {
   resolution: ["Resolution", "रिज़ॉल्यूशन", "રિઝોલ્યુશન"],
   res1080: ["1080p (Full HD)", "1080p (Full HD)", "1080p (Full HD)"], res1440: ["1440p (2K)", "1440p (2K)", "1440p (2K)"], res2160: ["2160p (4K)", "2160p (4K)", "2160p (4K)"],
   fps: ["Frame rate", "फ़्रेम रेट", "ફ્રેમ રેટ"], fpsSrc: ["Same as the video", "वीडियो जैसा", "વીડિયો જેવો"],
+  remove_silence: ["Cut silences", "चुप्पी हटाएँ", "ચૂપકી કાઢો"],
+  remove_silenceS: ["Jump cuts over long pauses", "लंबे रुकाव काटकर जंप कट", "લાંબા વિરામ કાપીને જમ્પ કટ"],
+  silence_gap: ["Pause longer than", "इससे लंबा रुकाव", "આનાથી લાંબો વિરામ"],
+  gapTight: ["0.4 s (tight)", "0.4 सेकंड (टाइट)", "0.4 સેકન્ડ (ટાઇટ)"], gapNormal: ["0.6 s (normal)", "0.6 सेकंड (सामान्य)", "0.6 સેકન્ડ (સામાન્ય)"], gapGentle: ["1 s (gentle)", "1 सेकंड (हल्का)", "1 સેકન્ડ (હળવું)"],
+  remove_fillers: ["Cut filler words", "फ़िलर शब्द हटाएँ", "ફિલર શબ્દો કાઢો"],
+  remove_fillersS: ["Um, uh, hmm and similar", "उम, अ, हम्म जैसे", "ઉમ, અ, હમ્મ જેવા"],
+  remove_bad_takes: ["Cut bad takes", "गलत टेक हटाएँ", "ખોટા ટેક કાઢો"],
+  remove_bad_takesS: ["Keeps the last try of a restarted line", "दोबारा बोली लाइन का आख़िरी टेक रखता है", "ફરી બોલેલી લાઇનનો છેલ્લો ટેક રાખે છે"],
+  trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });
 const LANGS = ["en", "hi", "gu"];
@@ -1143,6 +1163,7 @@ function showReview(job) {
         </div>
         <label class="lbl" style="margin-top:10px">Title</label><input data-k="title" value="${esc(c.title || "")}" />
         <p class="quote">“${esc(c.text)}”</p>
+        <p class="lbl trim-lbl">${esc(t("trimHint"))}</p><div class="words" data-words></div>
       </div>
     </div>`).join("");
   $("reviewList").querySelectorAll(".rv").forEach((row) => {
@@ -1153,6 +1174,29 @@ function showReview(job) {
     });
   });
   $("review").scrollIntoView({ block:"start" });
+  loadTrimWords(job);
+}
+/* text-based trimming: strike words to cut them */
+async function loadTrimWords(job) {
+  let tr; try { tr = await api(`/jobs/${job.id}/transcript`); } catch { return; }
+  const all = tr.segments.flatMap((sg) => sg.words || []);
+  $("reviewList").querySelectorAll(".rv").forEach((row) => {
+    const c = job.clips[row.dataset.i], cut = c.cuts || [];
+    const ws = all.filter((w) => w.start >= c.start && w.end <= c.end);
+    const box = row.querySelector("[data-words]");
+    box.innerHTML = ws.map((w) => `<button type="button" class="wd${cut.some(([a, b]) => w.start >= a && w.end <= b) ? " cut" : ""}" data-s="${w.start}" data-e="${w.end}" aria-pressed="false">${esc(w.text)}</button>`).join(" ");
+    box.onclick = (e) => { const b = e.target.closest(".wd"); if (b) { b.classList.toggle("cut"); b.setAttribute("aria-pressed", String(b.classList.contains("cut"))); } };
+  });
+}
+function rowCuts(row) {
+  const cuts = [];
+  row.querySelectorAll(".wd").forEach((b, i, all) => {
+    if (!b.classList.contains("cut")) return;
+    const s = Number(b.dataset.s), e = Number(b.dataset.e), last = cuts[cuts.length - 1];
+    const prevCut = i > 0 && all[i - 1].classList.contains("cut");
+    if (last && prevCut) last[1] = e; else cuts.push([s, e]);
+  });
+  return cuts;
 }
 $("renderBtn").onclick = async () => {
   const clips = [];
@@ -1160,7 +1204,7 @@ $("renderBtn").onclick = async () => {
     if (!row.querySelector(".use").checked) continue;
     const start = parseTime(row.querySelector("[data-k=start]").value), end = parseTime(row.querySelector("[data-k=end]").value);
     if (!(end > start)) { toast("Each clip needs an end after its start", "bad"); return; }
-    clips.push({ start, end, title: row.querySelector("[data-k=title]").value });
+    clips.push({ start, end, title: row.querySelector("[data-k=title]").value, cuts: rowCuts(row) });
   }
   if (!clips.length) { toast("Pick at least one clip", "bad"); return; }
   try { await api(`/jobs/${jobId}/render`, json({ clips })); hide("review"); show("progress"); show("spin"); poll(); }

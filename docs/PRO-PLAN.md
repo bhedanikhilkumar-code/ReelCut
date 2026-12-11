@@ -47,10 +47,10 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | ID | Feature | UI (group) | Backend | Stage | JobOptions (default) | Deps | Tests | Status |
 |---|---|---|---|---|---|---|---|---|
 | E1 | 16:9 output + 1080/1440/2160 + 30/60 fps | Settings format seg + Export | `renderer.output_size` scale, `-r` | S8 | `aspect` +16:9, `resolution`=1080, `fps`=0 (source) | FFmpeg | sizes, cmd | [x] |
-| C1 | Silence removal | Edit & Audio | `services/editing.keep_ranges` | S1 | `remove_silence`=False, `silence_gap`=0.6 | words | ranges, remap | [ ] |
-| C2 | Filler-word removal | Edit & Audio | `editing.filler_cuts` | S1 | `remove_fillers`=False | words | cuts | [ ] |
-| C3 | Bad-takes removal (LLM, offline restart detector fallback) | Edit & Audio | `editing.bad_take_cuts` | S1 | `remove_bad_takes`=False | LLM optional | cuts | [ ] |
-| C4 | Text-based trimming | Review card: click words to strike | `ClipSpan.cuts`, `editing` | S1 | per clip `cuts`=[] | – | api + ranges | [ ] |
+| C1 | Silence removal | Edit & Audio | `services/editing.keep_ranges` | S1 | `remove_silence`=False, `silence_gap`=0.6 | words | ranges, remap | [x] |
+| C2 | Filler-word removal | Edit & Audio | `editing.filler_cuts` | S1 | `remove_fillers`=False | words | cuts | [x] |
+| C3 | Bad-takes removal (LLM, offline restart detector fallback) | Edit & Audio | `editing.bad_take_cuts` | S1 | `remove_bad_takes`=False | LLM optional | cuts | [x] |
+| C4 | Text-based trimming | Review card: click words to strike | `ClipSpan.cuts`, `editing` | S1 | per clip `cuts`=[] | – | api + ranges | [x] |
 | C5 | Auto-zoom punch-ins | Edit & Audio | `renderer` scale eval=frame | S3 | `auto_zoom`=False | FFmpeg | filter | [ ] |
 | B1 | Auto-censor curse words (mask + bleep, custom list) | Captions | `services/censor` | S5+S6 | `censor`=False, `censor_words`=[] | – | mask, bleep | [ ] |
 | B2 | Custom vocabulary (hotwords + find/replace) | Captions | `transcriber` initial_prompt, `vocab.apply` | analyse | `vocabulary`=[] | – | replace | [ ] |
@@ -140,8 +140,8 @@ YouTube, Instagram, TikTok, X, LinkedIn with several accounts per platform → F
 
 | ID | Feature | UI | Backend | Stage | JobOptions (default) | Tests | Status |
 |---|---|---|---|---|---|---|---|
-| S1 | Square Frame layout: landscape video in a square in the middle of 9:16, hook title above, captions below | Settings framing select | `renderer` layout `square` | S2 | `layout` +"square" | filter, render | [ ] |
-| S6 | Clip duration selector (Auto, <30 s, 30-60 s, 60-90 s, 90 s-3 min) | Settings, above clip length | UI preset sets `min_len`/`max_len` | analyse | – (existing fields) | static | [ ] |
+| SR1 | Square Frame layout: landscape video in a square in the middle of 9:16, hook title above, captions below | Settings framing select | `renderer` layout `square` | S2 | `layout` +"square" | filter, render | [ ] |
+| SR2 | Clip duration selector (Auto, <30 s, 30-60 s, 60-90 s, 90 s-3 min) | Settings, above clip length | UI preset sets `min_len`/`max_len` | analyse | – (existing fields) | static | [ ] |
 
 ## Already in ReelCut before this plan (HAVE)
 

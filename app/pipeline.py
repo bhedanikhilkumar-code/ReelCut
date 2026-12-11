@@ -8,7 +8,7 @@ from pathlib import Path
 from app.core import store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
-from app.services import audio, captions, downloader, face_tracker, metadata, renderer
+from app.services import audio, captions, downloader, face_tracker, metadata, pro, renderer
 from app.services.ai_picker import pick_clips
 from app.services.selector import Clip
 from app.services.transcriber import Transcript, transcribe
@@ -60,7 +60,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             meta = metadata.generate_meta(text, transcript.language)
             if s.title:
                 meta.title = s.title
-            clips.append(ClipOut(index=i, start=s.start, end=s.end, score=0, text=text, **meta.as_dict()))
+            clips.append(ClipOut(index=i, start=s.start, end=s.end, score=0, text=text, cuts=s.cuts, **meta.as_dict()))
         job.clips = clips
 
     store.update(job, status=JobStatus.rendering, progress=70, message="Rendering clips")
@@ -75,8 +75,9 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         if opts.layout in ("auto", "crop"):
             found, x = face_tracker.choose_layout(_source_path(job), clip.start, clip.end)
             layout, crop_x = (found, x) if opts.layout == "auto" or found == "crop" else ("card", 0.5)
-        fx = renderer.Fx(resolution=opts.resolution, fps=opts.fps)
         words = captions.clip_words(transcript, clip.start, clip.end)
+        plan = pro.plan_clip(opts, words, clip.start, clip.end, clip.cuts)
+        words, fx = plan.words, plan.fx
         if opts.caption_script == "roman":
             words = captions.romanize_words(words)
         ass = None
