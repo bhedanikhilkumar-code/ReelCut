@@ -687,6 +687,11 @@ const PRO_SPEC = [
     { key:"silence_gap", type:"select", def:0.6, num:true, opts:[[0.4, "gapTight"], [0.6, "gapNormal"], [1.0, "gapGentle"]] },
     { key:"remove_fillers", type:"toggle", def:false, hint:"remove_fillersS" },
     { key:"remove_bad_takes", type:"toggle", def:false, hint:"remove_bad_takesS" },
+    { key:"auto_zoom", type:"toggle", def:false, hint:"auto_zoomS" },
+    { key:"clean_audio", type:"toggle", def:false, hint:"clean_audioS" },
+    { key:"sfx", type:"toggle", def:false, hint:"sfxS" },
+    { key:"progress_bar", type:"toggle", def:false, hint:"progress_barS" },
+    { key:"transition", type:"select", def:"none", opts:[["none", "trNone"], ["fade", "trFade"]] },
   ]},
   { id:"brand", icon:"brand", items:[] },
   { id:"export", icon:"export", items:[
@@ -917,6 +922,11 @@ Object.assign(UI, {
   remove_fillersS: ["Um, uh, hmm and similar", "उम, अ, हम्म जैसे", "ઉમ, અ, હમ્મ જેવા"],
   remove_bad_takes: ["Cut bad takes", "गलत टेक हटाएँ", "ખોટા ટેક કાઢો"],
   remove_bad_takesS: ["Keeps the last try of a restarted line", "दोबारा बोली लाइन का आख़िरी टेक रखता है", "ફરી બોલેલી લાઇનનો છેલ્લો ટેક રાખે છે"],
+  auto_zoom: ["Auto zoom", "ऑटो ज़ूम", "ઑટો ઝૂમ"], auto_zoomS: ["Punch in on key words", "ख़ास शब्दों पर ज़ूम", "ખાસ શબ્દો પર ઝૂમ"],
+  clean_audio: ["Clean audio", "साफ़ आवाज़", "સાફ અવાજ"], clean_audioS: ["Less noise, even loudness", "कम शोर, एक जैसी आवाज़", "ઓછો અવાજ-ઘોંઘાટ, સરખું વૉલ્યુમ"],
+  sfx: ["Sound effects", "साउंड इफ़ेक्ट", "સાઉન્ડ ઇફેક્ટ"], sfxS: ["Whoosh on cuts, pop on zooms", "कट पर व्हूश, ज़ूम पर पॉप", "કટ પર વ્હૂશ, ઝૂમ પર પૉપ"],
+  progress_bar: ["Progress bar", "प्रोग्रेस बार", "પ્રોગ્રેસ બાર"], progress_barS: ["Thin bar that fills as the clip plays", "क्लिप चलने के साथ भरने वाली पतली पट्टी", "ક્લિપ ચાલે તેમ ભરાતી પાતળી પટ્ટી"],
+  transition: ["Transition", "ट्रांज़िशन", "ટ્રાન્ઝિશન"], trNone: ["None", "कोई नहीं", "કોઈ નહીં"], trFade: ["Fade in and out", "फ़ेड इन और आउट", "ફેડ ઇન અને આઉટ"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });

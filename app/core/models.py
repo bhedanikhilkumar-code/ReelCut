@@ -42,6 +42,11 @@ class JobOptions(BaseModel):
     silence_gap: float = Field(0.6, ge=0.2, le=3.0)  # pauses longer than this are cut
     remove_fillers: bool = False  # um, uh, hmm ...
     remove_bad_takes: bool = False  # restarts and repeated attempts (LLM when set up)
+    auto_zoom: bool = False  # punch in on strong words
+    clean_audio: bool = False  # de-noise, de-rumble, loudness -14 LUFS
+    transition: Literal["none", "fade"] = "none"
+    progress_bar: bool = False
+    sfx: bool = False  # whoosh on jump cuts, pop on punch-ins
 
     @model_validator(mode="after")
     def _check_lengths(self):
