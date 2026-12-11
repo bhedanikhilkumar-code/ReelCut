@@ -105,6 +105,12 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         plan = pro.plan_clip(opts, words, clip.start, clip.end, clip.cuts)
         extra = pro.caption_extras(opts, plan, out_dir, n)
         warnings += [w for w in plan.warnings if w not in warnings]
+        if opts.broll:
+            from app.services import broll
+
+            ovs, warn = broll.plan(plan.words, plan.duration, opts.broll_source, h > w)
+            plan.fx.overlays[:0] = ovs  # under logo and emoji
+            warnings += [x for x in warn if x not in warnings]
         pro.brand_fx(opts, plan)
         words, fx = plan.words, plan.fx
         if track:

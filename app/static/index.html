@@ -761,6 +761,9 @@ const PRO_SPEC = [
     { key:"sfx", type:"toggle", def:false, hint:"sfxS" },
     { key:"progress_bar", type:"toggle", def:false, hint:"progress_barS" },
     { key:"transition", type:"select", def:"none", opts:[["none", "trNone"], ["fade", "trFade"]] },
+    { key:"broll", type:"toggle", def:false, hint:"brollS" },
+    { key:"broll_source", type:"select", def:"pexels", opts:[["pexels", "brPexels"], ["ai", "brAi"]] },
+    { type:"pexels", wide:true },
     { key:"split_video", type:"file", def:"", upload:"/media", accept:".mp4,.mov,.webm", hint:"split_videoS" },
     { key:"media_overlays", type:"media", def:"", ph:"moPh", hint:"moS", wide:true, rows:2 },
     { key:"text_overlays", type:"overlays", def:"", ph:"ovPh", hint:"ovS", wide:true, rows:2 },
@@ -870,6 +873,9 @@ function proField(it) {
   if (it.type === "watch") return `<div class="field wide"><label class="lbl" for="watchUrl">${esc(t("watchT"))}</label>
     <div class="file-row"><input id="watchUrl" type="text" placeholder="${esc(t("watchPh"))}" autocomplete="off" /><button class="btn sm" type="button" id="watchAdd">${esc(t("watchGo"))}</button></div>
     <div class="mini-list" id="watchList"></div><p class="note">${esc(t("watchS"))}</p></div>`;
+  if (it.type === "pexels") return `<div class="field wide"><label class="lbl" for="pxKey">${esc(t("pxT"))}</label>
+    <div class="file-row"><input id="pxKey" type="password" placeholder="${esc(t("pxPh"))}" autocomplete="off" /><button class="btn sm" type="button" id="pxSave">${esc(t("save"))}</button></div>
+    <p class="note">${esc(t("pxS"))}</p></div>`;
   if (it.type === "trends") return `<div class="field wide"><span class="lbl">${esc(t("trendT"))}</span>
     <button class="btn sm" type="button" id="trendBtn">${esc(t("trendGo"))}</button><div class="mini-list" id="trendList"></div></div>`;
   if (it.type === "info") return `<div class="field wide info-card"><span class="lbl">${esc(t(it.label))}</span><p class="note">${esc(t(it.hint))}</p>
@@ -908,6 +914,9 @@ function buildPro() {
   $("proGroups").querySelectorAll("[data-file]").forEach((inp) => inp.onchange = () => proUpload(PRO_ITEMS().find((x) => x.key === inp.dataset.file), inp));
   $("proGroups").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => (PRO_ACTIONS[b.dataset.act] || (() => {}))(b));
   proLoadFiles(); wirePresets(); loadSchedule(); wireWatch();
+  if ($("pxSave")) $("pxSave").onclick = async () => {
+    try { await api("/accounts/keys/pexels", json({ key: $("pxKey").value })); $("pxKey").value = ""; toast(t("saved"), "ok"); } catch (e) { toast(e.message, "bad"); }
+  };
   if ($("trendBtn")) $("trendBtn").onclick = async () => {
     try {
       const list = await api("/jobs/trends/youtube?region=IN");
@@ -1270,6 +1279,11 @@ Object.assign(UI, {
   statsLine: ["{v} views · {l} likes · {c} comments", "{v} व्यूज़ · {l} लाइक · {c} कमेंट", "{v} વ્યૂઝ · {l} લાઇક · {c} કૉમેન્ટ"],
   toDrive: ["Save to Google Drive", "Google Drive में सेव करें", "Google Drive માં સેવ કરો"], onDrive: ["Open in Google Drive", "Google Drive में खोलें", "Google Drive માં ખોલો"],
   savedDrive: ["Saved to Google Drive", "Google Drive में सेव हो गया", "Google Drive માં સેવ થયું"],
+  broll: ["B-roll cutaways", "बी-रोल कटअवे", "બી-રોલ કટઅવે"], brollS: ["Short matching footage over key moments", "ख़ास पलों पर मिलती-जुलती छोटी फ़ुटेज", "ખાસ પળો પર મેળ ખાતી ટૂંકી ફૂટેજ"],
+  broll_source: ["B-roll from", "बी-रोल कहाँ से", "બી-રોલ ક્યાંથી"], brPexels: ["Pexels stock video (free key)", "Pexels स्टॉक वीडियो (फ़्री की)", "Pexels સ્ટૉક વીડિયો (ફ્રી કી)"],
+  brAi: ["AI images (your images API)", "AI तस्वीरें (आपकी images API)", "AI તસવીરો (તમારી images API)"],
+  pxT: ["Pexels API key", "Pexels API की", "Pexels API કી"], pxPh: ["Paste your key", "अपनी की डालें", "તમારી કી નાખો"],
+  pxS: ["Free at pexels.com/api. Saved on this computer only.", "pexels.com/api पर फ़्री। सिर्फ़ इस कंप्यूटर पर सेव।", "pexels.com/api પર ફ્રી. ફક્ત આ કમ્પ્યુટર પર સેવ."],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });

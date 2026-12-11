@@ -576,3 +576,14 @@ def remove_account(platform: str, name: str) -> list[str]:
 
     social.delete_account(platform, name)
     return social.accounts(platform)
+
+
+@accounts_router.post("/keys/pexels", status_code=204)
+def set_pexels_key(body: dict) -> Response:
+    """Save a Pexels API key for stock B-roll (kept in .env-style settings for this run and in storage)."""
+    key = str(body.get("key", "")).strip()
+    if not key:
+        raise HTTPException(422, "Paste your Pexels API key")
+    settings.pexels_key = key
+    (settings.storage_dir / "pexels.key").write_text(key, encoding="utf-8")
+    return Response(status_code=204)

@@ -88,6 +88,8 @@ class JobOptions(BaseModel):
     outro_media: str | None = None
     media_overlays: list[MediaOverlay] = []
     split_video: str | None = None  # library video under the speaker in the split layout
+    broll: bool = False  # cutaways over key moments
+    broll_source: Literal["pexels", "ai"] = "pexels"
     # export / languages
     thumbnail: bool = False  # best frame + title as JPG for every clip
     platform_posts: bool = False  # ready-to-paste posts for YouTube, Instagram, TikTok, LinkedIn, X

@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     api_key: str | None = None  # other devices/apps must send it; this computer never needs it
     users: str | None = None  # "name:password,name2:password2" for teammates on your network
     webhook_url: str | None = None  # POSTed when any job finishes (Zapier, Make, n8n ...)
+    pexels_key: str | None = None  # free key from pexels.com/api for stock B-roll
+    image_base_url: str | None = None  # OpenAI-compatible images API for AI B-roll (defaults to the LLM one)
+    image_api_key: str | None = None
+    image_model: str = "gpt-image-1"
 
 
 settings = Settings()

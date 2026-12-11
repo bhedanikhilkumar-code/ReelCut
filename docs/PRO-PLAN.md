@@ -102,8 +102,8 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 
 | ID | Feature | UI | Backend | Stage | Option / setting | Deps | Tests | Status |
 |---|---|---|---|---|---|---|---|---|
-| C21 | Stock B-roll (Pexels) | Edit & Audio | `services/broll` | S4 | `broll`=False, env `REELCUT_PEXELS_KEY` | httpx | mocked | [ ] |
-| C22 | AI image B-roll (OpenAI-compatible images API) | Edit & Audio | `broll.ai_image` | S4 | `broll_source`="ai" | user key | mocked | [ ] |
+| C21 | Stock B-roll (Pexels) | Edit & Audio | `services/broll` | S4 | `broll`=False, env `REELCUT_PEXELS_KEY` | httpx | mocked | [x] |
+| C22 | AI image B-roll (OpenAI-compatible images API) | Edit & Audio | `broll.ai_image` | S4 | `broll_source`="ai" | user key | mocked | [x] |
 | F2 | TikTok posting (Content Posting API) | Publish + accounts | `services/social.tiktok` | after | env token | httpx | mocked | [x] (TikTok Content Posting API; unaudited apps post privately) |
 | F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [x] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky; Pinterest not done) |
 | F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [~] (any number of named accounts for the six new platforms; YouTube and Instagram still one each) |

@@ -35,6 +35,9 @@ async def lifespan(_app):
     from app.services import background
 
     background.start()  # scheduled posts and channel checks
+    key_file = settings.storage_dir / "pexels.key"
+    if not settings.pexels_key and key_file.exists():
+        settings.pexels_key = key_file.read_text(encoding="utf-8").strip() or None
     yield
 
 
