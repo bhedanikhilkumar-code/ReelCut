@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 import re
 
-from app.services import censor, editing, emoji, fonts, renderer, sfx, vocab
+from app.services import censor, editing, emoji, fonts, media, renderer, sfx, vocab
 from app.services.selector import HOOK_WORDS, NUMBER_RE
 from app.services.transcriber import Word
 
@@ -42,7 +42,7 @@ def plan_clip(opts, words: list[Word], start: float, end: float, manual_cuts=())
     if getattr(opts, "transition", "none") == "fade":
         fx.fade = 0.25
     if getattr(opts, "progress_bar", False):
-        fx.progress_bar = (opts.highlight_color or "FFD400").lstrip("#") if hasattr(opts, "highlight_color") else "FFD400"
+        fx.progress_bar = (opts.brand_color or opts.highlight_color or "FFD400").lstrip("#")
     if getattr(opts, "sfx", False):
         joins, acc = [], 0.0
         for a, b in keep[:-1]:
@@ -104,3 +104,56 @@ def caption_extras(opts, plan: ClipPlan, out_dir, n: int) -> dict:
     if getattr(opts, "text_overlays", None):
         kw["overlays"] = [o.model_dump() if hasattr(o, "model_dump") else dict(o) for o in opts.text_overlays]
     return kw
+
+
+def brand_fx(opts, plan: ClipPlan) -> None:
+    """Logo, your own media overlays and custom emojis onto ``plan.fx.overlays``."""
+    logo = media.media_path(getattr(opts, "logo", None))
+    if logo is not None:
+        plan.fx.overlays.append(renderer.Overlay(logo, 0, 1e9, opts.logo_position, opts.logo_size, 0.9, media.is_video(logo)))
+    for ov in getattr(opts, "media_overlays", []):
+        path = media.media_path(ov.name)
+        if path is not None:
+            plan.fx.overlays.append(renderer.Overlay(path, ov.start, ov.end, ov.position, ov.width, 1.0, media.is_video(path)))
+    rules = {}
+    for entry in getattr(opts, "custom_emojis", []):
+        if "=" in entry:
+            word, name = (x.strip() for x in entry.split("=", 1))
+            path = media.media_path(name)
+            if word and path is not None:
+                rules[emoji.clean(word)] = path
+    if rules:
+        spot = {"bottom": "bottom", "middle": "top", "top": "center"}[opts.caption_position]
+        last = -1e9
+        for w in plan.words:
+            path = rules.get(emoji.clean(w.text))
+            if path is not None and w.start - last >= 1.5:
+                plan.fx.overlays.append(renderer.Overlay(path, w.start, w.start + 1.3, spot, 0.18, 1.0, media.is_video(path)))
+                last = w.start
+
+
+def add_cards(opts, clip_file, size, fontsdir=None) -> None:
+    """Put intro / outro cards (text or a library video) around a rendered clip, in place."""
+    from app.services import cards
+
+    parts, tmp = [], []
+    colour = (opts.brand_color or "#111111").lstrip("#")
+    for kind in ("intro", "outro"):
+        if kind == "outro":
+            parts.append(clip_file)
+        vid, text = media.media_path(getattr(opts, f"{kind}_media")), getattr(opts, f"{kind}_text")
+        if vid is not None and media.is_video(vid):
+            parts.append(vid)
+        elif text:
+            card = clip_file.with_name(clip_file.stem + f"_{kind}.mp4")
+            cards.make_card(text, card, size, colour=colour, fontsdir=fontsdir)
+            parts.append(card)
+            tmp.append(card)
+    if len(parts) == 1:
+        return
+    joined = clip_file.with_name(clip_file.stem + "_joined.mp4")
+    cards.join(parts, joined, size, opts.fps or 30)
+    joined.replace(clip_file)
+    for t in tmp:
+        t.unlink(missing_ok=True)
+        t.with_suffix(".ass").unlink(missing_ok=True)

@@ -691,6 +691,7 @@ const PRO_SPEC = [
     { key:"keyword_highlight", type:"toggle", def:false, hint:"keyword_highlightS" },
     { key:"censor", type:"toggle", def:false, hint:"censorS" },
     { key:"censor_words", type:"list", def:"", ph:"censorPh" },
+    { key:"custom_emojis", type:"list", def:"", ph:"cePh", hint:"ceS", wide:true },
     { key:"vocabulary", type:"list", def:"", ph:"vocabPh", hint:"vocabS", wide:true, rows:2 },
   ]},
   { id:"editing", icon:"edit", items:[
@@ -703,9 +704,20 @@ const PRO_SPEC = [
     { key:"sfx", type:"toggle", def:false, hint:"sfxS" },
     { key:"progress_bar", type:"toggle", def:false, hint:"progress_barS" },
     { key:"transition", type:"select", def:"none", opts:[["none", "trNone"], ["fade", "trFade"]] },
+    { key:"media_overlays", type:"media", def:"", ph:"moPh", hint:"moS", wide:true, rows:2 },
     { key:"text_overlays", type:"overlays", def:"", ph:"ovPh", hint:"ovS", wide:true, rows:2 },
   ]},
-  { id:"brand", icon:"brand", items:[] },
+  { id:"brand", icon:"brand", items:[
+    { type:"presets", wide:true, label:"presets", hint:"presetsS" },
+    { key:"logo", type:"file", def:"", upload:"/media", accept:".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm" },
+    { key:"logo_position", type:"select", def:"tr", opts:[["tr", "posTR"], ["tl", "posTL"], ["br", "posBR"], ["bl", "posBL"]] },
+    { key:"logo_size", type:"select", def:0.14, num:true, opts:[[0.1, "szS"], [0.14, "szM"], [0.2, "szL"]] },
+    { key:"brand_color", type:"color", def:"" },
+    { key:"intro_text", type:"text", def:"", ph:"introPh" },
+    { key:"outro_text", type:"text", def:"", ph:"outroPh" },
+    { key:"intro_media", type:"file", def:"", upload:"/media", accept:".mp4,.mov,.webm" },
+    { key:"outro_media", type:"file", def:"", upload:"/media", accept:".mp4,.mov,.webm" },
+  ]},
   { id:"export", icon:"export", items:[
     { key:"resolution", type:"select", def:1080, num:true, opts:[[1080, "res1080"], [1440, "res1440"], [2160, "res2160"]] },
     { key:"fps", type:"select", def:0, num:true, opts:[[0, "fpsSrc"], [30, "fps30"], [60, "fps60"]] },
@@ -721,6 +733,7 @@ function proOptions(o) {
   for (const it of PRO_ITEMS()) {
     if (!it.key) continue;
     if (it.type === "list") o[it.key] = String(S[it.key] || "").split(/[,\n]/).map((x) => x.trim()).filter(Boolean);
+    if (it.type === "media") o[it.key] = String(S[it.key] || "").split("\n").map(parseMedia).filter(Boolean);
     if (it.type === "overlays") o[it.key] = String(S[it.key] || "").split("\n").map(parseOverlay).filter(Boolean);
     if ((it.type === "text" || it.type === "file" || it.type === "color") && !S[it.key]) o[it.key] = null;
   }
@@ -732,7 +745,52 @@ function parseOverlay(line) {
   const start = parseTime(m[1]), end = parseTime(m[2]);
   return end > start ? { start, end, text: m[3].slice(0, 120), position: m[4] || "top" } : null;
 }
+function parseMedia(line) {
+  const m = String(line).trim().match(/^([\d:.]+)\s*-\s*([\d:.]+)\s+(\S+)(?:\s+@(tl|tr|bl|br|top|center|bottom))?$/);
+  if (!m) return null;
+  const start = parseTime(m[1]), end = parseTime(m[2]);
+  return end > start ? { start, end, name: m[3], position: m[4] || "center" } : null;
+}
+let presets = {};
+function presetField(it) {
+  return `<div class="field wide"><label class="lbl" for="presetSel">${esc(t("presets"))}</label>
+    <div class="file-row"><select id="presetSel"><option value="">${esc(t("pickPreset"))}</option></select>
+    <button class="btn sm" type="button" id="presetSave">${esc(t("save"))}</button>
+    <button class="btn sm ghost" type="button" id="presetDel" aria-label="${esc(t("delete"))}">${svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 15)}</button></div>
+    <p class="note">${esc(t(it.hint))}</p></div>`;
+}
+async function loadPresets() {
+  try { presets = await api("/presets"); } catch { return; }
+  const sel = $("presetSel"); if (!sel) return;
+  sel.innerHTML = `<option value="">${esc(t("pickPreset"))}</option>` + Object.keys(presets).map((n) => `<option>${esc(n)}</option>`).join("");
+}
+function applyPreset(o) {
+  const items = PRO_ITEMS();
+  for (const [k, v] of Object.entries(o)) {
+    const it = items.find((x) => x.key === k);
+    if (it && it.type === "list") S[k] = (v || []).join(", ");
+    else if (it && it.type === "overlays") S[k] = (v || []).map((x) => `${mmss(x.start)}-${mmss(x.end)} ${x.text} @${x.position}`).join("\n");
+    else if (it && it.type === "media") S[k] = (v || []).map((x) => `${mmss(x.start)}-${mmss(x.end)} ${x.name} @${x.position}`).join("\n");
+    else if (k in DEFAULTS) S[k] = v ?? DEFAULTS[k];
+  }
+  paint(); save();
+}
+function wirePresets() {
+  if (!$("presetSel")) return;
+  $("presetSel").onchange = () => { const p = presets[$("presetSel").value]; if (p) { applyPreset(p); toast(t("presetOn"), "ok"); } };
+  $("presetSave").onclick = async () => {
+    const name = prompt(t("presetName"), $("presetSel").value || ""); if (!name) return;
+    try { presets = await api(`/presets/${encodeURIComponent(name)}`, { ...json(options()), method:"PUT" }); await loadPresets(); $("presetSel").value = name; toast(t("saved"), "ok"); }
+    catch (e) { toast(e.message, "bad"); }
+  };
+  $("presetDel").onclick = async () => {
+    const name = $("presetSel").value; if (!name) return;
+    presets = await api(`/presets/${encodeURIComponent(name)}`, { method:"DELETE" }); await loadPresets();
+  };
+  loadPresets();
+}
 function proField(it) {
+  if (it.type === "presets") return presetField(it);
   const id = "pro_" + it.key, lab = t(it.label || it.key), hint = it.hint ? t(it.hint) : "";
   if (it.type === "toggle")
     return `<label class="toggle${it.wide ? " wide" : ""}"><input id="${id}" type="checkbox" data-pro="${it.key}" /><span><span>${esc(lab)}</span>${hint ? `<small>${esc(hint)}</small>` : ""}</span></label>`;
@@ -766,7 +824,7 @@ function buildPro() {
   $("proGroups").querySelectorAll("[data-upload]").forEach((b) => b.onclick = () => $("proGroups").querySelector(`[data-file="${b.dataset.upload}"]`).click());
   $("proGroups").querySelectorAll("[data-file]").forEach((inp) => inp.onchange = () => proUpload(PRO_ITEMS().find((x) => x.key === inp.dataset.file), inp));
   $("proGroups").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => (PRO_ACTIONS[b.dataset.act] || (() => {}))(b));
-  proLoadFiles();
+  proLoadFiles(); wirePresets();
 }
 const PRO_ACTIONS = {};
 async function proUpload(it, inp) {
@@ -961,6 +1019,24 @@ Object.assign(UI, {
   text_overlays: ["Text on screen", "स्क्रीन पर टेक्स्ट", "સ્ક્રીન પર ટેક્સ્ટ"],
   ovPh: ["0:02-0:05 Follow for part 2 @top", "0:02-0:05 पार्ट 2 के लिए फ़ॉलो करें @top", "0:02-0:05 પાર્ટ 2 માટે ફૉલો કરો @top"],
   ovS: ["One per line: start-end text, optional @top, @middle or @bottom", "हर लाइन में एक: शुरू-अंत टेक्स्ट, चाहें तो @top, @middle या @bottom", "દરેક લાઇનમાં એક: શરૂ-અંત ટેક્સ્ટ, ઇચ્છો તો @top, @middle અથવા @bottom"],
+  presets: ["Saved presets and brand kits", "सेव किए प्रीसेट और ब्रांड किट", "સેવ કરેલા પ્રીસેટ અને બ્રાન્ડ કિટ"],
+  presetsS: ["Save keeps every setting: caption look, logo, colours, font and Pro switches.", "सेव करने पर हर सेटिंग रहती है: कैप्शन, लोगो, रंग, फ़ॉन्ट और Pro स्विच।", "સેવ કરવાથી દરેક સેટિંગ રહે છે: કૅપ્શન, લોગો, રંગ, ફૉન્ટ અને Pro સ્વિચ."],
+  pickPreset: ["Choose a preset", "प्रीसेट चुनें", "પ્રીસેટ પસંદ કરો"], save: ["Save", "सेव", "સેવ"], delete: ["Delete", "हटाएँ", "કાઢી નાખો"],
+  saved: ["Saved", "सेव हो गया", "સેવ થયું"], presetOn: ["Preset applied", "प्रीसेट लग गया", "પ્રીસેટ લાગુ થયો"],
+  presetName: ["Name for this preset", "इस प्रीसेट का नाम", "આ પ્રીસેટનું નામ"],
+  logo: ["Logo or watermark", "लोगो या वॉटरमार्क", "લોગો અથવા વૉટરમાર્ક"], logo_position: ["Logo corner", "लोगो का कोना", "લોગોનો ખૂણો"],
+  posTR: ["Top right", "ऊपर दाएँ", "ઉપર જમણે"], posTL: ["Top left", "ऊपर बाएँ", "ઉપર ડાબે"], posBR: ["Bottom right", "नीचे दाएँ", "નીચે જમણે"], posBL: ["Bottom left", "नीचे बाएँ", "નીચે ડાબે"],
+  logo_size: ["Logo size", "लोगो का साइज़", "લોગોની સાઇઝ"], szS: ["Small", "छोटा", "નાનો"], szM: ["Medium", "मध्यम", "મધ્યમ"], szL: ["Large", "बड़ा", "મોટો"],
+  brand_color: ["Brand colour", "ब्रांड रंग", "બ્રાન્ડ રંગ"],
+  intro_text: ["Intro card text", "इंट्रो कार्ड टेक्स्ट", "ઇન્ટ્રો કાર્ડ ટેક્સ્ટ"], introPh: ["e.g. Part 1", "जैसे भाग 1", "જેમ કે ભાગ 1"],
+  outro_text: ["Outro card text", "आउट्रो कार्ड टेक्स्ट", "આઉટ્રો કાર્ડ ટેક્સ્ટ"], outroPh: ["e.g. Follow for more", "जैसे और के लिए फ़ॉलो करें", "જેમ કે વધુ માટે ફૉલો કરો"],
+  intro_media: ["Intro video", "इंट्रो वीडियो", "ઇન્ટ્રો વીડિયો"], outro_media: ["Outro video", "आउट्रो वीडियो", "આઉટ્રો વીડિયો"],
+  media_overlays: ["Your pictures and videos on top", "ऊपर आपकी फ़ोटो और वीडियो", "ઉપર તમારા ફોટા અને વીડિયો"],
+  moPh: ["0:03-0:06 product.png @center", "0:03-0:06 product.png @center", "0:03-0:06 product.png @center"],
+  moS: ["One per line: start-end file. Add files with the + next to Logo.", "हर लाइन में एक: शुरू-अंत फ़ाइल। फ़ाइल लोगो के पास + से जोड़ें।", "દરેક લાઇનમાં એક: શરૂ-અંત ફાઇલ. ફાઇલ લોગો પાસેના + થી ઉમેરો."],
+  custom_emojis: ["Your own emoji pictures", "आपकी अपनी इमोजी तस्वीरें", "તમારી પોતાની ઇમોજી તસવીરો"],
+  cePh: ["money=coin.png, love=heart.gif", "money=coin.png, love=heart.gif", "money=coin.png, love=heart.gif"],
+  ceS: ["word=picture: the picture pops up when the word is said", "शब्द=तस्वीर: शब्द बोलते ही तस्वीर दिखती है", "શબ્દ=તસવીર: શબ્દ બોલાય ત્યારે તસવીર દેખાય"],
   trimHint: ["Click words to cut them from the clip", "क्लिप से हटाने के लिए शब्दों पर क्लिक करें", "ક્લિપમાંથી કાઢવા શબ્દો પર ક્લિક કરો"],
   fps30: ["30 fps", "30 fps", "30 fps"], fps60: ["60 fps (smooth)", "60 fps (स्मूद)", "60 fps (સ્મૂધ)"],
 });

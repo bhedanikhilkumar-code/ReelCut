@@ -58,17 +58,17 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | B4 | Caption animation control | Captions | `captions` \fad / \t | S5 | `caption_anim`="none" | – | ass | [x] |
 | B5 | Custom font upload | Captions | `/fonts`, `subtitles fontsdir` | S5 | `caption_font`=None | – | upload, ass | [x] |
 | B6 | Auto emoji + keyword highlight | Captions | `services/emoji` | S5 | `auto_emoji`=False, `keyword_highlight`=False | emoji font if present | ass | [x] |
-| B7 | Saved caption templates / presets | Style tab + Brand | `/presets` JSON store | UI | – | – | api | [ ] |
+| B7 | Saved caption templates / presets | Style tab + Brand | `/presets` JSON store | UI | – | – | api | [x] |
 | C6 | Clean audio (denoise, de-hum, loudness) | Edit & Audio | `renderer.audio_chain` afftdn/loudnorm | S6 | `clean_audio`=False | FFmpeg (DeepFilterNet optional) | filter | [x] |
 | C7 | Text overlays | Edit & Audio | `captions` extra events | S5 | `text_overlays`=[] | – | ass | [x] |
 | C8 | Motion graphics (progress bar, animated lower third) | Edit & Audio | `renderer` drawbox / ASS | S4 | `progress_bar`=False | – | filter | [x] |
 | C9 | Transitions (fade in/out, jump-cut fades) | Edit & Audio | `renderer` fade/afade | S7 | `transition`="none" | – | filter | [x] (fade in/out of each clip and audio) |
-| D1 | Logo / watermark overlay | Brand | `renderer` overlay | S4 | `logo`=None, `logo_position`="tr" | – | cmd | [ ] |
-| D2 | Intro / outro cards | Brand | `services/cards` + concat | S7 | `intro_text`, `outro_text`=None | – | render | [ ] |
-| D3 | Brand kit (logo, colours, font, caption preset) | Brand | `/brand` JSON | UI → options | – | – | api | [ ] |
-| D4 | Media / asset library | Brand | `/media` upload/list/delete | – | – | – | api | [ ] |
-| C10 | Upload own media overlays (image, GIF, video) | Edit & Audio | `renderer` overlay enable= | S4 | `overlays`=[] | – | cmd | [ ] |
-| B8 | Custom emojis (word → your image) | Captions | `emoji` → overlays | S4 | `custom_emojis`={} | – | cmd | [ ] |
+| D1 | Logo / watermark overlay | Brand | `renderer` overlay | S4 | `logo`=None, `logo_position`="tr" | – | cmd | [x] |
+| D2 | Intro / outro cards | Brand | `services/cards` + concat | S7 | `intro_text`, `outro_text`=None | – | render | [x] |
+| D3 | Brand kit (logo, colours, font, caption preset) | Brand | `/brand` JSON | UI → options | – | – | api | [x] (brand kit = saved preset with logo, brand colour, font, caption look) |
+| D4 | Media / asset library | Brand | `/media` upload/list/delete | – | – | – | api | [x] |
+| C10 | Upload own media overlays (image, GIF, video) | Edit & Audio | `renderer` overlay enable= | S4 | `overlays`=[] | – | cmd | [x] |
+| B8 | Custom emojis (word → your image) | Captions | `emoji` → overlays | S4 | `custom_emojis`={} | – | cmd | [x] |
 | C11 | Sound effects (generated whoosh/pop/ding pack) | Edit & Audio | `services/sfx` lavfi | S6 | `sfx`=False | FFmpeg | files | [x] |
 | C12 | Split-screen / screenshare / gameplay layout (your own gameplay or background video under the speaker) | Settings framing | `renderer` vstack | S2 | `layout` +"split" | – | filter | [ ] |
 | C13 | Custom / manual reframing | Review card slider + Settings | `ClipSpan.crop_x` | S2 | per clip | – | api | [ ] |

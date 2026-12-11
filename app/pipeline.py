@@ -81,6 +81,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         words = captions.clip_words(transcript, clip.start, clip.end)
         plan = pro.plan_clip(opts, words, clip.start, clip.end, clip.cuts)
         extra = pro.caption_extras(opts, plan, out_dir, n)
+        pro.brand_fx(opts, plan)
         words, fx = plan.words, plan.fx
         if opts.caption_script == "roman":
             words = captions.romanize_words(words)
@@ -95,6 +96,8 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
         renderer.render_clip(_source_path(job), out_dir / f"clip_{n}.mp4", clip.start, clip.end, ass,
                              aspect=opts.aspect, layout=layout, crop_x=crop_x,
                              music=music, music_volume=opts.music_volume, fx=fx)
+        if opts.intro_text or opts.outro_text or opts.intro_media or opts.outro_media:
+            pro.add_cards(opts, out_dir / f"clip_{n}.mp4", (w, h), fx.fontsdir)
         clip.layout = layout
         clip.video_url = f"/jobs/{job.id}/clips/{n}/video"
         clip.srt_url = f"/jobs/{job.id}/clips/{n}/srt"

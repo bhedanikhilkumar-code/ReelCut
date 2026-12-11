@@ -83,6 +83,11 @@ def romanize_words(words: list[Word]) -> list[Word]:
     return [Word(start=w.start, end=w.end, text=romanize(w.text)) for w in words]
 
 
+def _escape_text_free(text: str) -> str:
+    """Make user text safe for an ASS Dialogue line (no override blocks, no line breaks)."""
+    return str(text).replace("{", "(").replace("}", ")").replace("\n", " ").replace("\\", "/")
+
+
 def ass_colour(hex_rgb: str | None, fallback: str) -> str:
     """'#RRGGBB' -> '&H00BBGGRR' (ASS colour), or ``fallback`` when empty."""
     h = (hex_rgb or "").lstrip("#")

@@ -25,6 +25,14 @@ class TextOverlay(BaseModel):
     position: Literal["top", "middle", "bottom"] = "top"
 
 
+class MediaOverlay(BaseModel):
+    name: str  # a file from the media library (POST /media)
+    start: float = Field(0, ge=0)
+    end: float = Field(3, gt=0)
+    position: Literal["tl", "tr", "bl", "br", "top", "center", "bottom"] = "center"
+    width: float = Field(0.5, gt=0.02, le=1.0)
+
+
 class JobOptions(BaseModel):
     language: Literal["hi", "gu", "en", "auto"] = "auto"
     clips: int = Field(3, ge=1, le=10)
@@ -65,6 +73,17 @@ class JobOptions(BaseModel):
     auto_emoji: bool = False
     keyword_highlight: bool = False
     text_overlays: list[TextOverlay] = []
+    custom_emojis: list[str] = []  # "word=picture.png" from the media library
+    # brand
+    logo: str | None = None  # media library file shown for the whole clip
+    logo_position: Literal["tl", "tr", "bl", "br"] = "tr"
+    logo_size: float = Field(0.14, ge=0.05, le=0.5)
+    brand_color: str | None = Field(None, pattern=r"^#?[0-9A-Fa-f]{6}$")
+    intro_text: str | None = Field(None, max_length=80)
+    outro_text: str | None = Field(None, max_length=80)
+    intro_media: str | None = None  # a video from the media library played before the clip
+    outro_media: str | None = None
+    media_overlays: list[MediaOverlay] = []
 
     @model_validator(mode="after")
     def _check_lengths(self):

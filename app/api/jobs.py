@@ -210,3 +210,64 @@ def upload_font(file: UploadFile = File(...)) -> dict:
         path.unlink(missing_ok=True)
         raise HTTPException(422, "This file does not look like a font")
     return {"name": name, "family": family}
+
+
+media_router = APIRouter(prefix="/media", tags=["media"])
+
+
+@media_router.get("")
+def list_media() -> list[str]:
+    from app.services import media
+
+    return media.list_media()
+
+
+@media_router.post("", status_code=201)
+def upload_media(file: UploadFile = File(...)) -> dict:
+    from app.services import media
+
+    name = Path(file.filename or "").name
+    if Path(name).suffix.lower() not in media.MEDIA_EXTS:
+        raise HTTPException(422, f"Use one of {sorted(media.MEDIA_EXTS)}")
+    with (media.media_dir() / name).open("wb") as fh:
+        shutil.copyfileobj(file.file, fh)
+    return {"name": name}
+
+
+@media_router.delete("/{name}")
+def delete_media(name: str) -> dict:
+    from app.services import media
+
+    path = media.media_path(name)
+    if path is None:
+        raise HTTPException(404, "No such file")
+    path.unlink()
+    return {"deleted": name}
+
+
+presets_router = APIRouter(prefix="/presets", tags=["presets"])
+
+
+@presets_router.get("")
+def list_presets() -> dict:
+    from app.services import media
+
+    return media.load_presets()
+
+
+@presets_router.put("/{name}")
+def save_preset(name: str, body: JobOptions) -> dict:
+    """Save the current settings (caption style, brand kit, Pro switches) under a name."""
+    from app.services import media
+
+    try:
+        return media.save_preset(name, body.model_dump(mode="json"))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@presets_router.delete("/{name}")
+def delete_preset(name: str) -> dict:
+    from app.services import media
+
+    return media.delete_preset(name)

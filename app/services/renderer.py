@@ -217,7 +217,9 @@ def build_command(
         vgraph = vgraph[: -len("[v]")] + "[base]"
         cur = "[base]"
         for i, ov in enumerate(fx.overlays):
-            inputs += (["-stream_loop", "-1"] if ov.video else ["-loop", "1"]) + ["-i", str(ov.path)]
+            gif = Path(ov.path).suffix.lower() == ".gif"
+            loop = ["-ignore_loop", "0"] if gif else ["-stream_loop", "-1"] if ov.video else ["-loop", "1"]
+            inputs += loop + ["-i", str(ov.path)]
             x, y = POSITIONS.get(ov.position, POSITIONS["top"])
             ow = max(int(w * ov.width) // 2 * 2, 2)
             alpha = f",colorchannelmixer=aa={ov.opacity:.2f}" if ov.opacity < 1 else ""
