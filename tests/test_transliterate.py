@@ -48,3 +48,20 @@ def test_words_keep_timing_and_render():
 def test_option_defaults_to_native():
     assert JobOptions().caption_script == "native"
     assert JobOptions(caption_script="roman").caption_script == "roman"
+
+
+def test_visarga_anusvara_chandrabindu_digits_and_danda():
+    from app.services.transliterate import romanize
+
+    assert romanize("दुःख") == "duhkh"
+    assert romanize("हंसी") == "hansi"
+    assert romanize("मँ") == "man"
+    assert romanize("२०२४ में।") == "2024 men."
+
+
+def test_stray_signs_do_not_crash():
+    from app.services.transliterate import has_indic, romanize
+
+    assert romanize("ु") == ""  # a lone vowel sign has nothing to attach to
+    assert romanize("abc ं xyz") == "abc  xyz"
+    assert has_indic("सच") and not has_indic("plain text")

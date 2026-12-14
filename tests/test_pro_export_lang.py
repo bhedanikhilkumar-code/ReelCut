@@ -54,3 +54,20 @@ def test_thumbnail(tmp_path):
     w, h = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(out)],
                           capture_output=True, text=True).stdout.strip().split(",")
     assert (int(w), int(h)) == (540, 960) and not (tmp_path / "t.ass").exists()
+
+
+def test_translation_failure_keeps_original_captions(monkeypatch, tmp_path):
+    from app.core.models import JobOptions
+    from app.services import pro, translate
+    from app.services.transcriber import Word
+
+    def fail(words, target, source=None):
+        raise translate.TranslateError("no engine")
+
+    monkeypatch.setattr(translate, "translate_words", fail)
+    words = [Word(0.0, 0.5, "namaste"), Word(0.5, 1.0, "dosto")]
+    opts = JobOptions(translate_to="en")
+    plan = pro.plan_clip(opts, words, 0.0, 1.0, [])
+    pro.caption_extras(opts, plan, tmp_path, 0)
+    assert [w.text for w in plan.words] == ["namaste", "dosto"]
+    assert any("not translated" in w for w in plan.warnings)
