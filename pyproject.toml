@@ -1,3 +1,7 @@
+# Tool configuration for ReelCut (ruff, pytest, coverage, mypy).
+# ReelCut is an app, not a library: dependencies live in requirements.txt (runtime) and
+# requirements-dev.txt (developer tools), which the installer, Docker image and CI use.
+
 [tool.ruff]
 line-length = 120
 target-version = "py310"
@@ -14,3 +18,23 @@ ignore = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["app", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore::DeprecationWarning:fastapi.*",
+    "ignore::DeprecationWarning:opentelemetry.*",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/static/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "pragma: no cover",
+]
