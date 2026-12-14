@@ -8,7 +8,19 @@ from pathlib import Path
 from app.core import store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
-from app.services import audio, captions, downloader, editing, face_tracker, media, metadata, pro, renderer, selector, vocab
+from app.services import (
+    audio,
+    captions,
+    downloader,
+    editing,
+    face_tracker,
+    media,
+    metadata,
+    pro,
+    renderer,
+    selector,
+    vocab,
+)
 from app.services.ai_picker import pick_clips
 from app.services.selector import Clip
 from app.services.transcriber import Transcript, transcribe

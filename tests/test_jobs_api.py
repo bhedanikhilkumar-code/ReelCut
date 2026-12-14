@@ -1,12 +1,10 @@
 import shutil
 import subprocess
-import time
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
-from app.services import transcriber
 from app.services.transcriber import Segment, Transcript, Word
 
 

@@ -10,8 +10,22 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app import pipeline
 from app.core import store
-from app.core.models import Job, JobCreate, JobOptions, JobStatus, InstagramPublishRequest, PlaylistCreate, PlaylistJobs, PublishRequest, RenderRequest, ReselectRequest, JobPatch, EditRequest, ClipSpan
 from app.core.config import settings
+from app.core.models import (
+    ClipSpan,
+    EditRequest,
+    InstagramPublishRequest,
+    Job,
+    JobCreate,
+    JobOptions,
+    JobPatch,
+    JobStatus,
+    PlaylistCreate,
+    PlaylistJobs,
+    PublishRequest,
+    RenderRequest,
+    ReselectRequest,
+)
 from app.services import downloader, instagram, publisher
 from app.services.downloader import is_supported_url
 

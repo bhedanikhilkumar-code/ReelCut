@@ -153,7 +153,7 @@ def build_filter(
             f"[top]scale={w}:{half}:force_original_aspect_ratio=increase,"
             f"crop={w}:{half}:x='max(0,min(iw-{w},iw*({xexpr})-{w}/2))':y='(ih-{half})/2'[t1];"
             + lower +
-            f"[t1][b1]vstack=inputs=2:shortest=1,setsar=1"
+            "[t1][b1]vstack=inputs=2:shortest=1,setsar=1"
         )
     else:
         raise ValueError(f"Unknown layout {layout}")

@@ -20,7 +20,7 @@ HOOK_WORDS = {
     "kaise", "kyun", "kyon", "sabse", "galti", "sach", "raaz", "zaroor", "jaruri",
     "kabhi", "dhyan", "कैसे", "क्यों", "सबसे", "गलती", "सच", "राज़", "ज़रूर", "कभी",
     # Gujarati (Roman + script)
-    "kem", "sauthi", "bhool", "saachu", "jaruri", "કેમ", "સૌથી", "ભૂલ", "સાચું", "જરૂરી",
+    "kem", "sauthi", "bhool", "saachu", "કેમ", "સૌથી", "ભૂલ", "સાચું", "જરૂરી",
 }
 FILLERS = {"um", "uh", "like", "matlab", "toh", "haan", "acha", "achha", "basically", "actually"}
 NUMBER_RE = re.compile(r"\d+|[०-९]+|[૦-૯]+")

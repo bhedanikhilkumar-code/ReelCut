@@ -10,7 +10,7 @@ from app.services.selector import HOOK_WORDS, WORD_RE
 
 STOPWORDS = {
     "the", "and", "is", "a", "to", "of", "in", "it", "that", "this", "you", "for", "on", "with",
-    "hai", "hain", "ka", "ki", "ke", "ko", "se", "me", "mein", "aur", "to", "toh", "ye", "yeh", "wo",
+    "hai", "hain", "ka", "ki", "ke", "ko", "se", "me", "mein", "aur", "toh", "ye", "yeh", "wo",
     "kya", "na", "bhi", "ek", "par", "ho", "tha", "thi", "છે", "અને", "તો", "એ", "ના", "ની", "નો",
     "है", "और", "का", "की", "के", "को", "से", "में", "यह", "वो", "भी",
 }

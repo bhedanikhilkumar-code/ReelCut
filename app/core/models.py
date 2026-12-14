@@ -136,7 +136,7 @@ class PlaylistCreate(JobOptions):
 
 class PlaylistJobs(BaseModel):
     playlist_id: str
-    jobs: list["Job"]
+    jobs: list[Job]
 
 
 class ClipSpan(BaseModel):

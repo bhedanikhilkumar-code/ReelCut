@@ -17,7 +17,7 @@ def test_hormozi_is_upper_case_with_yellow_pop():
 
 
 def test_single_shows_one_word_per_line():
-    events = [l for l in build_ass(WORDS, style="single").splitlines() if l.startswith("Dialogue: 0")]
+    events = [ln for ln in build_ass(WORDS, style="single").splitlines() if ln.startswith("Dialogue: 0")]
     assert len(events) == 3
 
 

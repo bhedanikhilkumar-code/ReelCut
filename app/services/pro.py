@@ -1,9 +1,8 @@
 """Turn Pro options into a per-clip edit plan and renderer effects (all off by default)."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-
 import re
+from dataclasses import dataclass, field
 
 from app.services import censor, editing, emoji, fonts, media, renderer, sfx, vocab
 from app.services.selector import HOOK_WORDS, NUMBER_RE

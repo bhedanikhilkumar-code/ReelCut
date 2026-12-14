@@ -4,17 +4,24 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.api.health import router as health_router
-from app.api.jobs import accounts_router, fonts_router, media_router, music_router, presets_router, schedule_router, share_router, watch_router
-from app.api.jobs import router as jobs_router
 from app.api.instagram import router as instagram_router
+from app.api.jobs import (
+    accounts_router,
+    fonts_router,
+    media_router,
+    music_router,
+    presets_router,
+    schedule_router,
+    share_router,
+    watch_router,
+)
+from app.api.jobs import router as jobs_router
 from app.api.youtube import router as youtube_router
 from app.core.config import settings
-
 
 STATIC_DIR = Path(__file__).parent / "static"
 

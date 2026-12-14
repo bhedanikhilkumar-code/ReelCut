@@ -40,7 +40,7 @@ class Transcript:
         path.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
 
     @classmethod
-    def from_json(cls, path: Path) -> "Transcript":
+    def from_json(cls, path: Path) -> Transcript:
         data = json.loads(path.read_text(encoding="utf-8"))
         segments = [
             Segment(
