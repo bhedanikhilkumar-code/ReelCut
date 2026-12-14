@@ -13,7 +13,8 @@ Interactive docs: `http://127.0.0.1:8000/docs` while ReelCut runs.
 | Call | What it does |
 |---|---|
 | `POST /jobs` `{url, ...options}` | Clip a link (YouTube, Vimeo, Twitch, Loom, a direct .mp4 ...) |
-| `POST /jobs/upload` (multipart `file`, `options` JSON) | Clip a file |
+| `POST /jobs/upload` (multipart `file`, `options` JSON) | Clip a file (413 above `REELCUT_MAX_UPLOAD_MB`) |
+| `GET /health` | `status`, `version`, `ffmpeg`, `ffprobe`, `storage_writable`, `ready` and a list of `problems` |
 | `POST /jobs/playlist` | One job per playlist video |
 | `GET /jobs/{id}` | Progress, clips, viral scores, posts |
 | `POST /jobs/{id}/reselect` `{clip_prompt, clip_type, clips}` | Find other clips on the same transcript |
