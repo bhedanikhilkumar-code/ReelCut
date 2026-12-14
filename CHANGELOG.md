@@ -1,0 +1,68 @@
+# Changelog
+
+All notable changes to ReelCut. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Security
+- Job ids from the URL are validated, so `/jobs/%2e%2e` can no longer read files outside the storage folder.
+- Upload size limits (`REELCUT_MAX_UPLOAD_MB`, `REELCUT_MAX_ASSET_MB`), a 2048-character cap on links and caps on option lists.
+- Tokens, API keys and passwords are scrubbed from job errors, API error messages and logs.
+- Share and embed pages escape the host and token taken from the request.
+- `SECURITY.md`, `pip-audit` in CI and Dependabot.
+
+### Fixed
+- FFmpeg, ffprobe and Piper runs have timeouts and say plainly when a tool is missing or fails.
+- yt-dlp downloads and channel checks give up on a dead connection instead of hanging.
+- Failed jobs clean up half-downloaded files and always show an error.
+- Jobs that were running when ReelCut was closed are marked failed on the next start instead of spinning forever.
+- A Whisper model that cannot be downloaded or loaded now explains why.
+
+### Added
+- `/health` also reports ffprobe, whether storage is writable, `ready` and a list of problems.
+- Structured logging with the job id on every line (`REELCUT_LOG_LEVEL`, `REELCUT_LOG_FORMAT=json`).
+
+### Developer
+- CI: ruff lint, pytest with coverage on Python 3.10–3.12 (Ubuntu) and Windows, pip cache.
+- `pyproject.toml` (ruff, pytest, coverage, mypy config), `requirements-dev.txt`, `.editorconfig`,
+  issue / PR templates, `CODE_OF_CONDUCT.md`, this changelog, mypy on the core modules.
+- Test suite grown from 186 to 248+ tests.
+
+## [0.7.0] - 2026-12-14
+
+### Added
+- Hinglish and Gujlish captions written in Roman letters.
+- Pro features, all free and off by default:
+  - Editing: cut silences, filler words and bad takes; text-based trimming; auto zoom; clean audio; fades;
+    progress bar; sound effects; B-roll from Pexels or AI images; ask to edit in plain words; one-switch auto edit;
+    sharper upscale; optional Piper AI voiceover.
+  - Captions: censor, custom vocabulary, colours, animations, your own font, auto emoji, key-word highlight,
+    text overlays, caption translation.
+  - Brand: media library, logo, presets and brand kits, intro / outro cards, media overlays, custom emojis.
+  - Reframe: split screen with gameplay video, Square Frame layout, manual framing, speaker and motion tracking.
+  - Clipping: viral score breakdown, clip types, prompt-to-clip, energy and emotion signals, find other clips,
+    clip duration presets, 99 spoken languages, more import sites.
+  - Export: 16:9, 2K / 4K and 60 fps, thumbnails, per-platform posts, ZIP download, EDL and FCPXML,
+    rename projects and clips, collections.
+  - Publishing: TikTok, LinkedIn, X, Facebook Page, Threads and Bluesky with several accounts each; local post
+    scheduler; auto-clip new channel uploads; YouTube views and trending; Save to Google Drive.
+  - Integrations: API key and team sign-in, webhooks (Zapier / Make / n8n), share pages with embed code,
+    MCP server for Claude, ChatGPT and Cursor; video ideas and a teleprompter.
+
+## [0.6.1] - 2026-12-10
+
+### Fixed
+- Fonts and SVG icons are served with the right MIME types on Windows, so the web UI looks right there.
+
+## [0.6.0] - 2026-12-10
+
+### Added
+- Editor-style web UI with live preview, bundled fonts and a real preview frame, iOS-style Liquid Glass look.
+- English / Hindi / Gujarati language switch in the UI.
+- Five new caption style presets and a new logo mark.
+
+[Unreleased]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.6.1...v0.7.0
+[0.6.1]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.5.0...v0.6.0
