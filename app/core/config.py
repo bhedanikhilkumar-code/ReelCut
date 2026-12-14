@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     probe_timeout: float = 60  # ffprobe and other quick checks
     download_socket_timeout: float = 60  # yt-dlp gives up on a silent connection after this
 
+    log_level: str = "WARNING"  # DEBUG, INFO, WARNING, ERROR
+    log_format: str = "text"  # "text" or "json" (one object per line)
+
     # Public address of this server, only needed for Instagram Login tokens
     # (Meta fetches the clip from <public_url>/jobs/<id>/clips/<n>/video).
     public_url: str | None = None

@@ -51,6 +51,9 @@ async def lifespan(_app):
 
 
 def create_app() -> FastAPI:
+    from app.core import logs
+
+    logs.setup()
     app = FastAPI(
         lifespan=lifespan,
         title=settings.app_name,

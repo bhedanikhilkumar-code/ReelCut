@@ -5,7 +5,7 @@ import logging
 import shutil
 from pathlib import Path
 
-from app.core import store
+from app.core import logs, store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
 from app.core.redact import redact
@@ -99,6 +99,11 @@ def select(job: Job, transcript: Transcript, energy: list[float]) -> Job:
 
 def reselect(job: Job) -> Job:
     """Run clip picking again on the saved transcript (new prompt, type or count)."""
+    with logs.job_context(job.id):
+        return _reselect(job)
+
+
+def _reselect(job: Job) -> Job:
     try:
         d = store.job_dir(job.id)
         transcript = Transcript.from_json(d / "transcript.json")
@@ -240,6 +245,12 @@ def _notify(job: Job) -> Job:
 
 
 def run(job: Job) -> Job:
+    with logs.job_context(job.id):
+        return _run(job)
+
+
+def _run(job: Job) -> Job:
+    log.info("Job started: %s", job.source)
     try:
         analyse(job)
         if job.options.review:
@@ -251,6 +262,11 @@ def run(job: Job) -> Job:
 
 
 def run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
+    with logs.job_context(job.id):
+        return _run_render(job, spans)
+
+
+def _run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
     try:
         return _notify(render(job, spans))
     except Exception as exc:  # noqa: BLE001

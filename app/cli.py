@@ -47,6 +47,9 @@ def auth_youtube(argv: list[str]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    from app.core import logs
+
+    logs.setup()
     if argv and argv[0] == "auth-youtube":
         return auth_youtube(argv[1:])
     args = build_parser().parse_args(argv)
