@@ -100,7 +100,7 @@ class JobOptions(BaseModel):
     webhook_url: str | None = Field(None, pattern=r"^https?://")  # POST when this job finishes
 
     @model_validator(mode="after")
-    def _auto_edit(self):
+    def _auto_edit(self) -> JobOptions:
         if self.auto_edit:
             for k in ("remove_silence", "remove_fillers", "auto_zoom", "auto_emoji", "keyword_highlight", "clean_audio"):
                 object.__setattr__(self, k, True)
@@ -109,7 +109,7 @@ class JobOptions(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def _check_language(self):
+    def _check_language(self) -> JobOptions:
         from app.services.transcriber import SUPPORTED_LANGUAGES
 
         if self.language not in SUPPORTED_LANGUAGES:
@@ -119,7 +119,7 @@ class JobOptions(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def _check_lengths(self):
+    def _check_lengths(self) -> JobOptions:
         if self.min_len >= self.max_len:
             raise ValueError("min_len must be smaller than max_len")
         return self

@@ -5,6 +5,7 @@ import re
 import threading
 import uuid
 from pathlib import Path
+from typing import Any
 
 from app.core.config import settings
 from app.core.models import Job, JobOptions
@@ -59,7 +60,7 @@ def forget(job_id: str) -> None:
         _jobs.pop(job_id, None)
 
 
-def update(job: Job, **fields) -> Job:
+def update(job: Job, **fields: Any) -> Job:
     for k, v in fields.items():
         setattr(job, k, v)
     save(job)

@@ -29,7 +29,7 @@ def chat_json(system: str, user: str) -> dict | list:
         "temperature": 0.3,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
     }
-    url = settings.llm_base_url.rstrip("/") + "/chat/completions"
+    url = (settings.llm_base_url or "").rstrip("/") + "/chat/completions"
     try:
         res = httpx.post(url, json=payload, headers=headers, timeout=settings.llm_timeout)
         res.raise_for_status()

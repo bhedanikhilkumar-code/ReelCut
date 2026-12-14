@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import subprocess
 from collections.abc import Sequence
+from typing import Any
 
 from app.core.config import settings
 
@@ -34,7 +35,8 @@ class ToolFailed(subprocess.CalledProcessError):
         return f"{self.cmd[0]} failed: {last[0][:300]}"
 
 
-def run(cmd: Sequence[str], *, timeout: float | None = None, check: bool = False, **kwargs) -> subprocess.CompletedProcess:
+def run(cmd: Sequence[str], *, timeout: float | None = None, check: bool = False,
+        **kwargs: Any) -> subprocess.CompletedProcess:
     """``subprocess.run`` with no shell, a default timeout (REELCUT_FFMPEG_TIMEOUT) and friendly errors."""
     if isinstance(cmd, str) or kwargs.get("shell"):
         raise ValueError("proc.run takes an argument list and never uses a shell")
