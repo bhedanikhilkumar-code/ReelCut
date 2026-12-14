@@ -135,3 +135,23 @@ Plan and status of every Pro feature: [docs/PRO-PLAN.md](docs/PRO-PLAN.md). API:
 - Optional heavy extras live in `requirements-extra.txt` and are imported lazily with a clear message when missing.
 - Cloud features use the user's own keys (env `REELCUT_PEXELS_KEY`, `REELCUT_IMAGE_*`, `REELCUT_API_KEY`,
   `REELCUT_USERS`, `REELCUT_WEBHOOK_URL`, `REELCUT_PIPER_MODEL`, or the UI). Tests mock every external API.
+
+## Repository conventions
+- Lint and test config: `pyproject.toml`; editor settings: `.editorconfig`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `ci:` ...) with a short body saying why.
+- Add a line to `CHANGELOG.md` under "Unreleased" for anything users or developers would notice.
+- Security issues: see [SECURITY.md](SECURITY.md). Behaviour: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- The hardening checklist (CI, security, robustness) lives in [docs/HARDENING.md](docs/HARDENING.md).
+
+## Runtime settings for operators
+All optional, as environment variables or in a `.env` file:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `REELCUT_MAX_UPLOAD_MB` | `20480` | Largest video upload (413 above it; 0 = no limit) |
+| `REELCUT_MAX_ASSET_MB` | `1024` | Largest music / font / media library file |
+| `REELCUT_FFMPEG_TIMEOUT` | `7200` | Seconds one FFmpeg run may take |
+| `REELCUT_PROBE_TIMEOUT` | `60` | Seconds for ffprobe checks |
+| `REELCUT_DOWNLOAD_SOCKET_TIMEOUT` | `60` | yt-dlp gives up on a silent connection after this |
+| `REELCUT_LOG_LEVEL` | `WARNING` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
+| `REELCUT_LOG_FORMAT` | `text` | `json` for one JSON object per line |

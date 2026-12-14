@@ -1,10 +1,14 @@
 # ReelCut ✂️🎬
 
+[![CI](https://github.com/bhedanikhilkumar-code/ReelCut/actions/workflows/ci.yml/badge.svg)](https://github.com/bhedanikhilkumar-code/ReelCut/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/bhedanikhilkumar-code/ReelCut)](https://github.com/bhedanikhilkumar-code/ReelCut/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/bhedanikhilkumar-code/ReelCut)](LICENSE)
+
 **Turn any long video into ready-to-post YouTube Shorts and Instagram Reels, with Hindi, Gujarati or English captions. Free, and it runs on your own computer.**
 
 Paste a YouTube link (or pick a video from your phone/computer) → ReelCut finds the best moments → you get vertical clips with captions, a title and hashtags, ready to post.
 
-> Developer? See [CONTRIBUTING.md](CONTRIBUTING.md).
+> Developer? See [CONTRIBUTING.md](CONTRIBUTING.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
