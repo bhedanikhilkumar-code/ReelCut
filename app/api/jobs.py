@@ -26,6 +26,7 @@ from app.core.models import (
     RenderRequest,
     ReselectRequest,
 )
+from app.core.redact import redact
 from app.services import downloader, instagram, publisher
 from app.services.downloader import is_supported_url
 
@@ -341,13 +342,13 @@ def _post(job_id: str, n: int, platform: str, account: str | None = None, **kw) 
     try:
         posting.post(job, n, platform, account, **kw)
     except posting.PostError as exc:
-        msg = str(exc)
+        msg = redact(exc)
         code = 409 if "not connected" in msg else 404 if "not rendered" in msg or "No such" in msg else 422
         raise HTTPException(code, msg + (". Use Connect at the top of the page." if code == 409 else "")) from exc
     except (publisher.PublishError, instagram.InstagramError) as exc:
-        raise HTTPException(502, str(exc)) from exc
+        raise HTTPException(502, redact(exc)) from exc
     except Exception as exc:  # noqa: BLE001 - social APIs raise their own errors
-        raise HTTPException(502, str(exc)) from exc
+        raise HTTPException(502, redact(exc)) from exc
     return _get(job_id)
 
 

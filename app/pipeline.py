@@ -8,6 +8,7 @@ from pathlib import Path
 from app.core import store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
+from app.core.redact import redact
 from app.services import (
     audio,
     captions,
@@ -83,7 +84,7 @@ def reselect(job: Job) -> Job:
                             message="Review the suggested clips, then render")
     except Exception as exc:  # noqa: BLE001
         log.exception("Reselect for job %s failed", job.id)
-        return store.update(job, status=JobStatus.failed, error=str(exc), message="Failed")
+        return store.update(job, status=JobStatus.failed, error=redact(exc), message="Failed")
 
 
 def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
@@ -222,7 +223,7 @@ def run(job: Job) -> Job:
         return _notify(render(job))
     except Exception as exc:  # noqa: BLE001 - report any failure on the job
         log.exception("Job %s failed", job.id)
-        return _notify(store.update(job, status=JobStatus.failed, error=str(exc), message="Failed"))
+        return _notify(store.update(job, status=JobStatus.failed, error=redact(exc), message="Failed"))
 
 
 def run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
@@ -230,7 +231,7 @@ def run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
         return _notify(render(job, spans))
     except Exception as exc:  # noqa: BLE001
         log.exception("Render for job %s failed", job.id)
-        return _notify(store.update(job, status=JobStatus.failed, error=str(exc), message="Failed"))
+        return _notify(store.update(job, status=JobStatus.failed, error=redact(exc), message="Failed"))
 
 
 def save_upload(job: Job, fileobj, filename: str) -> Path:

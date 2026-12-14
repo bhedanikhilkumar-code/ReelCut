@@ -10,6 +10,7 @@ from pathlib import Path
 
 from app.core import store
 from app.core.config import settings
+from app.core.redact import redact
 
 log = logging.getLogger(__name__)
 _lock = threading.Lock()
@@ -77,7 +78,7 @@ def run_due(now: datetime | None = None) -> list[dict]:
                 item["url"] = posting.post(job, item["n"], item["platform"], item.get("account"))
                 item["status"] = "posted"
             except Exception as exc:  # noqa: BLE001 - keep the scheduler alive
-                item["status"], item["error"] = "failed", str(exc)
+                item["status"], item["error"] = "failed", redact(exc)
                 log.warning("Scheduled post %s failed: %s", item["id"], exc)
             done.append(item)
         _save(items)

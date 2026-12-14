@@ -42,6 +42,7 @@ def revoke(token: str) -> None:
 
 
 def page(title: str, token: str, base: str, aspect: str = "9 / 16") -> str:
+    base, token = escape(base, quote=True), escape(token, quote=True)
     t, video = escape(title or "ReelCut clip"), f"{base}/share/{token}/video"
     embed = escape(f'<iframe src="{base}/share/{token}/embed" width="360" height="640" frameborder="0" allowfullscreen></iframe>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -58,5 +59,6 @@ small{{color:#888;display:block;margin-top:14px;text-align:center}}</style></hea
 
 
 def embed(token: str, base: str) -> str:
+    base, token = escape(base, quote=True), escape(token, quote=True)
     return (f'<!doctype html><html><body style="margin:0;background:#000"><video src="{base}/share/{token}/video" '
             'controls playsinline style="width:100%;height:100vh;object-fit:contain"></video></body></html>')

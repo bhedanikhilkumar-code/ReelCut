@@ -78,3 +78,50 @@ def test_overlong_or_non_http_urls_are_refused(client):
 def test_option_lists_are_capped(client):
     res = client.post("/jobs", json={"url": "https://youtu.be/abcdefgh", "vocabulary": ["w"] * 501})
     assert res.status_code == 422
+
+
+def test_redact_scrubs_tokens_keys_and_known_secrets(monkeypatch):
+    from app.core.redact import redact
+
+    monkeypatch.setattr(settings, "llm_api_key", "sk-live-1234567890")
+    text = ('GET https://graph.facebook.com/me?fields=id&access_token=EAAB123secret failed; '
+            'Authorization: Bearer abcdef123456; {"refresh_token": "1//xyz"}; key sk-live-1234567890')
+    out = redact(text)
+    for secret in ("EAAB123secret", "abcdef123456", "1//xyz", "sk-live-1234567890"):
+        assert secret not in out
+    assert "fields=id" in out and "access_token=***" in out
+    assert redact("Video unavailable") == "Video unavailable"
+
+
+def test_failed_job_error_has_no_token(client, monkeypatch):
+    from app import pipeline
+
+    def boom(job):
+        raise RuntimeError("upload failed: https://x.test/a?access_token=TOPSECRET")
+
+    monkeypatch.setattr(pipeline, "analyse", boom)
+    job = store.create("https://example.com/v.mp4", JobOptions())
+    pipeline.run(job)
+    assert store.get(job.id).status.value == "failed"
+    assert "TOPSECRET" not in store.get(job.id).error
+
+
+def test_redact_filter_cleans_log_records(caplog):
+    import logging
+
+    from app.core.redact import RedactFilter
+
+    log = logging.getLogger("reelcut.test.redact")
+    log.addFilter(RedactFilter())
+    with caplog.at_level(logging.INFO, logger="reelcut.test.redact"):
+        log.info("calling %s", "https://a.test/?token=HIDE_ME")
+    assert "HIDE_ME" not in caplog.text and "token=***" in caplog.text
+
+
+def test_share_page_escapes_host_and_title():
+    from app.services import sharing
+
+    html = sharing.page('<script>x</script>', "tok", 'http://evil"><script>alert(1)</script>')
+    assert "<script>" not in html
+    assert sharing.page("t", "tok", "http://127.0.0.1:8000").count("http://127.0.0.1:8000/share/tok/video") >= 2
+    assert "<script>" not in sharing.embed("tok", 'http://e"><script>')
