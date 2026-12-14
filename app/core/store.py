@@ -1,6 +1,7 @@
 """Very small job store: in memory, mirrored to storage/<id>/job.json."""
 from __future__ import annotations
 
+import re
 import threading
 import uuid
 from pathlib import Path
@@ -10,9 +11,17 @@ from app.core.models import Job, JobOptions
 
 _lock = threading.Lock()
 _jobs: dict[str, Job] = {}
+# Job ids are 12 hex characters; anything else (``..``, slashes) must never become a path.
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+def is_safe_id(job_id: str) -> bool:
+    return bool(SAFE_ID.match(job_id or ""))
 
 
 def job_dir(job_id: str) -> Path:
+    if not is_safe_id(job_id):
+        raise ValueError(f"Invalid job id {job_id!r}")
     d = settings.storage_dir / job_id
     d.mkdir(parents=True, exist_ok=True)
     return d
@@ -31,6 +40,8 @@ def save(job: Job) -> None:
 
 
 def get(job_id: str) -> Job | None:
+    if not is_safe_id(job_id):
+        return None
     with _lock:
         if job_id in _jobs:
             return _jobs[job_id]
