@@ -53,6 +53,12 @@ def get(job_id: str) -> Job | None:
     return None
 
 
+def forget(job_id: str) -> None:
+    """Drop a job from the in-memory cache (its folder is the caller's to remove)."""
+    with _lock:
+        _jobs.pop(job_id, None)
+
+
 def update(job: Job, **fields) -> Job:
     for k, v in fields.items():
         setattr(job, k, v)

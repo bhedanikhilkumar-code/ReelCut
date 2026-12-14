@@ -38,3 +38,43 @@ def test_job_dir_rejects_unsafe_ids(client):
 def test_unknown_clip_paths_404(client):
     assert client.get("/jobs/..%2f..%2fetc/clips/0/video").status_code == 404
     assert client.get("/share/..%2f..%2fx/video").status_code == 404
+
+
+def test_upload_over_limit_is_refused_and_cleaned_up(client, monkeypatch):
+    monkeypatch.setattr(settings, "max_upload_mb", 1)
+    res = client.post("/jobs/upload", files={"file": ("big.mp4", b"x" * (1024 * 1024 + 10))})
+    assert res.status_code == 413
+    assert "too large" in res.json()["detail"]
+    assert not any(p.is_dir() for p in settings.storage_dir.iterdir())  # no half-made job left
+
+
+@pytest.mark.parametrize("route", ["/music", "/media"])
+def test_asset_over_limit_is_refused(client, monkeypatch, route):
+    monkeypatch.setattr(settings, "max_asset_mb", 1)
+    name = "a.mp3" if route == "/music" else "a.png"
+    res = client.post(route, files={"file": (name, b"x" * (1024 * 1024 + 10))})
+    assert res.status_code == 413
+    folder = settings.storage_dir / route.strip("/")
+    assert not (folder / name).exists()
+
+
+def test_asset_names_are_reduced_to_a_bare_file_name(client):
+    res = client.post("/music", files={"file": ("../../evil.mp3", b"x")})
+    assert res.status_code == 201 and res.json()["name"] == "evil.mp3"
+    assert (settings.storage_dir / "music" / "evil.mp3").exists()
+    assert client.delete("/media/..%2f..%2fjob.json").status_code == 404
+
+
+def test_overlong_or_non_http_urls_are_refused(client):
+    from app.services.downloader import is_supported_url
+
+    assert not is_supported_url("https://example.com/" + "a" * 3000)
+    assert not is_supported_url("file:///etc/passwd")
+    assert not is_supported_url("javascript:alert(1)")
+    assert client.post("/jobs", json={"url": "https://e.com/" + "a" * 3000}).status_code == 422
+    assert client.post("/watch", json={"url": "ftp://example.com/x"}).status_code == 422
+
+
+def test_option_lists_are_capped(client):
+    res = client.post("/jobs", json={"url": "https://youtu.be/abcdefgh", "vocabulary": ["w"] * 501})
+    assert res.status_code == 422

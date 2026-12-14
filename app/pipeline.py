@@ -237,8 +237,12 @@ def save_upload(job: Job, fileobj, filename: str) -> Path:
     """Store an uploaded file as the job's source.mp4 (remuxed to mp4 if needed)."""
     d = store.job_dir(job.id)
     raw = d / ("upload" + Path(filename).suffix.lower())
-    with raw.open("wb") as fh:
-        shutil.copyfileobj(fileobj, fh)
+    try:
+        with raw.open("wb") as fh:
+            shutil.copyfileobj(fileobj, fh, 1024 * 1024)
+    except BaseException:
+        raw.unlink(missing_ok=True)
+        raise
     if raw.suffix == ".mp4":
         raw.rename(_source_path(job))
     else:

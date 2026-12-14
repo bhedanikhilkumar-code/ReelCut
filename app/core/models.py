@@ -68,16 +68,16 @@ class JobOptions(BaseModel):
     sfx: bool = False  # whoosh on jump cuts, pop on punch-ins
     # captions
     censor: bool = False  # mask curse words and bleep them
-    censor_words: list[str] = []  # extra words to censor
-    vocabulary: list[str] = []  # "Term" hints or "wrong=right" fixes
+    censor_words: list[str] = Field([], max_length=500)  # extra words to censor
+    vocabulary: list[str] = Field([], max_length=500)  # "Term" hints or "wrong=right" fixes
     caption_color: str | None = Field(None, pattern=r"^#?[0-9A-Fa-f]{6}$")
     highlight_color: str | None = Field(None, pattern=r"^#?[0-9A-Fa-f]{6}$")
     caption_anim: Literal["none", "pop", "fade", "bounce", "rise"] = "none"
     caption_font: str | None = None  # an uploaded font from POST /fonts
     auto_emoji: bool = False
     keyword_highlight: bool = False
-    text_overlays: list[TextOverlay] = []
-    custom_emojis: list[str] = []  # "word=picture.png" from the media library
+    text_overlays: list[TextOverlay] = Field([], max_length=100)
+    custom_emojis: list[str] = Field([], max_length=500)  # "word=picture.png" from the media library
     # brand
     logo: str | None = None  # media library file shown for the whole clip
     logo_position: Literal["tl", "tr", "bl", "br"] = "tr"
@@ -87,7 +87,7 @@ class JobOptions(BaseModel):
     outro_text: str | None = Field(None, max_length=80)
     intro_media: str | None = None  # a video from the media library played before the clip
     outro_media: str | None = None
-    media_overlays: list[MediaOverlay] = []
+    media_overlays: list[MediaOverlay] = Field([], max_length=100)
     split_video: str | None = None  # library video under the speaker in the split layout
     broll: bool = False  # cutaways over key moments
     enhance: bool = False  # sharper upscale (Lanczos + unsharp) when the source is smaller than the output
@@ -125,12 +125,15 @@ class JobOptions(BaseModel):
         return self
 
 
+MAX_URL = 2048
+
+
 class JobCreate(JobOptions):
-    url: str
+    url: str = Field(max_length=MAX_URL)
 
 
 class PlaylistCreate(JobOptions):
-    url: str
+    url: str = Field(max_length=MAX_URL)
     max_videos: int = Field(5, ge=1, le=25)
 
 
@@ -164,7 +167,7 @@ class EditRequest(BaseModel):
 
 
 class RenderRequest(BaseModel):
-    clips: list[ClipSpan] | None = None  # None = render the suggested clips as-is
+    clips: list[ClipSpan] | None = Field(None, max_length=50)  # None = render the suggested clips as-is
 
 
 class PublishRequest(BaseModel):

@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Res
 from pydantic import BaseModel, Field, ValidationError
 
 from app import pipeline
-from app.core import store
+from app.core import store, uploads
 from app.core.config import settings
 from app.core.models import (
     ClipSpan,
@@ -98,7 +98,12 @@ def upload_job(
     except ValidationError as exc:
         raise HTTPException(422, exc.errors(include_url=False)) from exc
     job = store.create(f"upload:{file.filename}", opts)
-    pipeline.save_upload(job, file.file, file.filename or "upload.mp4")
+    try:
+        pipeline.save_upload(job, uploads.LimitedReader(file.file, settings.max_upload_mb), file.filename or "upload.mp4")
+    except uploads.UploadTooLarge as exc:
+        shutil.rmtree(store.job_dir(job.id), ignore_errors=True)
+        store.forget(job.id)
+        raise HTTPException(413, str(exc)) from exc
     store.update(job, title=Path(file.filename or "upload").stem)
     tasks.add_task(pipeline.run, job)
     return job
@@ -346,6 +351,14 @@ def _post(job_id: str, n: int, platform: str, account: str | None = None, **kw) 
     return _get(job_id)
 
 
+def _save_asset(file: UploadFile, dest: Path) -> Path:
+    """Save a music / font / media upload, refusing files over REELCUT_MAX_ASSET_MB."""
+    try:
+        return uploads.save(file.file, dest, settings.max_asset_mb)
+    except uploads.UploadTooLarge as exc:
+        raise HTTPException(413, str(exc)) from exc
+
+
 music_router = APIRouter(prefix="/music", tags=["music"])
 
 
@@ -359,8 +372,7 @@ def upload_music(file: UploadFile = File(...)) -> dict:
     name = Path(file.filename or "").name
     if Path(name).suffix.lower() not in pipeline.MUSIC_EXTS:
         raise HTTPException(422, f"Use one of {sorted(pipeline.MUSIC_EXTS)}")
-    with (pipeline.music_dir() / name).open("wb") as fh:
-        shutil.copyfileobj(file.file, fh)
+    _save_asset(file, pipeline.music_dir() / name)
     return {"name": name}
 
 
@@ -381,9 +393,7 @@ def upload_font(file: UploadFile = File(...)) -> dict:
     name = Path(file.filename or "").name
     if Path(name).suffix.lower() not in fonts.FONT_EXTS:
         raise HTTPException(422, "Use a .ttf or .otf font file")
-    path = fonts.fonts_dir() / name
-    with path.open("wb") as fh:
-        shutil.copyfileobj(file.file, fh)
+    path = _save_asset(file, fonts.fonts_dir() / name)
     family = fonts.family_name(path)
     if not family:
         path.unlink(missing_ok=True)
@@ -408,8 +418,7 @@ def upload_media(file: UploadFile = File(...)) -> dict:
     name = Path(file.filename or "").name
     if Path(name).suffix.lower() not in media.MEDIA_EXTS:
         raise HTTPException(422, f"Use one of {sorted(media.MEDIA_EXTS)}")
-    with (media.media_dir() / name).open("wb") as fh:
-        shutil.copyfileobj(file.file, fh)
+    _save_asset(file, media.media_dir() / name)
     return {"name": name}
 
 
@@ -550,7 +559,7 @@ watch_router = APIRouter(prefix="/watch", tags=["watch"])
 
 
 class WatchCreate(BaseModel):
-    url: str
+    url: str = Field(max_length=2048)
     every_minutes: int = Field(60, ge=15, le=1440)
     options: JobOptions = JobOptions()
 

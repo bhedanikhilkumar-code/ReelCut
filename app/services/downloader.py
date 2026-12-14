@@ -36,7 +36,8 @@ URL_RE = re.compile(r"^https?://[^\s/$.?#][^\s]*$", re.I)
 
 def is_supported_url(url: str) -> bool:
     """Any public http(s) link; yt-dlp knows 1,800+ sites and falls back to direct media links."""
-    return bool(URL_RE.match(url.strip()))
+    url = (url or "").strip()
+    return len(url) <= 2048 and bool(URL_RE.match(url))
 
 
 def download_video(url: str, out_dir: Path, max_height: int = 1080) -> DownloadResult:

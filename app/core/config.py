@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5:7b"
     llm_timeout: float = 120.0
 
+    # Limits (0 = no limit). Generous defaults: long podcasts are big files.
+    max_upload_mb: int = 20480  # video uploads to /jobs/upload
+    max_asset_mb: int = 1024  # music, fonts and media library files
+
     # Public address of this server, only needed for Instagram Login tokens
     # (Meta fetches the clip from <public_url>/jobs/<id>/clips/<n>/video).
     public_url: str | None = None
