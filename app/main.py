@@ -39,8 +39,10 @@ for _type, _ext in (
 
 @asynccontextmanager
 async def lifespan(_app):
+    from app.core import store
     from app.services import background
 
+    store.recover_interrupted()  # jobs cut off by the last shutdown
     background.start()  # scheduled posts and channel checks
     key_file = settings.storage_dir / "pexels.key"
     if not settings.pexels_key and key_file.exists():

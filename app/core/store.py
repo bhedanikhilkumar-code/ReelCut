@@ -77,3 +77,28 @@ def recent(limit: int = 10) -> list[Job]:
         if job is not None:
             jobs.append(job)
     return jobs
+
+
+ACTIVE = {"queued", "downloading", "transcribing", "selecting", "rendering"}
+
+
+def recover_interrupted() -> int:
+    """Mark jobs that were running when ReelCut last stopped as failed, so they do not spin forever.
+
+    Called once at startup, before any new job can start. Returns how many were fixed.
+    """
+    from app.core.models import JobStatus
+
+    fixed = 0
+    if not settings.storage_dir.exists():
+        return 0
+    for f in settings.storage_dir.glob("*/job.json"):
+        try:
+            job = get(f.parent.name)
+        except ValueError:  # unreadable job.json: leave it alone
+            continue
+        if job is not None and job.status.value in ACTIVE:
+            update(job, status=JobStatus.failed, message="Failed",
+                   error="Stopped because ReelCut was closed while this job was running. Start it again.")
+            fixed += 1
+    return fixed

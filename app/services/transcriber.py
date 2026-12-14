@@ -54,11 +54,23 @@ class Transcript:
         return cls(language=data["language"], duration=data["duration"], segments=segments)
 
 
+class ModelError(RuntimeError):
+    """The Whisper speech model could not be loaded."""
+
+
 @lru_cache(maxsize=2)
 def _load_model(model_size: str):
-    from faster_whisper import WhisperModel  # heavy import, load lazily
-
-    return WhisperModel(model_size, device="auto", compute_type="int8")
+    try:
+        from faster_whisper import WhisperModel  # heavy import, load lazily
+    except ImportError as exc:  # pragma: no cover - faster-whisper is a hard requirement
+        raise ModelError("faster-whisper is not installed: pip install -r requirements.txt") from exc
+    try:
+        return WhisperModel(model_size, device="auto", compute_type="int8")
+    except Exception as exc:  # noqa: BLE001 - download, disk and CPU errors all land here
+        raise ModelError(
+            f"Could not load the Whisper speech model '{model_size}'. The first run downloads it, so check your "
+            f"internet connection and free disk space, then try again. ({exc})"
+        ) from exc
 
 
 def transcribe(audio_path: Path, language: str = "auto", model_size: str = "small",

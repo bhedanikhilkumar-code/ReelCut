@@ -31,5 +31,5 @@ def notify(job, event: str) -> bool:
         httpx.post(url, json=payload(job, event), timeout=10).raise_for_status()
         return True
     except httpx.HTTPError as exc:
-        log.warning("Webhook %s failed: %s", url, exc)
+        log.warning("Webhook to %s failed: %s", httpx.URL(url).host, type(exc).__name__)
         return False

@@ -29,6 +29,32 @@ from app.services.transcriber import Transcript, transcribe
 log = logging.getLogger(__name__)
 
 
+# Leftovers of an interrupted download or conversion; safe to delete when a job fails.
+PARTIAL_PATTERNS = ("*.part", "*.part-Frag*", "*.ytdl", "*.temp.*", "source.f*.*", "upload.*")
+
+
+def cleanup_partials(job: Job) -> None:
+    """Remove half-downloaded / half-converted files so a failed job does not waste disk."""
+    try:
+        d = store.job_dir(job.id)
+        for pattern in PARTIAL_PATTERNS:
+            for f in d.glob(pattern):
+                if f.is_file():
+                    f.unlink(missing_ok=True)
+        clips = d / "clips"
+        if clips.is_dir():
+            for f in clips.glob("*.tmp*"):
+                f.unlink(missing_ok=True)
+    except OSError:  # pragma: no cover - best effort
+        log.warning("Could not clean up temporary files for job %s", job.id)
+
+
+def _fail(job: Job, exc: BaseException, what: str) -> Job:
+    log.exception("%s for job %s failed", what, job.id)
+    cleanup_partials(job)
+    return store.update(job, status=JobStatus.failed, error=redact(exc) or type(exc).__name__, message="Failed")
+
+
 def _source_path(job: Job) -> Path:
     return store.job_dir(job.id) / "source.mp4"
 
@@ -83,8 +109,7 @@ def reselect(job: Job) -> Job:
         return store.update(job, status=JobStatus.awaiting_review, progress=60,
                             message="Review the suggested clips, then render")
     except Exception as exc:  # noqa: BLE001
-        log.exception("Reselect for job %s failed", job.id)
-        return store.update(job, status=JobStatus.failed, error=redact(exc), message="Failed")
+        return _fail(job, exc, "Reselect")
 
 
 def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
@@ -222,16 +247,14 @@ def run(job: Job) -> Job:
                                         message="Review the suggested clips, then render"))
         return _notify(render(job))
     except Exception as exc:  # noqa: BLE001 - report any failure on the job
-        log.exception("Job %s failed", job.id)
-        return _notify(store.update(job, status=JobStatus.failed, error=redact(exc), message="Failed"))
+        return _notify(_fail(job, exc, "Job"))
 
 
 def run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
     try:
         return _notify(render(job, spans))
     except Exception as exc:  # noqa: BLE001
-        log.exception("Render for job %s failed", job.id)
-        return _notify(store.update(job, status=JobStatus.failed, error=redact(exc), message="Failed"))
+        return _notify(_fail(job, exc, "Render"))
 
 
 def save_upload(job: Job, fileobj, filename: str) -> Path:
