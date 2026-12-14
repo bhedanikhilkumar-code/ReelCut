@@ -23,20 +23,21 @@ docs/PIPELINE.md       architecture notes
 ```
 
 ## Dev setup
-Needs Python 3.11+ and FFmpeg on your `PATH`.
+Needs Python 3.10+ and FFmpeg on your `PATH`.
 ```bash
 git clone https://github.com/bhedanikhilkumar-code/ReelCut.git && cd ReelCut
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt pytest
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 Interactive API docs: http://localhost:8000/docs
 
 ## Tests
 ```bash
-pytest -q
+ruff check app tests          # lint (config in pyproject.toml)
+pytest -q --cov=app           # tests with a coverage report
 ```
-All tests must pass before you push. CI (GitHub Actions, `.github/workflows/ci.yml`) runs them on every push and PR. Tests never hit the network: downloads, Whisper, LLM and YouTube calls are mocked.
+All tests and the lint must pass before you push. CI (GitHub Actions, `.github/workflows/ci.yml`) runs ruff, then pytest on Python 3.10, 3.11 and 3.12 (Ubuntu, with coverage) and on Windows (Python 3.12, the same subset the installer build runs) for every push and PR. Tests never hit the network: downloads, Whisper, LLM and YouTube calls are mocked.
 
 ## CLI
 ```bash

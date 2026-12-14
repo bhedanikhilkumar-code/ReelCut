@@ -22,3 +22,5 @@ storage/
 packaging/ffmpeg/
 build/
 dist/
+coverage.xml
+.coverage

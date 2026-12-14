@@ -1,0 +1,5 @@
+# Developer tools (CI installs these on top of requirements.txt)
+-r requirements.txt
+pytest>=8.3
+pytest-cov>=5
+ruff==0.17.7
