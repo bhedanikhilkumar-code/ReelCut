@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do **not** post API keys, tokens or passwords here.
+        For security problems use the Security tab instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Paste this link ...
+        2. Choose these settings ...
+        3. Click Make Shorts
+  - type: input
+    id: version
+    attributes:
+      label: ReelCut version
+      description: Shown at http://localhost:8000/health (the "version" field)
+      placeholder: "0.7.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run ReelCut?
+      options:
+        - Windows installer
+        - start.bat / start.sh
+        - Docker
+        - From source (developer)
+    validations:
+      required: true
+  - type: textarea
+    id: health
+    attributes:
+      label: Output of /health
+      description: Open http://localhost:8000/health and paste what it shows.
+      render: json
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or log
+      description: The error shown on the job, or lines from the ReelCut window.
+      render: text
