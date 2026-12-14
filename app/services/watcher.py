@@ -39,7 +39,8 @@ def latest(url: str, limit: int = 5) -> list[dict]:
 
     from app.services.downloader import entries_to_videos
 
-    opts = {"extract_flat": "in_playlist", "playlistend": limit, "quiet": True, "no_warnings": True}
+    opts = {"extract_flat": "in_playlist", "playlistend": limit, "quiet": True, "no_warnings": True,
+            "socket_timeout": settings.download_socket_timeout}
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(feed_url(url), download=False)
     return entries_to_videos(info.get("entries") or [], limit)
