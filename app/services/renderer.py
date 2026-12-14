@@ -12,10 +12,12 @@ higher resolution and frame rate. ``Fx()`` with no arguments renders exactly lik
 from __future__ import annotations
 
 import shutil
-import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
+
+from app.core.config import settings
+from app.services import proc
 
 AspectRatio = Literal["9:16", "4:5", "1:1", "16:9"]
 Layout = Literal["card", "crop", "split", "square"]
@@ -185,11 +187,11 @@ def build_audio_filter(music_volume: float = 0.12, has_voice: bool = True, voice
 
 
 def has_audio(path: Path) -> bool:
-    proc = subprocess.run(
+    res = proc.run(
         ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(path)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, timeout=settings.probe_timeout,
     )
-    return bool(proc.stdout.strip())
+    return bool(res.stdout.strip())
 
 
 def build_command(
@@ -327,7 +329,12 @@ def render_clip(
     needs_probe = music is not None or fx.keep or fx.bleeps or fx.clean_audio or fx.sfx or fx.fade
     voice = has_audio(source) if needs_probe else True
     cmd = build_command(source, out, start, end, subtitles, aspect, layout, crop_x, music, music_volume, voice, fx)
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    if proc.returncode != 0 or not out.exists():
-        raise RenderError(proc.stderr.strip() or "ffmpeg failed")
+    try:
+        res = proc.run(cmd, capture_output=True, text=True)
+    except (proc.ToolMissing, proc.ToolTimeout) as exc:
+        out.unlink(missing_ok=True)
+        raise RenderError(str(exc)) from exc
+    if res.returncode != 0 or not out.exists():
+        out.unlink(missing_ok=True)
+        raise RenderError(res.stderr.strip() or "ffmpeg failed")
     return out

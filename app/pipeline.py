@@ -247,11 +247,13 @@ def save_upload(job: Job, fileobj, filename: str) -> Path:
     if raw.suffix == ".mp4":
         raw.rename(_source_path(job))
     else:
-        import subprocess
+        from app.services import proc
 
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "libx264",
-                        "-preset", "veryfast", "-c:a", "aac", str(_source_path(job))], check=True)
-        raw.unlink(missing_ok=True)
+        try:
+            proc.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "libx264",
+                      "-preset", "veryfast", "-c:a", "aac", str(_source_path(job))], check=True)
+        finally:
+            raw.unlink(missing_ok=True)
     return _source_path(job)
 
 

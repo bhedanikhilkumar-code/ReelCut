@@ -1,9 +1,9 @@
 """Thumbnail per clip: pick the sharpest well-lit frame (faces preferred) and add the title on top."""
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
+from app.services import proc
 from app.services.captions import DEFAULT_FONT, _escape_text_free, ass_colour
 
 
@@ -64,7 +64,7 @@ def make_thumbnail(source: Path, out: Path, at: float, size: tuple[int, int], ti
         ass = out.with_suffix(".ass")
         ass.write_text(title_ass(title, w, h, colour), encoding="utf-8")
     graph = build_filter(ass, aspect, "crop" if layout in ("track", "motion") else layout, crop_x, size=size)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{at:.3f}", "-i", str(source), "-frames:v", "1",
+    proc.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{at:.3f}", "-i", str(source), "-frames:v", "1",
                     "-filter_complex", graph, "-map", "[v]", "-q:v", "3", str(out)], check=True)
     if ass is not None:
         ass.unlink(missing_ok=True)

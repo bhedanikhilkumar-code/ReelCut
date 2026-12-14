@@ -4,20 +4,23 @@ from __future__ import annotations
 
 import io
 import json
-import subprocess
 import zipfile
 from fractions import Fraction
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from app.core.config import settings
+from app.services import proc
+
 
 def probe_fps(video: Path) -> Fraction:
     try:
-        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
-                              "-of", "csv=p=0", str(video)], capture_output=True, text=True).stdout.strip()
+        out = proc.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
+                              "-of", "csv=p=0", str(video)], capture_output=True, text=True,
+                       timeout=settings.probe_timeout).stdout.strip()
         f = Fraction(out)
         return f if f > 0 else Fraction(25)
-    except (ValueError, ZeroDivisionError, OSError):
+    except (ValueError, ZeroDivisionError, OSError, proc.ToolTimeout):
         return Fraction(25)
 
 

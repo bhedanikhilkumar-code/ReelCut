@@ -1,17 +1,18 @@
 """Audio helpers: extract mono WAV and compute per-second loudness."""
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 import numpy as np
+
+from app.services import proc
 
 SAMPLE_RATE = 16_000
 
 
 def extract_wav(video: Path, out: Path) -> Path:
     """Extract 16 kHz mono WAV (what Whisper wants)."""
-    subprocess.run(
+    proc.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-vn", "-ac", "1",
          "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", str(out)],
         check=True,

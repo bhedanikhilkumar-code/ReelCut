@@ -1,9 +1,9 @@
 """Intro / outro cards and joining them to a rendered clip."""
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
+from app.services import proc
 from app.services.captions import DEFAULT_FONT
 from app.services.captions import _escape_text_free as _txt
 
@@ -29,7 +29,7 @@ def make_card(text: str, out: Path, size: tuple[int, int], seconds: float = 1.6,
     ass = out.with_suffix(".ass")
     ass.write_text(card_ass(text, w, h, font), encoding="utf-8")
     sub = f"subtitles='{_escape_filter_path(ass)}'" + (f":fontsdir='{_escape_filter_path(fontsdir)}'" if fontsdir else "")
-    subprocess.run([
+    proc.run([
         "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c=0x{colour.lstrip('#')}:s={w}x{h}:d={seconds}:r=30",
         "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={seconds}", "-vf", sub, "-shortest",
         "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", str(out)], check=True)
@@ -53,7 +53,7 @@ def join(parts: list[Path], out: Path, size: tuple[int, int], fps: int = 30) -> 
             labels += f"[a{i}]"
     graph = ";".join(chains) + f";{labels}concat=n={len(parts)}:v=1:a={int(audio)}[v]" + ("[a]" if audio else "")
     amap = ["-map", "[a]"] if audio else []
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", graph, "-map", "[v]", *amap,
+    proc.run(["ffmpeg", "-y", "-loglevel", "error", *ins, "-filter_complex", graph, "-map", "[v]", *amap,
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-movflags", "+faststart",
                     str(out)], check=True)
     return out

@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import hashlib
 import shutil
-import subprocess
 from pathlib import Path
 
 from app.core.config import settings
+from app.services import proc
 
 
 class VoiceError(RuntimeError):
@@ -27,8 +27,11 @@ def speak(text: str) -> Path:
     out = settings.storage_dir / "voice" / (hashlib.sha1(f"{settings.piper_model}{text}".encode()).hexdigest()[:16] + ".wav")
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists():
-        proc = subprocess.run(["piper", "--model", str(settings.piper_model), "--output_file", str(out)],
-                              input=text, capture_output=True, text=True)
-        if proc.returncode != 0 or not out.exists():
-            raise VoiceError(proc.stderr.strip()[:300] or "Piper failed")
+        try:
+            res = proc.run(["piper", "--model", str(settings.piper_model), "--output_file", str(out)],
+                           input=text, capture_output=True, text=True, timeout=300)
+        except (proc.ToolMissing, proc.ToolTimeout) as exc:
+            raise VoiceError(str(exc)) from exc
+        if res.returncode != 0 or not out.exists():
+            raise VoiceError(res.stderr.strip()[:300] or "Piper failed")
     return out

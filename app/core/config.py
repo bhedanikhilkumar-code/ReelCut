@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Limits (0 = no limit). Generous defaults: long podcasts are big files.
     max_upload_mb: int = 20480  # video uploads to /jobs/upload
     max_asset_mb: int = 1024  # music, fonts and media library files
+    ffmpeg_timeout: float = 7200  # seconds one FFmpeg run may take before it is stopped
+    probe_timeout: float = 60  # ffprobe and other quick checks
+    download_socket_timeout: float = 60  # yt-dlp gives up on a silent connection after this
 
     # Public address of this server, only needed for Instagram Login tokens
     # (Meta fetches the clip from <public_url>/jobs/<id>/clips/<n>/video).

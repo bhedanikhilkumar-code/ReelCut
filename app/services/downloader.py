@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yt_dlp
 
+from app.core.config import settings
+
 YOUTUBE_RE = re.compile(
     r"^(https?://)?(www\.|m\.)?(youtube\.com/(watch\?v=|shorts/|live/)|youtu\.be/)[\w-]{6,}"
 )
@@ -53,6 +55,8 @@ def download_video(url: str, out_dir: Path, max_height: int = 1080) -> DownloadR
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
+        "socket_timeout": settings.download_socket_timeout,  # never hang on a dead connection
+        "retries": 3,
     }
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -89,7 +93,8 @@ def list_playlist(url: str, limit: int = 10) -> list[dict]:
     pid = playlist_id(url)
     if pid is None:
         raise DownloadError(f"Not a YouTube playlist URL: {url}")
-    opts = {"extract_flat": "in_playlist", "playlistend": limit, "quiet": True, "no_warnings": True}
+    opts = {"extract_flat": "in_playlist", "playlistend": limit, "quiet": True, "no_warnings": True,
+            "socket_timeout": settings.download_socket_timeout}
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(f"https://www.youtube.com/playlist?list={pid}", download=False)

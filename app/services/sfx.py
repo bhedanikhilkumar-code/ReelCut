@@ -1,10 +1,10 @@
 """A tiny sound-effects pack generated with FFmpeg on first use (no downloads, no licences)."""
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 from app.core.config import settings
+from app.services import proc
 
 # name -> lavfi source graph
 SOUNDS = {
@@ -28,7 +28,7 @@ def sound(name: str) -> Path:
         raise ValueError(f"Unknown sound effect {name}")
     path = sfx_dir() / f"{name}.wav"
     if not path.exists():
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", SOUNDS[name],
+        proc.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", SOUNDS[name],
                         "-ac", "2", "-ar", "48000", str(path)], check=True)
     return path
 
