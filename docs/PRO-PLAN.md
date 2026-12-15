@@ -151,7 +151,8 @@ download at all · unlimited length · local storage · YouTube Shorts and Insta
 
 ## Progress log
 
-Summary (11 Dec 2026): 58 done · 6 partial (A5, C19, F3, F4, C24, C26) · 0 pending · 11 not possible right now.
+Summary (16 Dec 2026): 62 done · 2 partial (C24, C26) · 0 pending · 11 not possible right now.
+(11 Dec 2026: 58 done · 6 partial · 11 not possible; A5, C19, F3 and F4 finished in Phase 2 of docs/HARDENING.md.)
 Every row above carries its status; partial and not-possible rows say what is missing and why.
 
 | Commit | Features |
@@ -174,5 +175,9 @@ Every row above carries its status; partial and not-possible rows say what is mi
 | aba72f0 | C17 C18 C19 C20 |
 | ef16796 | C24 C26 (+ not-possible decisions) |
 | 53a358a | SR1 SR2 |
+| be3b3c7 | F4 (YouTube + Instagram accounts) |
+| ffec879 | F3 (Pinterest) |
+| 73e81e2 | C19 (Reddit-to-reel) |
+| 68677c0 | A5 (visual signals) |
 
 To resume: pick any `[~]` row; the note in its status cell says what is left.
