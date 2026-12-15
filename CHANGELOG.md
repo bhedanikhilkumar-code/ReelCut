@@ -25,6 +25,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Several YouTube channels and Instagram accounts: connect extra ones under a name and pick the account when
   you schedule a clip or post through the API (`?account=NAME`). The first one stays the main account.
 - Pinterest video Pins with your own Pinterest app token and a board ID (Accounts → More platforms).
+- Reddit post to reel: a public Reddit post becomes a short script shown as captions over your own background
+  video, read aloud with Piper when it is installed (Pro → Clipping).
 
 ### Developer
 - CI: ruff lint, pytest with coverage on Python 3.10–3.12 (Ubuntu) and Windows, pip cache.

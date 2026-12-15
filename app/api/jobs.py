@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
@@ -671,3 +672,32 @@ def set_pexels_key(body: dict) -> Response:
     settings.pexels_key = key
     (settings.storage_dir / "pexels.key").write_text(key, encoding="utf-8")
     return Response(status_code=204)
+
+
+reddit_router = APIRouter(prefix="/reddit", tags=["reddit"])
+
+
+class RedditReel(BaseModel):
+    url: str = Field(..., max_length=2048)
+    background: str = Field(..., max_length=200, description="A video in your media library (GET /media)")
+    voice: bool = False  # read aloud with Piper when installed; captions only otherwise
+    max_words: int = Field(170, ge=20, le=400)
+    caption_style: Literal["karaoke", "boxed", "minimal", "hormozi", "beast", "pop", "neon", "single"] = "karaoke"
+
+
+@reddit_router.post("/reel", response_model=Job, status_code=202)
+def reddit_reel(body: RedditReel, tasks: BackgroundTasks) -> Job:
+    """Turn a public Reddit post into a captioned reel over your own background video (Pro C19)."""
+    from app.services import media, reddit
+
+    try:
+        reddit.json_url(body.url)
+    except reddit.RedditError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    bg = media.media_path(body.background)
+    if bg is None or not media.is_video(bg):
+        raise HTTPException(422, "Pick a background video from your media library first")
+    job = store.create(f"reddit:{body.url}", JobOptions())
+    store.update(job, title="Reddit post")
+    tasks.add_task(reddit.run_job, job, body.url, bg, body.voice, body.max_words, body.caption_style)
+    return job

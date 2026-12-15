@@ -760,6 +760,7 @@ const PRO_SPEC = [
     { key:"clip_prompt", type:"text", def:"", ph:"promptPh", hint:"promptS", wide:true },
     { type:"watch", wide:true },
     { type:"trends", wide:true },
+    { type:"reddit", wide:true },
   ]},
   { id:"captions", icon:"cc", items:[
     { key:"caption_color", type:"color", def:"" },
@@ -901,6 +902,12 @@ function proField(it) {
   if (it.type === "pexels") return `<div class="field wide"><label class="lbl" for="pxKey">${esc(t("pxT"))}</label>
     <div class="file-row"><input id="pxKey" type="password" placeholder="${esc(t("pxPh"))}" autocomplete="off" /><button class="btn sm" type="button" id="pxSave">${esc(t("save"))}</button></div>
     <p class="note">${esc(t("pxS"))}</p></div>`;
+  if (it.type === "reddit") return `<div class="field wide"><label class="lbl" for="rdUrl">${esc(t("rdT"))}</label>
+    <input id="rdUrl" type="url" placeholder="https://www.reddit.com/r/…/comments/…" autocomplete="off" />
+    <label class="lbl" for="rdBg" style="margin-top:8px">${esc(t("rdBg"))}</label>
+    <div class="file-row"><select id="rdBg"><option value="">${esc(t("none"))}</option></select><button class="btn sm" type="button" id="rdUp" aria-label="${esc(t("addFile"))}">${svg('<path d="M12 5v14M5 12h14"/>', 15)}</button><input type="file" class="hidden" accept=".mp4,.mov,.webm" id="rdFile" /></div>
+    <label class="toggle" style="margin-top:8px"><input id="rdVoice" type="checkbox" /><span><span>${esc(t("rdVoice"))}</span><small>${esc(t("rdVoiceS"))}</small></span></label>
+    <button class="btn sm" type="button" id="rdGo" style="margin-top:8px">${esc(t("rdGo"))}</button><p class="note">${esc(t("rdS"))}</p></div>`;
   if (it.type === "trends") return `<div class="field wide"><span class="lbl">${esc(t("trendT"))}</span>
     <button class="btn sm" type="button" id="trendBtn">${esc(t("trendGo"))}</button><div class="mini-list" id="trendList"></div></div>`;
   if (it.type === "info") return `<div class="field wide info-card"><span class="lbl">${esc(t(it.label))}</span><p class="note">${esc(t(it.hint))}</p>
@@ -938,7 +945,7 @@ function buildPro() {
   $("proGroups").querySelectorAll("[data-upload]").forEach((b) => b.onclick = () => $("proGroups").querySelector(`[data-file="${b.dataset.upload}"]`).click());
   $("proGroups").querySelectorAll("[data-file]").forEach((inp) => inp.onchange = () => proUpload(PRO_ITEMS().find((x) => x.key === inp.dataset.file), inp));
   $("proGroups").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => (PRO_ACTIONS[b.dataset.act] || (() => {}))(b));
-  proLoadFiles(); wirePresets(); loadSchedule(); wireWatch();
+  proLoadFiles(); wirePresets(); loadSchedule(); wireWatch(); wireReddit();
   if ($("pxSave")) $("pxSave").onclick = async () => {
     try { await api("/accounts/keys/pexels", json({ key: $("pxKey").value })); $("pxKey").value = ""; toast(t("saved"), "ok"); } catch (e) { toast(e.message, "bad"); }
   };
@@ -965,6 +972,30 @@ async function loadWatches() {
   box.innerHTML = items.map((w) => `<div class="mini-item"><span class="mi-main">${esc(w.url)}</span><span class="chip">${esc(t("watchJobs", { n: w.jobs.length }))}</span>
     <button class="iconbtn sm" type="button" data-unwatch="${esc(w.id)}" aria-label="${esc(t("delete"))}">${svg('<path d="M6 6l12 12M18 6 6 18"/>', 13)}</button></div>`).join("");
   box.querySelectorAll("[data-unwatch]").forEach((b) => b.onclick = async () => { await api(`/watch/${b.dataset.unwatch}`, { method:"DELETE" }); loadWatches(); });
+}
+async function loadRedditBg(pick) {
+  const sel = $("rdBg"); if (!sel) return;
+  let names = []; try { names = (await api("/media")).filter((n) => /\.(mp4|mov|webm|mkv)$/i.test(n)); } catch {}
+  sel.innerHTML = `<option value="">${esc(t("none"))}</option>` + names.map((n) => `<option>${esc(n)}</option>`).join("");
+  if (pick && names.includes(pick)) sel.value = pick;
+}
+function wireReddit() {
+  if (!$("rdGo")) return;
+  loadRedditBg();
+  $("rdUp").onclick = () => $("rdFile").click();
+  $("rdFile").onchange = async () => {
+    const f = $("rdFile").files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("file", f);
+    try { const r = await api("/media", { method:"POST", body: fd }); await loadRedditBg(r.name); toast(t("added"), "ok"); }
+    catch (e) { toast(e.message, "bad"); }
+    $("rdFile").value = "";
+  };
+  $("rdGo").onclick = async () => {
+    if (!$("rdUrl").value.trim()) { $("rdUrl").focus(); return; }
+    if (!$("rdBg").value) { toast(t("rdNoBg"), "bad"); $("rdBg").focus(); return; }
+    try { openJob((await api("/reddit/reel", json({ url: $("rdUrl").value.trim(), background: $("rdBg").value, voice: $("rdVoice").checked }))).id); }
+    catch (e) { toast(e.message, "bad"); }
+  };
 }
 function wireWatch() {
   if (!$("watchAdd")) return;
@@ -1300,6 +1331,13 @@ Object.assign(UI, {
   postTo: ["Post now to…", "अभी पोस्ट करें…", "હમણાં પોસ્ટ કરો…"], postQ: ["Post to {p} now?", "अभी {p} पर पोस्ट करें?", "હમણાં {p} પર પોસ્ટ કરીએ?"],
   postQb: ["It goes to the main account you connected for this platform.", "यह इस प्लेटफ़ॉर्म के मुख्य अकाउंट पर जाएगी।", "આ પ્લેટફોર્મના મુખ્ય એકાઉન્ટ પર જશે."],
   postGo: ["Post", "पोस्ट करें", "પોસ્ટ કરો"], posted: ["Posted", "पोस्ट हो गई", "પોસ્ટ થઈ"],
+  rdT: ["Reddit post to reel", "Reddit पोस्ट से रील", "Reddit પોસ્ટથી રીલ"],
+  rdBg: ["Background video (from your media)", "बैकग्राउंड वीडियो (आपकी मीडिया से)", "બેકગ્રાઉન્ડ વીડિયો (તમારી મીડિયામાંથી)"],
+  rdVoice: ["Read it aloud (Piper)", "आवाज़ में पढ़ें (Piper)", "અવાજમાં વાંચો (Piper)"],
+  rdVoiceS: ["Needs Piper and a voice on this computer. Without them the reel has captions only.", "इस कंप्यूटर पर Piper और एक आवाज़ चाहिए। उनके बिना रील में सिर्फ़ कैप्शन होंगे।", "આ કમ્પ્યુટર પર Piper અને એક અવાજ જોઈએ. તેના વિના રીલમાં ફક્ત કૅપ્શન હશે."],
+  rdGo: ["Make reel", "रील बनाएँ", "રીલ બનાવો"],
+  rdS: ["Paste a public Reddit post link. ReelCut writes a short script from the post and shows it as captions over your background video.", "किसी पब्लिक Reddit पोस्ट का लिंक डालें। ReelCut पोस्ट से छोटी स्क्रिप्ट बनाकर उसे आपके बैकग्राउंड वीडियो पर कैप्शन में दिखाता है।", "કોઈ પબ્લિક Reddit પોસ્ટની લિંક મૂકો. ReelCut પોસ્ટમાંથી નાની સ્ક્રિપ્ટ બનાવીને તમારા બેકગ્રાઉન્ડ વીડિયો પર કૅપ્શનમાં બતાવે છે."],
+  rdNoBg: ["Add a background video first", "पहले बैकग्राउंड वीडियो जोड़ें", "પહેલા બેકગ્રાઉન્ડ વીડિયો ઉમેરો"],
   trendT: ["Trending on YouTube (India)", "YouTube पर ट्रेंडिंग (भारत)", "YouTube પર ટ્રેન્ડિંગ (ભારત)"], trendGo: ["Show what is trending", "ट्रेंडिंग दिखाएँ", "ટ્રેન્ડિંગ બતાવો"],
   stats: ["Views", "व्यूज़", "વ્યૂઝ"], statsNone: ["Post a clip to YouTube first", "पहले कोई क्लिप YouTube पर डालें", "પહેલા કોઈ ક્લિપ YouTube પર મૂકો"],
   statsLine: ["{v} views · {l} likes · {c} comments", "{v} व्यूज़ · {l} लाइक · {c} कमेंट", "{v} વ્યૂઝ · {l} લાઇક · {c} કૉમેન્ટ"],

@@ -95,7 +95,7 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | A8 | Auto-import new videos from a channel | Clipping | `services/watcher` (RSS / yt-dlp) | ingest | – | yt-dlp | api | [x] |
 | C17 | AI chat editor (LLM; rule-based offline) | Results "Ask to edit" | `services/chat_edit` | re-render | – | LLM optional | parse | [x] |
 | C18 | Full AI auto edit (one switch) | Edit & Audio | turns on C1 C2 C5 B6 C6 | all | `auto_edit`=False | – | options | [x] |
-| C19 | Video ideas / scripts from the transcript | Results | `ideas` endpoint (LLM; template) | after | – | LLM optional | api | [~] (ideas, hooks and script outlines; no Reddit-to-reel, which needs TTS + background video) |
+| C19 | Video ideas / scripts from the transcript | Results | `ideas` endpoint (LLM; template) | after | – | LLM optional | api | [x] (ideas, hooks and script outlines; Reddit-to-reel: public post JSON → script → captions over your background video, Piper voice when installed — `services/reddit`, `POST /reddit/reel`) |
 | C20 | Teleprompter | Video box link | UI only | – | – | – | static | [x] |
 
 ## Phase 2 – cloud, with the user's own key / OAuth

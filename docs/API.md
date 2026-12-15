@@ -26,6 +26,7 @@ Interactive docs: `http://127.0.0.1:8000/docs` while ReelCut runs.
 | `POST /jobs/{id}/clips/{n}/publish` · `/instagram` | Post now (main account) |
 | `POST /jobs/{id}/clips/{n}/post/{platform}?account=NAME` | Post now with a named account (any platform) |
 | `GET /accounts` · `GET/POST /accounts/{platform}` · `DELETE /accounts/{platform}/{name}` | Named accounts (never the tokens). YouTube channels are added with `GET /youtube/connect?account=NAME` |
+| `POST /reddit/reel` `{url, background, voice, max_words, caption_style}` | Reddit post → reel over a media-library video (job with one clip) |
 | `GET/POST /music`, `/fonts`, `/media`; `GET/PUT/DELETE /presets/{name}` | Libraries and presets |
 
 All options are listed under `JobOptions` in `/docs`; every Pro option is off unless you send it.

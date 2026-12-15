@@ -15,6 +15,7 @@ from app.api.jobs import (
     media_router,
     music_router,
     presets_router,
+    reddit_router,
     schedule_router,
     share_router,
     watch_router,
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
     app.include_router(share_router)
     app.include_router(schedule_router)
     app.include_router(watch_router)
+    app.include_router(reddit_router)
     app.include_router(accounts_router)
     app.include_router(youtube_router)
     app.include_router(instagram_router)
