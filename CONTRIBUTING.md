@@ -158,5 +158,6 @@ All optional, as environment variables or in a `.env` file:
 | `REELCUT_FFMPEG_TIMEOUT` | `7200` | Seconds one FFmpeg run may take |
 | `REELCUT_PROBE_TIMEOUT` | `60` | Seconds for ffprobe checks |
 | `REELCUT_DOWNLOAD_SOCKET_TIMEOUT` | `60` | yt-dlp gives up on a silent connection after this |
+| `REELCUT_MAX_JOBS` | `0` | Jobs that analyse / render at the same time; the rest wait with "Waiting for another job to finish" (0 = no cap) |
 | `REELCUT_LOG_LEVEL` | `WARNING` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `REELCUT_LOG_FORMAT` | `text` | `json` for one JSON object per line |

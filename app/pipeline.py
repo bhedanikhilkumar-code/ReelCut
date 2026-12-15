@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from typing import cast
 
-from app.core import logs, store
+from app.core import logs, slots, store
 from app.core.config import settings
 from app.core.models import ClipOut, ClipSpan, Job, JobStatus
 from app.core.redact import redact
@@ -264,7 +264,7 @@ def _notify(job: Job) -> Job:
 
 
 def run(job: Job) -> Job:
-    with logs.job_context(job.id):
+    with logs.job_context(job.id), slots.job_slot(job):
         return _run(job)
 
 
@@ -281,7 +281,7 @@ def _run(job: Job) -> Job:
 
 
 def run_render(job: Job, spans: list[ClipSpan] | None) -> Job:
-    with logs.job_context(job.id):
+    with logs.job_context(job.id), slots.job_slot(job):
         return _run_render(job, spans)
 
 
@@ -305,14 +305,28 @@ def save_upload(job: Job, fileobj, filename: str) -> Path:
     if raw.suffix == ".mp4":
         raw.rename(_source_path(job))
     else:
-        from app.services import proc
-
         try:
-            proc.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "libx264",
-                      "-preset", "veryfast", "-c:a", "aac", str(_source_path(job))], check=True)
+            to_mp4(raw, _source_path(job))
         finally:
             raw.unlink(missing_ok=True)
     return _source_path(job)
+
+
+def to_mp4(raw: Path, out: Path) -> None:
+    """Rewrap ``raw`` as MP4 without re-encoding when its codecs allow (most .mov / .mkv); encode otherwise.
+
+    Every clip is encoded once when it is rendered, so encoding the whole upload first only cost time and quality.
+    """
+    from app.services import proc
+
+    copied = proc.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-map", "0:v:0", "-map", "0:a:0?",
+                       "-c", "copy", str(out)], capture_output=True)
+    if copied.returncode == 0 and out.exists() and out.stat().st_size > 0:
+        return
+    out.unlink(missing_ok=True)
+    log.info("%s cannot be rewrapped as MP4, encoding it", raw.name)
+    proc.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "libx264",
+              "-preset", "veryfast", "-c:a", "aac", str(out)], check=True)
 
 
 __all__ = ["run", "run_render", "analyse", "render", "save_upload", "Clip"]

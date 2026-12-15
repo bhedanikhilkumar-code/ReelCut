@@ -165,6 +165,14 @@ def render(script: str, title: str, background: Path, out: Path, voice: Path | N
 def run_job(job: Job, url: str, background: Path, use_voice: bool = False, max_words: int = 170,
             style: captions.CaptionStyle = "karaoke") -> Job:
     """Background task behind POST /reddit/reel: the reel becomes clip 0 of ``job``."""
+    from app.core import slots
+
+    with slots.job_slot(job):
+        return _run_job(job, url, background, use_voice, max_words, style)
+
+
+def _run_job(job: Job, url: str, background: Path, use_voice: bool, max_words: int,
+             style: captions.CaptionStyle) -> Job:
     warnings: list[str] = []
     try:
         store.update(job, status=JobStatus.downloading, progress=10, message="Reading the Reddit post")

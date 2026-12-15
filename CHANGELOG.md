@@ -12,6 +12,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Share and embed pages escape the host and token taken from the request.
 - `SECURITY.md`, `pip-audit` in CI and Dependabot.
 
+### Changed
+- Uploaded .mov / .mkv files are rewrapped as MP4 without re-encoding when their codecs allow, so long uploads
+  start much sooner and every clip is encoded only once; other files are still converted as before.
+- Jobs started together share one Whisper model load instead of loading it twice.
+- `REELCUT_MAX_JOBS` caps how many jobs analyse or render at the same time (off by default).
+
 ### Fixed
 - FFmpeg, ffprobe and Piper runs have timeouts and say plainly when a tool is missing or fails.
 - yt-dlp downloads and channel checks give up on a dead connection instead of hanging.

@@ -88,12 +88,12 @@ def test_missing_whisper_model_has_a_clear_message(monkeypatch):
             raise OSError("connection refused")
 
     monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=Boom))
-    transcriber._load_model.cache_clear()
+    transcriber._cached_model.cache_clear()
     try:
         with pytest.raises(transcriber.ModelError, match="internet connection"):
             transcriber._load_model("tiny")
     finally:
-        transcriber._load_model.cache_clear()
+        transcriber._cached_model.cache_clear()
 
 
 def test_webhook_failure_log_hides_the_url(monkeypatch, caplog):

@@ -92,9 +92,12 @@ Baseline (`3b71fee`): 248 tests, 92% line coverage.
       the vertical MP4 with ffprobe
 
 ## 4. Performance
-- [ ] Reuse the loaded Whisper model across jobs
-- [ ] Cap concurrent jobs with a setting
-- [ ] Avoid encoding twice where possible
+- [x] Reuse the loaded Whisper model across jobs — it was already cached per size (`lru_cache`); a lock now stops
+      two jobs that start together from loading / downloading it twice
+- [x] Cap concurrent jobs with a setting — `REELCUT_MAX_JOBS` (0 = no cap, default); waiting jobs say so
+- [x] Avoid encoding twice where possible — uploads that are not .mp4 are rewrapped with `-c copy` (encoded only
+      when the codecs do not fit MP4). Not changed: intro / outro cards still re-encode the clip once when they are
+      joined, because the parts differ in codec settings; rendering itself is a single FFmpeg pass
 
 ## 5. Accessibility
 - [ ] Labels, ARIA, keyboard focus and contrast in the web UI, no redesign

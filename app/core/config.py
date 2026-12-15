@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     ffmpeg_timeout: float = 7200  # seconds one FFmpeg run may take before it is stopped
     probe_timeout: float = 60  # ffprobe and other quick checks
     download_socket_timeout: float = 60  # yt-dlp gives up on a silent connection after this
+    max_jobs: int = 0  # jobs that may analyse / render at the same time; more wait in line (0 = no cap)
 
     log_level: str = "WARNING"  # DEBUG, INFO, WARNING, ERROR
     log_format: str = "text"  # "text" or "json" (one object per line)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -58,8 +59,17 @@ class ModelError(RuntimeError):
     """The Whisper speech model could not be loaded."""
 
 
-@lru_cache(maxsize=2)
+_model_lock = threading.Lock()
+
+
 def _load_model(model_size: str):
+    """The Whisper model for ``model_size``, loaded once and shared by every job (thread-safe)."""
+    with _model_lock:  # two jobs starting together must not load (and download) the model twice
+        return _cached_model(model_size)
+
+
+@lru_cache(maxsize=2)
+def _cached_model(model_size: str):
     try:
         from faster_whisper import WhisperModel  # heavy import, load lazily
     except ImportError as exc:  # pragma: no cover - faster-whisper is a hard requirement
