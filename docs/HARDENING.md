@@ -65,3 +65,36 @@ After this pass: 248 tests, 92% line coverage, CI = ruff + mypy, pip-audit, pyte
   legitimately clip LAN links; documented in SECURITY.md instead.
 - **Dependabot:** the first run opened one PR per requirement before grouping was added; their CI runs were
   cancelled to unblock the queue. Those PRs are left for the maintainer to close or merge.
+
+---
+
+# Phase 2
+
+Second pass after the hardening checklist above: finish the partial Pro rows that need no GPU, type-check the
+rest of the code, add a real end-to-end render to CI, speed up repeated jobs and make the web UI accessible.
+Same rules: one focused commit per item, new options default **off**, cloud features use your own keys only,
+new UI text in English, Hindi and Gujarati.
+
+Baseline (`3b71fee`): 248 tests, 92% line coverage.
+
+## 1. Pro rows (docs/PRO-PLAN.md)
+- [ ] F4 – several named accounts for YouTube and Instagram
+- [ ] F3 – Pinterest posting with your own app token (off by default)
+- [ ] C19 – Reddit-to-reel: public post JSON → script → Piper voice if installed, else captions only over your own background video
+- [ ] A5 – visual clip signals with cheap OpenCV heuristics (scene changes, motion, faces)
+
+## 2. Types
+- [ ] mypy over renderer, pipeline, social, publisher and the jobs router (no behaviour change)
+
+## 3. End-to-end smoke test
+- [ ] CI renders a synthetic FFmpeg video (testsrc + sine) through the pipeline with Whisper mocked and checks
+      the vertical MP4 with ffprobe
+
+## 4. Performance
+- [ ] Reuse the loaded Whisper model across jobs
+- [ ] Cap concurrent jobs with a setting
+- [ ] Avoid encoding twice where possible
+
+## 5. Accessibility
+- [ ] Labels, ARIA, keyboard focus and contrast in the web UI, no redesign
+- [ ] Headless screenshots in EN / HI / GU show nothing wraps, overflows or breaks
