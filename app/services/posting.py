@@ -68,7 +68,7 @@ def _social(platform: str):
 
 
 PLATFORMS: dict[str, Callable[..., str]] = {"youtube": youtube, "instagram": instagram}
-for _p in ("tiktok", "linkedin", "x", "facebook", "threads", "bluesky"):
+for _p in ("tiktok", "linkedin", "x", "facebook", "threads", "bluesky", "pinterest"):
     PLATFORMS[_p] = _social(_p)
 
 

@@ -24,6 +24,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Structured logging with the job id on every line (`REELCUT_LOG_LEVEL`, `REELCUT_LOG_FORMAT=json`).
 - Several YouTube channels and Instagram accounts: connect extra ones under a name and pick the account when
   you schedule a clip or post through the API (`?account=NAME`). The first one stays the main account.
+- Pinterest video Pins with your own Pinterest app token and a board ID (Accounts → More platforms).
 
 ### Developer
 - CI: ruff lint, pytest with coverage on Python 3.10–3.12 (Ubuntu) and Windows, pip cache.

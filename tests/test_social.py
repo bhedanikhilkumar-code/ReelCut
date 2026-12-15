@@ -1,4 +1,4 @@
-"""TikTok, LinkedIn, X, Facebook, Threads and Bluesky posting with mocked official APIs; several accounts."""
+"""TikTok, LinkedIn, X, Facebook, Threads, Bluesky and Pinterest posting with mocked official APIs; several accounts."""
 import json
 
 import httpx
@@ -13,6 +13,19 @@ from app.services import social
 def handler(req: httpx.Request) -> httpx.Response:
     u = str(req.url)
     J = lambda d, **kw: httpx.Response(200, json=d, **kw)  # noqa: E731
+    if "api.pinterest.com/v5/media/" in u:
+        return J({"media_id": "pm1", "status": "succeeded"})
+    if "api.pinterest.com/v5/media" in u:
+        assert json.loads(req.content) == {"media_type": "video"}
+        return J({"media_id": "pm1", "upload_url": "https://pinterest-media-upload.s3.amazonaws.com/",
+                  "upload_parameters": {"key": "k1", "policy": "p"}})
+    if "pinterest-media-upload" in u:
+        assert b'name="key"' in req.content and b"video" in req.content
+        return httpx.Response(204)
+    if "api.pinterest.com/v5/pins" in u:
+        body = json.loads(req.content)
+        assert body["board_id"] == "b9" and body["media_source"]["media_id"] == "pm1" and body["title"]
+        return httpx.Response(201, json={"id": "pin7"})
     if "tiktokapis" in u:
         return J({"data": {"publish_id": "p1", "upload_url": "https://upload.tiktok/1"}})
     if "upload.tiktok" in u or "rupload" in u or "li-upload" in u:
@@ -68,9 +81,10 @@ def env(tmp_path, monkeypatch):
 
 ACCS = {"tiktok": {"token": "t"}, "linkedin": {"token": "t", "author": "urn:li:person:1"}, "x": {"token": "t"},
         "facebook": {"token": "t", "page_id": "123"}, "threads": {"token": "t", "user_id": "u1"},
-        "bluesky": {"handle": "me.bsky.social", "app_password": "pw"}}
+        "bluesky": {"handle": "me.bsky.social", "app_password": "pw"}, "pinterest": {"token": "t", "board_id": "b9"}}
 LINKS = {"tiktok": "tiktok:p1", "linkedin": "https://www.linkedin.com/feed/update/urn:li:share:5", "x": "https://x.com/i/status/t1",
-         "facebook": "https://www.facebook.com/reel/v1", "threads": "threads:th2", "bluesky": "https://bsky.app/profile/me.bsky.social/post/abc"}
+         "facebook": "https://www.facebook.com/reel/v1", "threads": "threads:th2", "bluesky": "https://bsky.app/profile/me.bsky.social/post/abc",
+         "pinterest": "https://www.pinterest.com/pin/pin7/"}
 
 
 @pytest.mark.parametrize("platform", list(ACCS))
@@ -94,3 +108,44 @@ def test_several_accounts_and_no_secrets_listed(env):
     assert c.post("/accounts/linkedin", json={"fields": {"token": "t"}}).status_code == 422  # author missing
     c.delete("/accounts/x/brand")
     assert c.get("/accounts/x").json() == ["personal"]
+
+
+def test_pinterest_needs_board_and_reports_failed_processing(env, monkeypatch, tmp_path):
+    with pytest.raises(social.SocialError, match="board_id"):
+        social.save_account("pinterest", "main", {"token": "t"})
+
+    def failing(req: httpx.Request) -> httpx.Response:
+        u = str(req.url)
+        if "/v5/media/" in u:
+            return httpx.Response(200, json={"status": "failed"})
+        if "/v5/media" in u:
+            return httpx.Response(200, json={"media_id": "m", "upload_url": "https://s3.example/", "upload_parameters": {}})
+        return httpx.Response(204)
+
+    monkeypatch.setattr(social, "client", lambda: httpx.Client(transport=httpx.MockTransport(failing)))
+    clip = tmp_path / "c.mp4"
+    clip.write_bytes(b"v")
+    with pytest.raises(social.SocialError, match="could not process"):
+        social.pinterest(clip, "Title\nmore", {"token": "t", "board_id": "b"})
+
+
+def test_pinterest_gives_up_when_still_processing(monkeypatch, tmp_path):
+    def slow(req: httpx.Request) -> httpx.Response:
+        u = str(req.url)
+        if "/v5/media/" in u:
+            return httpx.Response(200, json={"status": "in_progress"})
+        if "/v5/media" in u:
+            return httpx.Response(200, json={"media_id": "m", "upload_url": "https://s3.example/"})
+        return httpx.Response(204)
+
+    monkeypatch.setattr(social, "client", lambda: httpx.Client(transport=httpx.MockTransport(slow)))
+    clip = tmp_path / "c.mp4"
+    clip.write_bytes(b"v")
+    with pytest.raises(social.SocialError, match="still processing"):
+        social.pinterest(clip, "Title", {"token": "t", "board_id": "b"}, poll=0)
+
+
+def test_pinterest_is_a_schedulable_platform(env):
+    client, _ = env
+    assert "pinterest" in client.get("/schedule/platforms").json()
+    assert client.get("/accounts").json()["_fields"]["pinterest"] == ["token", "board_id"]

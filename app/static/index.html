@@ -662,7 +662,7 @@
     <div class="acct-head"><h3 data-i18n="morePlat">More platforms</h3><span class="free" data-i18n="free">Free</span></div>
     <p class="small muted" style="margin:0 0 10px" data-i18n="morePlatS">TikTok, LinkedIn, X, Facebook, Threads and Bluesky with your own app tokens. Add several accounts per platform.</p>
     <label class="lbl" for="spPlat" data-i18n="platform">Platform</label>
-    <select id="spPlat"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="linkedin">LinkedIn</option><option value="x">X</option><option value="facebook">Facebook Page</option><option value="threads">Threads</option><option value="bluesky">Bluesky</option></select>
+    <select id="spPlat"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="linkedin">LinkedIn</option><option value="x">X</option><option value="facebook">Facebook Page</option><option value="threads">Threads</option><option value="bluesky">Bluesky</option><option value="pinterest">Pinterest</option></select>
     <label class="lbl" for="spName" style="margin-top:8px" data-i18n="acctName">Account name (yours to pick)</label><input id="spName" placeholder="main" autocomplete="off" />
     <div id="spFields"></div>
     <button type="button" class="btn sm block" id="spAdd" style="margin-top:10px" data-i18n="connect">Connect</button>
@@ -1294,7 +1294,7 @@ Object.assign(UI, {
   watchS: ["Checks every hour with your current settings while ReelCut runs.", "ReelCut चालू रहे तब हर घंटे आपकी अभी की सेटिंग से जाँचता है।", "ReelCut ચાલુ હોય ત્યારે દર કલાકે તમારી હાલની સેટિંગથી તપાસે છે."],
   watchJobs: ["{n} clipped", "{n} क्लिप हुए", "{n} ક્લિપ થયા"],
   morePlat: ["More platforms", "और प्लेटफ़ॉर्म", "વધુ પ્લેટફોર્મ"],
-  morePlatS: ["More Instagram accounts, TikTok, LinkedIn, X, Facebook, Threads and Bluesky with your own app tokens. Add several accounts per platform.", "अपने ऐप टोकन से और Instagram अकाउंट, TikTok, LinkedIn, X, Facebook, Threads और Bluesky। हर प्लेटफ़ॉर्म पर कई अकाउंट जोड़ें।", "તમારા ઍપ ટોકનથી વધુ Instagram એકાઉન્ટ, TikTok, LinkedIn, X, Facebook, Threads અને Bluesky. દરેક પ્લેટફોર્મ પર ઘણા એકાઉન્ટ ઉમેરો."],
+  morePlatS: ["More Instagram accounts, TikTok, LinkedIn, X, Facebook, Threads, Bluesky and Pinterest with your own app tokens. Add several accounts per platform.", "अपने ऐप टोकन से और Instagram अकाउंट, TikTok, LinkedIn, X, Facebook, Threads, Bluesky और Pinterest। हर प्लेटफ़ॉर्म पर कई अकाउंट जोड़ें।", "તમારા ઍપ ટોકનથી વધુ Instagram એકાઉન્ટ, TikTok, LinkedIn, X, Facebook, Threads, Bluesky અને Pinterest. દરેક પ્લેટફોર્મ પર ઘણા એકાઉન્ટ ઉમેરો."],
   ytMore: ["Add another channel", "एक और चैनल जोड़ें", "બીજી ચેનલ ઉમેરો"],
   acctName: ["Account name (yours to pick)", "अकाउंट का नाम (आप चुनें)", "એકાઉન્ટનું નામ (તમે પસંદ કરો)"], connect: ["Connect", "जोड़ें", "જોડો"],
   postTo: ["Post now to…", "अभी पोस्ट करें…", "હમણાં પોસ્ટ કરો…"], postQ: ["Post to {p} now?", "अभी {p} पर पोस्ट करें?", "હમણાં {p} પર પોસ્ટ કરીએ?"],
@@ -1653,7 +1653,7 @@ function showResults(job) {
         ${c.instagram_url ? `<a class="done-link full" href="${esc(c.instagram_url)}" target="_blank" rel="noopener">${t("onIg")}</a>`
           : `<button class="btn sm ig full" type="button" data-ig="${c.index}">${t("pubIg")}</button>`}
         <a class="btn sm ghost full" href="${esc(c.srt_url)}" download>${t("srt")}</a>
-        <select class="full post-copy" data-postnow="${c.index}" aria-label="${esc(t("postTo"))}"><option value="">${esc(t("postTo"))}</option>${["tiktok", "linkedin", "x", "facebook", "threads", "bluesky"].map((k) => `<option value="${k}">${esc(PLAT[k])}${c.social_urls && c.social_urls[k] ? ` (${esc(t("st_posted"))})` : ""}</option>`).join("")}</select>
+        <select class="full post-copy" data-postnow="${c.index}" aria-label="${esc(t("postTo"))}"><option value="">${esc(t("postTo"))}</option>${["tiktok", "linkedin", "x", "facebook", "threads", "bluesky", "pinterest"].map((k) => `<option value="${k}">${esc(PLAT[k])}${c.social_urls && c.social_urls[k] ? ` (${esc(t("st_posted"))})` : ""}</option>`).join("")}</select>
         <button class="btn sm ghost full" type="button" data-drive="${c.index}">${esc(c.social_urls && c.social_urls.drive ? t("onDrive") : t("toDrive"))}</button>
         <button class="btn sm ghost full" type="button" data-sched="${c.index}">${svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>', 14)} ${esc(t("schedule"))}</button>
         <button class="btn sm ghost full" type="button" data-share="${c.index}">${svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>', 14)} ${esc(t(c.share_url ? "copyShare" : "share"))}</button>
@@ -1786,7 +1786,7 @@ async function loadRecent() {
 }
 
 /* ---------- more platforms (own tokens, several accounts) ---------- */
-const SP_LABEL = { token:"Access token", author:"Author URN (urn:li:person:…)", page_id:"Page ID", user_id:"Threads user ID", handle:"Handle (name.bsky.social)", app_password:"App password" };
+const SP_LABEL = { token:"Access token", author:"Author URN (urn:li:person:…)", page_id:"Page ID", user_id:"Threads user ID", handle:"Handle (name.bsky.social)", app_password:"App password", board_id:"Board ID" };
 let spFields = {};
 async function loadSocial() {
   let data = {}; try { data = await api("/accounts"); } catch { return; }

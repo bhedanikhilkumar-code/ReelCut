@@ -179,7 +179,7 @@ Open the **Pro** tab next to Settings. Everything starts switched off, so nothin
 - **Brand:** logo or watermark, brand colour, intro and outro, saved presets (brand kits), media library.
 - **Export:** 16:9, 2K and 4K, 60 fps, thumbnails, posts written for every platform, ZIP download,
   Premiere / DaVinci / Final Cut timelines, Save to Google Drive.
-- **Publish:** schedule posts; TikTok, LinkedIn, X, Facebook, Threads and Bluesky with several accounts; view counts.
+- **Publish:** schedule posts; TikTok, LinkedIn, X, Facebook, Threads, Bluesky and Pinterest (your own app token and board ID) with several accounts; several YouTube channels and Instagram accounts; view counts.
 - **Integrations:** share pages with embed code, webhooks for Zapier / Make / n8n, use from Claude, ChatGPT or Cursor.
 
 Some features need a free key or an extra install (Pexels, an AI model, Piper voices). The Pro tab says so next to them.

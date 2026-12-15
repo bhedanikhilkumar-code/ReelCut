@@ -7,6 +7,8 @@ Accounts live in <storage>/accounts.json (on this computer only). Each platform 
 - facebook: token (Page access token) and page_id
 - threads:  token and user_id; needs REELCUT_PUBLIC_URL so Threads can fetch the clip
 - bluesky:  handle and app_password (Settings > App passwords)
+- pinterest: token (your own Pinterest app's user token with pins:write and boards:read) and board_id
+  (Pinterest API v5; nothing is posted unless you add an account)
 """
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ from app.core.config import settings
 
 FIELDS = {
     "tiktok": ["token"], "linkedin": ["token", "author"], "x": ["token"], "facebook": ["token", "page_id"],
-    "threads": ["token", "user_id"], "bluesky": ["handle", "app_password"],
+    "threads": ["token", "user_id"], "bluesky": ["handle", "app_password"], "pinterest": ["token", "board_id"],
 }
 CHUNK = 8 * 1024 * 1024
 
@@ -204,7 +206,32 @@ def bluesky(path: Path, text: str, acc: dict) -> str:
     return f"https://bsky.app/profile/{acc['handle']}/post/{rec['uri'].rsplit('/', 1)[-1]}"
 
 
-POSTERS = {"tiktok": tiktok, "linkedin": linkedin, "x": x, "facebook": facebook, "threads": threads, "bluesky": bluesky}
+def pinterest(path: Path, text: str, acc: dict, poll: float = 3) -> str:
+    """Video Pin: register media, upload to Pinterest's S3 form, wait, then create the Pin on the board."""
+    api, h = "https://api.pinterest.com/v5", {"Authorization": f"Bearer {acc['token']}"}
+    title, _, rest = text.partition("\n")
+    with client() as c:
+        media = _ok(c.post(f"{api}/media", headers=h, json={"media_type": "video"}))
+        _ok(c.post(media["upload_url"], data=media.get("upload_parameters", {}),
+                   files={"file": (path.name, path.read_bytes(), "video/mp4")}))
+        for _ in range(100):
+            status = _ok(c.get(f"{api}/media/{media['media_id']}", headers=h)).get("status")
+            if status == "succeeded":
+                break
+            if status == "failed":
+                raise SocialError("Pinterest could not process the video")
+            time.sleep(poll)
+        else:
+            raise SocialError("Pinterest is still processing the video. Try again in a few minutes.")
+        pin = _ok(c.post(f"{api}/pins", headers=h, json={
+            "board_id": acc["board_id"], "title": title.strip()[:100], "description": (rest.strip() or title)[:500],
+            "media_source": {"source_type": "video_id", "media_id": media["media_id"],
+                             "cover_image_key_frame_time": 1}}))
+    return f"https://www.pinterest.com/pin/{pin['id']}/"
+
+
+POSTERS = {"tiktok": tiktok, "linkedin": linkedin, "x": x, "facebook": facebook, "threads": threads, "bluesky": bluesky,
+           "pinterest": pinterest}
 
 
 def post(platform: str, path: Path, text: str, account_name: str | None = None, public_video_url: str | None = None) -> str:

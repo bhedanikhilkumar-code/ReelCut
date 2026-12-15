@@ -105,7 +105,7 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | C21 | Stock B-roll (Pexels) | Edit & Audio | `services/broll` | S4 | `broll`=False, env `REELCUT_PEXELS_KEY` | httpx | mocked | [x] |
 | C22 | AI image B-roll (OpenAI-compatible images API) | Edit & Audio | `broll.ai_image` | S4 | `broll_source`="ai" | user key | mocked | [x] |
 | F2 | TikTok posting (Content Posting API) | Publish + accounts | `services/social.tiktok` | after | env token | httpx | mocked | [x] (TikTok Content Posting API; unaudited apps post privately) |
-| F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [~] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky done; Pinterest not done) |
+| F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [x] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky, Pinterest video Pins via API v5 with your own app token + board ID) |
 | F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [x] (any number of named accounts on every platform; extra YouTube channels via Google sign-in with a name, extra Instagram accounts by token) |
 | F5 | Post analytics (YouTube stats) | Results | `publisher.stats` | – | – | google | mocked | [x] (YouTube views, likes, comments; Instagram insights not done) |
 | F6 | Trend analysis (YouTube most popular) | Clipping | `publisher.trending` | – | – | google | mocked | [x] (YouTube most-popular chart per region) |
