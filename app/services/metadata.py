@@ -55,6 +55,8 @@ def generate_meta(text: str, language: str = "hi") -> ClipMeta:
                 'Return {"title": "<=70 chars, in the clip\'s language", "description": "1-2 lines", '
                 '"hashtags": ["#shorts", ...6-10 tags]}',
             )
+            if not isinstance(data, dict):
+                raise TypeError("expected a JSON object")
             tags = [t if t.startswith("#") else "#" + t for t in data["hashtags"]]
             return ClipMeta(title=str(data["title"])[:100], description=str(data["description"]), hashtags=tags)
         except (llm.LLMError, KeyError, TypeError):

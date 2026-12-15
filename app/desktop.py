@@ -64,7 +64,9 @@ def self_check() -> int:
         problems.append("ffmpeg not found")
     if not (STATIC_DIR / "index.html").exists():
         problems.append("web UI missing")
-    if not Path(cv2.data.haarcascades, "haarcascade_frontalface_default.xml").exists():
+    from app.services.face_tracker import haar_file
+
+    if not Path(haar_file()).exists():
         problems.append("face model missing")
     print("OK" if not problems else "FAILED: " + ", ".join(problems))
     return 1 if problems else 0
@@ -88,7 +90,11 @@ def main(argv: list[str] | None = None) -> int:
     url = f"http://127.0.0.1:{port}"
     print(f"ReelCut is running at {url}\nYour clips are saved in {data}\nClose this window to stop ReelCut.")
     if not args.no_browser:
-        threading.Thread(target=lambda: (time.sleep(2), webbrowser.open(url)), daemon=True).start()
+        def open_browser() -> None:
+            time.sleep(2)
+            webbrowser.open(url)
+
+        threading.Thread(target=open_browser, daemon=True).start()
     uvicorn.run(create_app(), host="127.0.0.1", port=port, log_level="warning")
     return 0
 

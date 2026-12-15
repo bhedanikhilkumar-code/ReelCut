@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from typing import Any
 
 import httpx
 
@@ -80,6 +81,7 @@ def run_tool(api: Api, name: str, args: dict):
 
 
 def handle(msg: dict, api: Api) -> dict | None:
+    result: dict[str, Any]
     """One JSON-RPC message in, one response out (None for notifications)."""
     mid, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
     if mid is None:
@@ -93,7 +95,7 @@ def handle(msg: dict, api: Api) -> dict | None:
         result = {"tools": TOOLS}
     elif method == "tools/call":
         try:
-            out = run_tool(api, params.get("name"), params.get("arguments") or {})
+            out = run_tool(api, str(params.get("name")), params.get("arguments") or {})
             result = {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False, indent=2)}]}
         except KeyError:
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": f"Unknown tool {params.get('name')}"}}

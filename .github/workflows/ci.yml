@@ -28,7 +28,7 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Ruff
         run: ruff check app tests
-      - name: Mypy (core modules, see pyproject.toml)
+      - name: Mypy (whole app package)
         run: mypy
 
   audit:

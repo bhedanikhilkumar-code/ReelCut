@@ -59,8 +59,7 @@ After this pass: 248 tests, 92% line coverage, CI = ruff + mypy, pip-audit, pyte
 ## Skipped / notes
 - **Not changed on purpose:** the web UI, README user content, `release.yml`, and every default. New limits and
   timeouts are far above normal use.
-- **Not done:** full mypy over every module (renderer, pipeline, social, publisher and the API router still have
-  Literal / Optional mismatches that need careful typing; add them to `[tool.mypy].files` one at a time).
+- ~~**Not done:** full mypy over every module~~ — done in Phase 2 (§2 below).
 - **Not done:** blocking yt-dlp from private / local addresses (SSRF). ReelCut is a local app and users
   legitimately clip LAN links; documented in SECURITY.md instead.
 - **Dependabot:** the first run opened one PR per requirement before grouping was added; their CI runs were
@@ -84,7 +83,9 @@ Baseline (`3b71fee`): 248 tests, 92% line coverage.
 - [x] A5 – visual clip signals with cheap OpenCV heuristics (scene changes, motion, faces)
 
 ## 2. Types
-- [ ] mypy over renderer, pipeline, social, publisher and the jobs router (no behaviour change)
+- [x] mypy over the whole `app` package (renderer, pipeline, social, publisher, posting, jobs router, MCP server,
+      desktop launcher, …): Literal casts, one shared `haar_file()` helper for OpenCV's untyped `cv2.data`,
+      Optional guards; no behaviour change
 
 ## 3. End-to-end smoke test
 - [ ] CI renders a synthetic FFmpeg video (testsrc + sine) through the pipeline with Whisper mocked and checks

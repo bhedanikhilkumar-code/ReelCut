@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import shutil
 from pathlib import Path
+from typing import cast
 
 from app.core import logs, store
 from app.core.config import settings
@@ -178,7 +179,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             from app.services import voice
 
             try:
-                plan.fx.sfx.insert(0, (voice.speak(_hook(clip.title, opts)), 0.2))
+                plan.fx.sfx.insert(0, (voice.speak(_hook(clip.title, opts) or clip.title), 0.2))
             except voice.VoiceError as exc:
                 warnings += [str(exc)] if str(exc) not in warnings else []
         pro.brand_fx(opts, plan)
@@ -198,7 +199,7 @@ def render(job: Job, spans: list[ClipSpan] | None = None) -> Job:
             )
         captions.write_srt(words, out_dir / f"clip_{n}.srt")
         renderer.render_clip(_source_path(job), out_dir / f"clip_{n}.mp4", clip.start, clip.end, ass,
-                             aspect=opts.aspect, layout=layout, crop_x=crop_x,
+                             aspect=opts.aspect, layout=cast(renderer.Layout, layout), crop_x=crop_x,
                              music=music, music_volume=opts.music_volume, fx=fx)
         if opts.intro_text or opts.outro_text or opts.intro_media or opts.outro_media:
             pro.add_cards(opts, out_dir / f"clip_{n}.mp4", (w, h), fx.fontsdir)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import cast
 
 from app.services import proc
 from app.services.captions import DEFAULT_FONT, _escape_text_free, ass_colour
@@ -17,7 +18,9 @@ def best_time(video: Path, start: float, end: float, samples: int = 12) -> float
     cap = cv2.VideoCapture(str(video))
     if not cap.isOpened():
         return fallback
-    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml") \
+    from app.services.face_tracker import haar_file
+
+    cascade = cv2.CascadeClassifier(haar_file()) \
         if hasattr(cv2, "CascadeClassifier") else None
     best, best_t = -1.0, fallback
     try:
@@ -56,14 +59,15 @@ def title_ass(title: str, w: int, h: int, colour: str | None = None, font: str =
 def make_thumbnail(source: Path, out: Path, at: float, size: tuple[int, int], title: str | None,
                    aspect: str = "9:16", layout: str = "card", crop_x: float = 0.5, colour: str | None = None) -> Path:
     """One frame of the source at ``at`` seconds, framed like the clip, with the title burned in."""
-    from app.services.renderer import build_filter
+    from app.services.renderer import AspectRatio, Layout, build_filter
 
     w, h = size
     ass = None
     if title:
         ass = out.with_suffix(".ass")
         ass.write_text(title_ass(title, w, h, colour), encoding="utf-8")
-    graph = build_filter(ass, aspect, "crop" if layout in ("track", "motion") else layout, crop_x, size=size)
+    graph = build_filter(ass, cast(AspectRatio, aspect), cast(Layout, "crop" if layout in ("track", "motion") else layout),
+                         crop_x, size=size)
     proc.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{at:.3f}", "-i", str(source), "-frames:v", "1",
                     "-filter_complex", graph, "-map", "[v]", "-q:v", "3", str(out)], check=True)
     if ass is not None:

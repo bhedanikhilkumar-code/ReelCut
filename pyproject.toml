@@ -47,20 +47,8 @@ follow_imports = "silent"
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
-# Checked in CI; widen this list as modules get full type hints.
-files = [
-    "app/core",
-    "app/api/health.py",
-    "app/services/proc.py",
-    "app/services/downloader.py",
-    "app/services/sharing.py",
-    "app/services/access.py",
-    "app/services/media.py",
-    "app/services/llm.py",
-    "app/services/scheduler.py",
-    "app/services/transcriber.py",
-    "app/services/webhooks.py",
-]
+# Checked in CI: the whole app package (tests are not type-checked).
+files = ["app"]
 
 [[tool.mypy.overrides]]
 module = ["app.core.*", "app.services.proc"]

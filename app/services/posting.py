@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import cast
 
 from app.core import store
 from app.core.config import settings
@@ -28,7 +29,8 @@ def youtube(job, n: int, account: str | None = None, privacy: str = "private") -
             raise PostError(f"No YouTube account called {account}")
         raise PostError("YouTube is not connected yet")
     clip, path = _clip(job, n)
-    res = publisher.upload_short(path, clip.title or job.title, clip.description or "", clip.hashtags, privacy,
+    res = publisher.upload_short(path, clip.title or job.title, clip.description or "", clip.hashtags,
+                                 cast(publisher.Privacy, privacy),
                                  job.options.language, account=account)
     clip.youtube_url = res.url
     return res.url
@@ -59,7 +61,7 @@ def _social(platform: str):
                 platform if platform in metadata.PLATFORMS else "instagram")
         public = f"{settings.public_url.rstrip('/')}/jobs/{job.id}/clips/{n}/video" if settings.public_url else None
         try:
-            url = social.post(platform, path, text, account, public)
+            url = social.post(platform, path, text or clip.title or job.title, account, public)
         except social.SocialError as exc:
             raise PostError(str(exc)) from exc
         clip.social_urls = {**(clip.social_urls or {}), platform: url}

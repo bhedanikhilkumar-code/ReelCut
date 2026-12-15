@@ -85,7 +85,9 @@ def _face_flags(frames: np.ndarray) -> list[int]:
         return [0] * len(frames)
     if not hasattr(cv2, "CascadeClassifier"):  # OpenCV 5 moved Haar cascades out
         return [0] * len(frames)
-    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    from app.services.face_tracker import haar_file
+
+    cascade = cv2.CascadeClassifier(haar_file())
     return [int(len(cascade.detectMultiScale(f, scaleFactor=1.15, minNeighbors=4, minSize=(18, 18))) > 0)
             for f in frames]
 

@@ -3,6 +3,16 @@ from __future__ import annotations
 
 from pathlib import Path
 from statistics import median
+from typing import Any, cast
+
+FACE_XML = "haarcascade_frontalface_default.xml"
+
+
+def haar_file(name: str = FACE_XML) -> str:
+    """Path of a Haar cascade bundled with opencv-python (``cv2.data`` is missing from some OpenCV stubs)."""
+    import cv2
+
+    return cast(Any, cv2).data.haarcascades + name
 
 
 def face_focus_x(video: Path, start: float, end: float, samples: int = 12) -> float | None:
@@ -15,7 +25,7 @@ def face_focus_x(video: Path, start: float, end: float, samples: int = 12) -> fl
 
     if not hasattr(cv2, "CascadeClassifier"):  # OpenCV 5 moved Haar cascades out
         return None
-    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    cascade = cv2.CascadeClassifier(haar_file())
     if not Path(video).exists():
         return None
     cap = cv2.VideoCapture(str(video))
@@ -78,7 +88,7 @@ def track(video: Path, start: float, end: float, step: float = 0.5, mode: str = 
     if mode == "face":
         if not hasattr(cv2, "CascadeClassifier"):
             return []
-        cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+        cascade = cv2.CascadeClassifier(haar_file())
     pts: list[tuple[float, float]] = []
     try:
         t = 0.0
@@ -89,7 +99,7 @@ def track(video: Path, start: float, end: float, step: float = 0.5, mode: str = 
                 break
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             width = frame.shape[1]
-            if mode == "face":
+            if cascade is not None:
                 faces = cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(40, 40))
                 if len(faces):
                     x, _, w, h = max(faces, key=lambda f: f[2] * f[3])
