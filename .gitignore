@@ -24,3 +24,6 @@ build/
 dist/
 coverage.xml
 .coverage
+
+# UI check output (scripts/ui_check.py)
+ui-shots/

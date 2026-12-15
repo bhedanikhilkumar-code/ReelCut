@@ -100,5 +100,11 @@ Baseline (`3b71fee`): 248 tests, 92% line coverage.
       joined, because the parts differ in codec settings; rendering itself is a single FFmpeg pass
 
 ## 5. Accessibility
-- [ ] Labels, ARIA, keyboard focus and contrast in the web UI, no redesign
-- [ ] Headless screenshots in EN / HI / GU show nothing wraps, overflows or breaks
+- [x] Labels, ARIA, keyboard focus and contrast in the web UI, no redesign: skip link; roving tabindex + arrow /
+      Home / End keys on the tabs; closed drawer `inert`, page `inert` while it is open; focus ring on the top-bar
+      selects; 19 static `aria-label`s translated via `data-i18n-aria`; `aria-live` on account / guide errors;
+      `--muted` #71717a → #62626b and a new `--accent-text` (#c2410c light) for links, "Free" and "New" badges
+      (2.8–4.4 → ≥ 4.5 : 1); range inputs and segmented buttons no longer overflow their fields (2–5 px)
+- [x] Headless screenshots in EN / HI / GU show nothing wraps, overflows or breaks — `scripts/ui_check.py`
+      (Playwright): 262 findings before, 0 after, across light / dark × desktop / phone × 4 screens × 3 languages;
+      `tests/test_ui_i18n.py` guards the translations and a11y hooks in CI

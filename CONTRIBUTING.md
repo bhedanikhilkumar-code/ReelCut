@@ -44,6 +44,21 @@ All tests and the lint must pass before you push. CI (GitHub Actions, `.github/w
 (`testsrc` + a sine tone), runs the real pipeline with Whisper mocked, and checks the 1080x1920 MP4 with ffprobe.
 It needs `ffmpeg` and `ffprobe` on PATH and skips itself otherwise: `pytest -q tests/test_e2e_smoke.py`.
 
+### Web UI check (accessibility and layout)
+`tests/test_ui_i18n.py` makes sure every UI text and accessible label exists in English, Hindi and Gujarati.
+For layout, run the headless check after UI changes (it is not part of CI):
+```bash
+pip install playwright && python -m playwright install chromium   # once
+python scripts/ui_check.py --out ui-shots
+```
+It opens Choose style, Settings, Pro (all groups) and Accounts in EN / HI / GU, light and dark, desktop and phone
+sizes, saves full-page screenshots and fails on fields without labels, unnamed buttons, images without alt text,
+text below WCAG AA contrast, sideways overflow and words broken across lines. Install a Devanagari / Gujarati font
+(for example `fonts-noto-core` on Linux) so Hindi and Gujarati render like on users' machines.
+
+UI conventions: every new text goes into `UI` with all three languages; static `aria-label`s carry
+`data-i18n-aria="key"`; link-coloured text uses `--accent-text` (the bright `--accent` is for fills and focus rings).
+
 ## CLI
 ```bash
 python -m app.cli "https://youtu.be/VIDEO_ID" -n 3 -l hi -a 9:16 -c karaoke -o out/

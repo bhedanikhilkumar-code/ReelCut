@@ -14,15 +14,15 @@
   /* Clean, light, editor-style look (inspired by modern caption editors). */
   :root {
     --bg:#f3f3f5; --card:#ffffff; --soft:#f4f4f5; --soft2:#ececee; --line:#e6e6e9; --line2:#d9d9de;
-    --text:#18181b; --muted:#71717a; --ink:#111113; --ink-text:#ffffff;
-    --accent:#ff5a1f; --accent-soft:#fff1eb; --ok:#16a34a; --ok-soft:#e9f8ef; --bad:#dc2626; --bad-soft:#fdecec;
+    --text:#18181b; --muted:#62626b; --ink:#111113; --ink-text:#ffffff;
+    --accent:#ff5a1f; --accent-text:#c2410c; --accent-soft:#fff1eb; --ok:#16a34a; --ok-soft:#e9f8ef; --bad:#dc2626; --bad-soft:#fdecec;
     --yt:#ff0033; --tile:#6b6b70;
     --r:16px; --r-sm:10px; --shadow:0 1px 2px rgba(16,16,20,.05), 0 8px 24px -12px rgba(16,16,20,.10);
     --font:"InterVariable","Inter",system-ui,-apple-system,"Segoe UI","Nirmala UI","Noto Sans",sans-serif;
   }
   :root[data-theme="dark"] {
     --bg:#0e0e10; --card:#17171a; --soft:#1f1f23; --soft2:#26262b; --line:#2a2a30; --line2:#34343b;
-    --text:#f4f4f5; --muted:#a1a1aa; --ink:#f4f4f5; --ink-text:#111113; --accent-soft:#2a1810; --ok-soft:#0f2a19; --bad-soft:#2c1212;
+    --text:#f4f4f5; --muted:#a1a1aa; --ink:#f4f4f5; --ink-text:#111113; --accent-text:#ff7a45; --accent-soft:#2a1810; --ok-soft:#0f2a19; --bad-soft:#2c1212;
     --tile:#3f3f46; --shadow:none;
   }
   * { box-sizing:border-box; }
@@ -32,6 +32,9 @@
   a { color:inherit; }
   button, input, select { font:inherit; color:inherit; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .ob.sel:focus-within { outline:2px solid var(--accent); outline-offset:2px; }
+  .skip { position:absolute; left:12px; top:-60px; z-index:100; background:var(--ink); color:var(--ink-text); padding:8px 14px; border-radius:10px; font-weight:600; text-decoration:none; }
+  .skip:focus { top:10px; }
   .hidden { display:none !important; }
   .muted { color:var(--muted); }
   .small { font-size:12.5px; }
@@ -79,7 +82,7 @@
   .urlrow { display:flex; gap:8px; }
   .urlrow input { flex:1; min-width:0; height:44px; padding:0 14px; font-size:15px; border-radius:10px; border:1px solid var(--line); background:var(--card); }
   .hint { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 4px 0; font-size:12.5px; color:var(--muted); }
-  .linklike { background:none; border:0; padding:0; color:var(--accent); font-weight:600; cursor:pointer; }
+  .linklike { background:none; border:0; padding:0; color:var(--accent-text); font-weight:600; cursor:pointer; }
   .chip { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:99px; background:var(--soft); border:1px solid var(--line); font-size:12px; font-weight:600; }
   .file-chosen { display:flex; align-items:center; gap:10px; height:44px; padding:0 8px 0 14px; border-radius:10px; background:var(--card); border:1px solid var(--line); }
   .file-chosen .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
@@ -114,7 +117,7 @@
   .style-tile { position:relative; height:56px; border:2px solid transparent; border-radius:10px; background:linear-gradient(rgba(14,14,16,.58),rgba(14,14,16,.58)), url("/static/sample.jpg") center 58%/cover, var(--tile); box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0 8px; overflow:hidden; }
   .style-tile:hover { filter:brightness(1.12); }
   .style-tile[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .style-tile .new { position:absolute; top:4px; left:4px; background:var(--accent); color:#fff; font:700 9.5px/1 var(--font); padding:3px 5px; border-radius:4px; }
+  .style-tile .new { position:absolute; top:4px; left:4px; background:#c2410c; color:#fff; font:700 9.5px/1 var(--font); padding:3px 5px; border-radius:4px; }
   .cap { font-weight:800; font-size:16px; letter-spacing:.2px; text-shadow:0 2px 4px rgba(0,0,0,.45); white-space:nowrap; }
   .cap-karaoke em { color:#ffe600; font-style:normal; }
   .cap-boxed { background:rgba(0,0,0,.82); padding:2px 8px; border-radius:5px; text-shadow:none; }
@@ -133,13 +136,13 @@
   .quick { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; }
   .field label, .lbl { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:0 0 6px; }
   .seg { display:flex; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:3px; gap:2px; }
-  .seg button { flex:1; border:0; background:transparent; height:32px; padding:0 8px; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px; color:var(--muted); white-space:nowrap; }
+  .seg button { flex:1; border:0; background:transparent; height:32px; padding:0 6px; border-radius:7px; cursor:pointer; font-weight:600; font-size:13px; color:var(--muted); white-space:nowrap; }
   .seg button[aria-pressed="true"] { background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.12); }
   .stepper { display:flex; align-items:center; background:var(--soft); border:1px solid var(--line); border-radius:10px; overflow:hidden; height:40px; }
   .stepper button { width:42px; height:100%; border:0; background:transparent; cursor:pointer; font-size:18px; }
   .stepper output { flex:1; text-align:center; font-weight:700; }
   select, input[type=number], input[type=text], input[type=password], input:not([type]) { width:100%; height:40px; padding:0 12px; background:var(--card); border:1px solid var(--line); border-radius:10px; }
-  input[type=range] { width:100%; accent-color:var(--ink); }
+  input[type=range] { width:100%; margin-left:0; margin-right:0; accent-color:var(--ink); }
   input[type=checkbox] { accent-color:var(--accent); width:18px; height:18px; flex:0 0 auto; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px; margin-top:14px; }
   .toggle { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:var(--soft); border:1px solid var(--line); cursor:pointer; }
@@ -164,7 +167,7 @@
     background:#111 url("/static/sample.jpg") center 30%/cover; box-shadow:0 18px 40px -16px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.06); transition:aspect-ratio .25s; }
   .phonepv::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.25) 0%, transparent 25%, transparent 55%, rgba(0,0,0,.55) 100%); pointer-events:none; }
   .phonepv .tag { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.55); color:#fff; font-size:10.5px; font-weight:600; padding:3px 7px; border-radius:6px; }
-  .phonepv .hook { position:absolute; top:9%; left:8%; right:8%; text-align:center; }
+  .phonepv .hook { position:absolute; top:9%; left:calc(8% - 8px); right:calc(8% - 8px); padding:0 8px; text-align:center; }
   .phonepv .hook span { background:#fff; color:#111; font-weight:800; font-size:13px; padding:4px 8px; border-radius:6px; line-height:1.6; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
   .phonepv .capline { position:absolute; left:6%; right:6%; text-align:center; color:#fff; line-height:1.25; white-space:normal; }
   .phonepv .capline.bottom { bottom:20%; } .phonepv .capline.middle { top:50%; transform:translateY(-50%); } .phonepv .capline.top { top:24%; }
@@ -300,7 +303,7 @@
   }
 
   /* ---------- Pro tab (free) ---------- */
-  .tab .free, .pro-group .free, .acct-head .free { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:.02em; background:var(--accent-soft); color:var(--accent); vertical-align:1px; }
+  .tab .free, .pro-group .free, .acct-head .free { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:.02em; background:var(--accent-soft); color:var(--accent-text); vertical-align:1px; }
   .pro-intro { margin:2px 0 4px; font-size:12.5px; }
   .pro-group { border:1px solid var(--line); border-radius:12px; background:var(--card); margin-top:10px; overflow:hidden; }
   .pro-group > summary { list-style:none; display:flex; align-items:center; gap:10px; padding:11px 12px; cursor:pointer; font-weight:650; font-size:14px; user-select:none; }
@@ -402,25 +405,26 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="a_skip">Skip to main content</a>
 <header class="top">
   <div class="in">
-    <a class="logo" href="/" aria-label="ReelCut home"><svg class="mark" width="28" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="rcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FF2D55"/></linearGradient><linearGradient id="rcg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0503A"/><stop offset="1" stop-color="#C81E45"/></linearGradient></defs><path d="M12 2h8a6 6 0 0 1 6 6v3.2L6 19.8V8a6 6 0 0 1 6-6z" fill="url(#rcg)"/><path d="M26 15.2V24a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6v-.2z" fill="url(#rcg2)"/><path d="M13.6 8.2v5.6l4.6-2.6z" fill="#fff"/></svg><span>ReelCut</span></a>
+    <a class="logo" href="/" aria-label="ReelCut home" data-i18n-aria="a_home"><svg class="mark" width="28" height="28" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="rcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#FF2D55"/></linearGradient><linearGradient id="rcg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0503A"/><stop offset="1" stop-color="#C81E45"/></linearGradient></defs><path d="M12 2h8a6 6 0 0 1 6 6v3.2L6 19.8V8a6 6 0 0 1 6-6z" fill="url(#rcg)"/><path d="M26 15.2V24a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6v-.2z" fill="url(#rcg2)"/><path d="M13.6 8.2v5.6l4.6-2.6z" fill="#fff"/></svg><span>ReelCut</span></a>
     <span class="crumb-sep" aria-hidden="true">/</span>
     <span class="crumb" id="crumb" data-i18n="newProj">New video</span>
     <div class="spacer"></div>
     <label class="ob sel" title="Language"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      <select id="langSel" aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option><option value="gu">ગુજરાતી</option></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      <select id="langSel" aria-label="Language" data-i18n-aria="a_lang"><option value="en">English</option><option value="hi">हिंदी</option><option value="gu">ગુજરાતી</option></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </label>
     <button class="ob" id="acctBtn" type="button" aria-haspopup="dialog" aria-controls="drawer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
       <span class="lbltext" data-i18n="accounts">Accounts</span>
       <span class="brands"><span class="dot" id="ytDot" title="YouTube"><svg class="brand" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3z" fill="#fff"/></svg></span><span class="dot" id="igDot" title="Instagram"><svg class="brand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span></span>
     </button>
-    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark theme" data-i18n-aria="a_theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     <button class="btn primary top-go" id="goTop" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg><span data-i18n="makeTop">Make Shorts</span></button>
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <div class="pagehead"><div>
     <h1 data-i18n="h1">Turn a long video into Shorts</h1>
     <p class="muted" data-i18n="sub">Paste a YouTube link or drop a video. ReelCut finds the best moments, frames them vertically and adds captions.</p>
@@ -430,21 +434,21 @@
     <span aria-hidden="true" style="font-size:20px">🚀</span>
     <p><b data-i18n="bannerB">Post straight to YouTube and Instagram.</b> <span class="muted" data-i18n="bannerS">One-time setup with a step-by-step guide.</span></p>
     <button class="btn sm primary" type="button" id="bannerGo" data-i18n="setUp">Set up</button>
-    <button class="iconbtn" type="button" id="bannerX" aria-label="Hide" style="width:30px;height:30px">✕</button>
+    <button class="iconbtn" type="button" id="bannerX" aria-label="Hide" data-i18n-aria="a_hide" style="width:30px;height:30px">✕</button>
   </div>
 
   <div class="ws">
-    <section class="card pad panel" id="form" aria-label="Make Shorts">
+    <section class="card pad panel" id="form" aria-label="Make Shorts" data-i18n-aria="a_form">
       <p class="sec-label" data-i18n="video">Video</p>
       <div class="drop" id="drop">
         <div class="urlrow" id="linkBox">
-          <input id="url" type="text" inputmode="url" autocomplete="off" data-i18n-ph="urlPh" placeholder="Paste a YouTube video or playlist link" aria-label="YouTube link" />
+          <input id="url" type="text" inputmode="url" autocomplete="off" data-i18n-ph="urlPh" placeholder="Paste a YouTube video or playlist link" aria-label="YouTube link" data-i18n-aria="a_link" />
           <button class="btn" id="pasteBtn" type="button" style="height:44px" data-i18n="paste">Paste</button>
         </div>
         <div class="file-chosen hidden" id="fileBox">
           <span aria-hidden="true">🎬</span><span class="name" id="fileName"></span>
           <span class="muted small" id="fileSize"></span>
-          <button class="btn sm ghost" id="clearFile" type="button" aria-label="Remove file">✕</button>
+          <button class="btn sm ghost" id="clearFile" type="button" aria-label="Remove file" data-i18n-aria="a_rmfile">✕</button>
         </div>
         <div class="hint">
           <span><span data-i18n="orDrop">or drop a video file here ·</span> <button class="linklike" id="browseBtn" type="button" data-i18n="browse">browse files</button> · <button class="linklike" id="tpOpen" type="button" data-i18n="tp">Teleprompter</button></span>
@@ -455,8 +459,8 @@
 
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tabStyle" aria-controls="paneStyle" aria-selected="true" type="button" data-i18n="tabStyle">Choose style</button>
-        <button class="tab" role="tab" id="tabSet" aria-controls="paneSet" aria-selected="false" type="button" data-i18n="tabSet">Settings</button>
-        <button class="tab" role="tab" id="tabPro" aria-controls="panePro" aria-selected="false" type="button"><span data-i18n="tabPro">Pro</span><span class="free" data-i18n="free">Free</span></button>
+        <button class="tab" role="tab" id="tabSet" aria-controls="paneSet" aria-selected="false" tabindex="-1" type="button" data-i18n="tabSet">Settings</button>
+        <button class="tab" role="tab" id="tabPro" aria-controls="panePro" aria-selected="false" tabindex="-1" type="button"><span data-i18n="tabPro">Pro</span><span class="free" data-i18n="free">Free</span></button>
         <span class="spacer"></span>
         <button class="btn sm" id="resetBtn" type="button" data-i18n="reset">Reset</button>
       </div>
@@ -468,7 +472,7 @@
           <button type="button" data-f="bold" data-i18n="fBold">Bold</button>
           <button type="button" data-f="clean" data-i18n="fClean">Clean</button>
         </div>
-        <div class="styles" role="group" aria-label="Caption style" data-key="caption_style">
+        <div class="styles" role="group" aria-label="Caption style" data-i18n-aria="a_capstyle" data-key="caption_style">
           <button type="button" class="style-tile" data-v="hormozi" data-tags="new bold" title="Hormozi"><span class="new" data-i18n="fNew">New</span><span class="cap cap-hormozi">Hor<em>mozi</em></span></button>
           <button type="button" class="style-tile" data-v="beast" data-tags="new bold" title="Beast"><span class="new" data-i18n="fNew">New</span><span class="cap cap-beast">Be<em>ast</em></span></button>
           <button type="button" class="style-tile" data-v="pop" data-tags="new bold" title="Pop"><span class="new" data-i18n="fNew">New</span><span class="cap cap-pop">Po<em>p</em></span></button>
@@ -480,8 +484,8 @@
           <button type="button" class="style-tile" data-v="none" data-tags="clean"><span class="cap cap-none" data-i18n="noCaps">No captions</span></button>
         </div>
         <div class="toolbar">
-          <div class="box"><span data-i18n="size">Size</span> <input id="font_size" type="range" min="40" max="120" step="2" aria-label="Caption size" /> <span id="fsOut" class="muted"></span></div>
-          <div class="seg" role="group" aria-label="Caption position" data-key="caption_position">
+          <div class="box"><span data-i18n="size">Size</span> <input id="font_size" type="range" min="40" max="120" step="2" aria-label="Caption size" data-i18n-aria="a_capsize" /> <span id="fsOut" class="muted"></span></div>
+          <div class="seg" role="group" aria-label="Caption position" data-i18n-aria="a_cappos" data-key="caption_position">
             <button type="button" data-v="top" data-i18n="top">Top</button><button type="button" data-v="middle" data-i18n="middle">Middle</button><button type="button" data-v="bottom" data-i18n="bottom">Bottom</button>
           </div>
         </div>
@@ -510,9 +514,9 @@
             </div></div>
           <div class="field"><span class="lbl" id="lblClips" data-i18n="howMany">How many clips</span>
             <div class="stepper" role="group" aria-labelledby="lblClips">
-              <button type="button" id="clipsMinus" aria-label="Fewer clips">−</button>
+              <button type="button" id="clipsMinus" aria-label="Fewer clips" data-i18n-aria="a_fewer">−</button>
               <output id="clipsOut" aria-live="polite">3</output>
-              <button type="button" id="clipsPlus" aria-label="More clips">+</button>
+              <button type="button" id="clipsPlus" aria-label="More clips" data-i18n-aria="a_more">+</button>
             </div></div>
         </div>
         <div class="grid">
@@ -525,9 +529,9 @@
             </div></div>
           <div class="field"><span class="lbl" data-i18n="length">Clip length (seconds)</span>
             <div style="display:flex;gap:8px;align-items:center">
-              <input id="min_len" type="number" min="5" max="120" aria-label="Shortest clip in seconds" />
+              <input id="min_len" type="number" min="5" max="120" aria-label="Shortest clip in seconds" data-i18n-aria="a_min" />
               <span class="muted" data-i18n="to">to</span>
-              <input id="max_len" type="number" min="10" max="180" aria-label="Longest clip in seconds" />
+              <input id="max_len" type="number" min="10" max="180" aria-label="Longest clip in seconds" data-i18n-aria="a_max" />
             </div></div>
           <div class="field"><label for="music" data-i18n="music">Background music</label>
             <div style="display:flex;gap:8px"><select id="music"><option value="" data-i18n="none">None</option></select>
@@ -548,7 +552,7 @@
       <p class="err" id="formErr" role="alert"></p>
     </section>
 
-    <section class="card pv" aria-label="Preview">
+    <section class="card pv" aria-label="Preview" data-i18n-aria="a_preview">
       <div class="pv-top">
         <h2 data-i18n="preview">Preview</h2>
         <button class="btn sm" type="button" id="pvFormat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/></svg><span id="pvAr">9:16</span></button>
@@ -604,7 +608,7 @@
       <button class="btn sm" type="button" id="statsBtn" data-i18n="stats">Views</button>
       <button class="btn sm" type="button" id="renameBtn" data-i18n="rename">Rename</button>
       <button class="btn sm" type="button" id="collBtn" data-i18n="collection">Collection</button>
-      <select class="btn sm" id="exportSel" aria-label="Export for editing apps" style="width:auto"><option value="" data-i18n="exportFor">Export for editors</option><option value="edl">Premiere / DaVinci (.edl)</option><option value="fcpxml">Final Cut / DaVinci (.fcpxml)</option></select>
+      <select class="btn sm" id="exportSel" aria-label="Export for editing apps" data-i18n-aria="a_export" style="width:auto"><option value="" data-i18n="exportFor">Export for editors</option><option value="edl">Premiere / DaVinci (.edl)</option><option value="fcpxml">Final Cut / DaVinci (.fcpxml)</option></select>
       <button class="btn sm" type="button" id="findAgainBtn" data-i18n="findAgain">Find other clips</button>
       <button class="btn sm" type="button" id="dlAll" data-i18n="dlAll">Download all</button>
       <button class="btn sm primary" type="button" id="newBtn" data-i18n="newVideo">New video</button></div>
@@ -617,9 +621,9 @@
 </main>
 
 <div class="scrim hidden" id="scrim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
   <div class="acct-head" style="margin-bottom:12px"><h2 id="drawerTitle" data-i18n="accounts">Accounts</h2>
-    <button class="iconbtn" id="closeDrawer" type="button" aria-label="Close">✕</button></div>
+    <button class="iconbtn" id="closeDrawer" type="button" aria-label="Close" data-i18n-aria="a_close">✕</button></div>
   <p class="muted small" style="margin-top:0" data-i18n="drawerIntro">Connect once, then post any clip with one tap. Your keys stay on this computer. New to this? Open the setup guide, it walks you through every click.</p>
 
   <section class="card" id="yt">
@@ -638,7 +642,7 @@
       <input id="ytAcctName" placeholder="channel2" autocomplete="off" maxlength="40" />
       <button type="button" class="btn sm block" id="ytMore" style="margin-top:8px" data-i18n="ytMore">Add another channel</button>
     </div>
-    <p class="err" id="ytErr"></p>
+    <p class="err" id="ytErr" aria-live="polite"></p>
   </section>
 
   <section class="card" id="ig" style="margin-top:12px">
@@ -656,7 +660,7 @@
       <button type="button" class="btn ig block" id="igConnect" style="margin-top:10px" data-i18n="igGo">Connect Instagram</button>
     </div>
     <button type="button" class="btn sm ghost block hidden" id="igDisconnect" data-i18n="disconnect">Disconnect</button>
-    <p class="err" id="igErr"></p>
+    <p class="err" id="igErr" aria-live="polite"></p>
   </section>
   <section class="card" id="more" style="margin-top:12px">
     <div class="acct-head"><h3 data-i18n="morePlat">More platforms</h3><span class="free" data-i18n="free">Free</span></div>
@@ -667,7 +671,7 @@
     <div id="spFields"></div>
     <button type="button" class="btn sm block" id="spAdd" style="margin-top:10px" data-i18n="connect">Connect</button>
     <div class="mini-list" id="spList"></div>
-    <p class="err" id="spErr"></p>
+    <p class="err" id="spErr" aria-live="polite"></p>
   </section>
 </aside>
 
@@ -678,10 +682,10 @@
 <dialog class="guide" id="guideDlg" aria-labelledby="gTitle">
   <div class="g-head">
     <h3 id="gTitle"></h3>
-    <div class="seg" role="group" aria-label="Guide language" id="gLang" style="width:auto">
+    <div class="seg" role="group" aria-label="Guide language" data-i18n-aria="a_glang" id="gLang" style="width:auto">
       <button type="button" data-l="en">English</button><button type="button" data-l="hi">हिंदी</button><button type="button" data-l="gu">ગુજરાતી</button>
     </div>
-    <button class="iconbtn" type="button" id="gClose" aria-label="Close guide">✕</button>
+    <button class="iconbtn" type="button" id="gClose" aria-label="Close guide" data-i18n-aria="a_gclose">✕</button>
   </div>
   <div class="g-prog"><div class="bar"><div id="gBar"></div></div><p class="small muted" id="gCount" style="margin:6px 0 0"></p></div>
   <div class="g-body" id="gBody"></div>
@@ -699,8 +703,8 @@
   <p class="muted small" data-i18n="schedS">Posts go out while ReelCut is running on this computer.</p>
   <div class="row"><button class="btn" id="schNo" type="button" data-i18n="cancel">Cancel</button><button class="btn primary" id="schYes" type="button" data-i18n="schedule">Schedule</button></div>
 </dialog>
-<dialog id="ideasDlg" class="guide"><div class="g-head"><h3 data-i18n="ideas">Ideas</h3><button class="iconbtn" type="button" id="ideasClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="g-body" id="ideasBody"></div></dialog>
-<dialog id="tpDlg" class="tp"><div class="g-head"><h3 data-i18n="tp">Teleprompter</h3><button class="iconbtn" type="button" id="tpClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<dialog id="ideasDlg" class="guide"><div class="g-head"><h3 data-i18n="ideas">Ideas</h3><button class="iconbtn" type="button" id="ideasClose" aria-label="Close" data-i18n-aria="a_close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="g-body" id="ideasBody"></div></dialog>
+<dialog id="tpDlg" class="tp"><div class="g-head"><h3 data-i18n="tp">Teleprompter</h3><button class="iconbtn" type="button" id="tpClose" aria-label="Close" data-i18n-aria="a_close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="tpEdit"><textarea id="tpText" rows="8" data-i18n-ph="tpPh" placeholder="Paste your script"></textarea>
     <div class="file-row" style="margin-top:10px"><label class="lbl" for="tpSpeed" style="margin:0" data-i18n="tpSpeed">Speed</label><input id="tpSpeed" type="range" min="20" max="160" value="60" style="flex:1" />
     <button class="btn primary" type="button" id="tpStart" data-i18n="tpStart">Start</button></div></div>
@@ -903,11 +907,11 @@ function proField(it) {
     <div class="file-row"><input id="pxKey" type="password" placeholder="${esc(t("pxPh"))}" autocomplete="off" /><button class="btn sm" type="button" id="pxSave">${esc(t("save"))}</button></div>
     <p class="note">${esc(t("pxS"))}</p></div>`;
   if (it.type === "reddit") return `<div class="field wide"><label class="lbl" for="rdUrl">${esc(t("rdT"))}</label>
-    <input id="rdUrl" type="url" placeholder="https://www.reddit.com/r/…/comments/…" autocomplete="off" />
-    <label class="lbl" for="rdBg" style="margin-top:8px">${esc(t("rdBg"))}</label>
-    <div class="file-row"><select id="rdBg"><option value="">${esc(t("none"))}</option></select><button class="btn sm" type="button" id="rdUp" aria-label="${esc(t("addFile"))}">${svg('<path d="M12 5v14M5 12h14"/>', 15)}</button><input type="file" class="hidden" accept=".mp4,.mov,.webm" id="rdFile" /></div>
-    <label class="toggle" style="margin-top:8px"><input id="rdVoice" type="checkbox" /><span><span>${esc(t("rdVoice"))}</span><small>${esc(t("rdVoiceS"))}</small></span></label>
-    <button class="btn sm" type="button" id="rdGo" style="margin-top:8px">${esc(t("rdGo"))}</button><p class="note">${esc(t("rdS"))}</p></div>`;
+    <input id="rdUrl" type="text" inputmode="url" placeholder="https://www.reddit.com/r/…/comments/…" autocomplete="off" /></div>
+    <div class="field wide"><label class="lbl" for="rdBg">${esc(t("rdBg"))}</label>
+    <div class="file-row"><select id="rdBg"><option value="">${esc(t("none"))}</option></select><button class="btn sm" type="button" id="rdUp" aria-label="${esc(t("addFile"))}">${svg('<path d="M12 5v14M5 12h14"/>', 15)}</button><input type="file" class="hidden" accept=".mp4,.mov,.webm" id="rdFile" /></div></div>
+    <label class="toggle wide"><input id="rdVoice" type="checkbox" /><span><span>${esc(t("rdVoice"))}</span><small>${esc(t("rdVoiceS"))}</small></span></label>
+    <div class="field wide"><button class="btn sm" type="button" id="rdGo">${esc(t("rdGo"))}</button><p class="note">${esc(t("rdS"))}</p></div>`;
   if (it.type === "trends") return `<div class="field wide"><span class="lbl">${esc(t("trendT"))}</span>
     <button class="btn sm" type="button" id="trendBtn">${esc(t("trendGo"))}</button><div class="mini-list" id="trendList"></div></div>`;
   if (it.type === "info") return `<div class="field wide info-card"><span class="lbl">${esc(t(it.label))}</span><p class="note">${esc(t(it.hint))}</p>
@@ -1333,6 +1337,18 @@ Object.assign(UI, {
   postTo: ["Post now to…", "अभी पोस्ट करें…", "હમણાં પોસ્ટ કરો…"], postQ: ["Post to {p} now?", "अभी {p} पर पोस्ट करें?", "હમણાં {p} પર પોસ્ટ કરીએ?"],
   postQb: ["It goes to the main account you connected for this platform.", "यह इस प्लेटफ़ॉर्म के मुख्य अकाउंट पर जाएगी।", "આ પ્લેટફોર્મના મુખ્ય એકાઉન્ટ પર જશે."],
   postGo: ["Post", "पोस्ट करें", "પોસ્ટ કરો"], posted: ["Posted", "पोस्ट हो गई", "પોસ્ટ થઈ"],
+  a_skip: ["Skip to main content", "मुख्य हिस्से पर जाएँ", "મુખ્ય ભાગ પર જાઓ"],
+  a_home: ["ReelCut home", "ReelCut होम", "ReelCut હોમ"], a_lang: ["Language", "भाषा", "ભાષા"],
+  a_theme: ["Switch light or dark theme", "लाइट या डार्क थीम बदलें", "લાઇટ કે ડાર્ક થીમ બદલો"], a_hide: ["Hide", "छिपाएँ", "છુપાવો"],
+  a_form: ["Make Shorts", "Shorts बनाएँ", "Shorts બનાવો"], a_link: ["Video link", "वीडियो लिंक", "વીડિયો લિંક"],
+  a_rmfile: ["Remove file", "फ़ाइल हटाएँ", "ફાઇલ દૂર કરો"], a_capstyle: ["Caption style", "कैप्शन स्टाइल", "કૅપ્શન સ્ટાઇલ"],
+  a_capsize: ["Caption size", "कैप्शन साइज़", "કૅપ્શન સાઇઝ"], a_cappos: ["Caption position", "कैप्शन की जगह", "કૅપ્શનની જગ્યા"],
+  a_fewer: ["Fewer clips", "कम क्लिप", "ઓછી ક્લિપ"], a_more: ["More clips", "ज़्यादा क्लिप", "વધુ ક્લિપ"],
+  a_min: ["Shortest clip in seconds", "सबसे छोटी क्लिप (सेकंड)", "સૌથી નાની ક્લિપ (સેકન્ડ)"],
+  a_max: ["Longest clip in seconds", "सबसे लंबी क्लिप (सेकंड)", "સૌથી લાંબી ક્લિપ (સેકન્ડ)"],
+  a_preview: ["Preview", "प्रीव्यू", "પ્રીવ્યૂ"], a_export: ["Export for editing apps", "एडिटिंग ऐप्स के लिए एक्सपोर्ट", "એડિટિંગ ઍપ માટે એક્સપોર્ટ"],
+  a_close: ["Close", "बंद करें", "બંધ કરો"], a_glang: ["Guide language", "गाइड की भाषा", "ગાઇડની ભાષા"],
+  a_gclose: ["Close guide", "गाइड बंद करें", "ગાઇડ બંધ કરો"], a_use: ["Use clip {n}", "क्लिप {n} रखें", "ક્લિપ {n} રાખો"],
   rdT: ["Reddit post to reel", "Reddit पोस्ट से रील", "Reddit પોસ્ટથી રીલ"],
   rdBg: ["Background video (from your media)", "बैकग्राउंड वीडियो (आपकी मीडिया से)", "બેકગ્રાઉન્ડ વીડિયો (તમારી મીડિયામાંથી)"],
   rdVoice: ["Read it aloud (Piper)", "आवाज़ में पढ़ें (Piper)", "અવાજમાં વાંચો (Piper)"],
@@ -1376,6 +1392,7 @@ function applyLang() {
   document.documentElement.lang = uiLang;
   document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   $("langSel").value = uiLang;
   buildPro();
 }
@@ -1444,11 +1461,21 @@ function tickPreview() { pvWord++; renderPreview(); }
 pvTimer = setInterval(tickPreview, 450);
 
 /* tabs + style filters + preview shortcuts */
-function showTab(which) {
-  for (const [k, tab, pane] of [["style", "tabStyle", "paneStyle"], ["set", "tabSet", "paneSet"], ["pro", "tabPro", "panePro"]]) {
-    $(tab).setAttribute("aria-selected", String(k === which)); $(pane).classList.toggle("hidden", k !== which);
+const TABS = [["style", "tabStyle", "paneStyle"], ["set", "tabSet", "paneSet"], ["pro", "tabPro", "panePro"]];
+function showTab(which, focus = false) {
+  for (const [k, tab, pane] of TABS) {
+    $(tab).setAttribute("aria-selected", String(k === which)); $(tab).tabIndex = k === which ? 0 : -1;
+    $(pane).classList.toggle("hidden", k !== which);
+    if (focus && k === which) $(tab).focus();
   }
 }
+// Arrow keys, Home and End move between the tabs (WAI-ARIA tabs pattern).
+document.querySelector("[role=tablist]").addEventListener("keydown", (e) => {
+  const i = TABS.findIndex(([, tab]) => tab === document.activeElement.id); if (i < 0) return;
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault(); showTab(TABS[(next + TABS.length) % TABS.length][0], true);
+});
 $("tabStyle").onclick = () => showTab("style"); $("tabSet").onclick = () => showTab("set"); $("tabPro").onclick = () => showTab("pro");
 $("filters").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-f]"); if (!b) return;
@@ -1605,7 +1632,7 @@ function showReview(job) {
   show("review");
   $("reviewList").innerHTML = job.clips.map((c, i) => `
     <div class="rv" data-i="${i}">
-      <input type="checkbox" checked aria-label="Use clip ${i + 1}" class="use" />
+      <input type="checkbox" checked aria-label="${esc(t("a_use", { n: i + 1 }))}" class="use" />
       <div>
         <div class="times">
           <div><label class="lbl">Start</label><input data-k="start" value="${mmss(c.start)}" /></div>
@@ -1856,8 +1883,9 @@ async function postNow(sel) {
 }
 
 /* ---------- accounts drawer ---------- */
-function openDrawer() { show("scrim"); $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("closeDrawer").focus(); }
-function closeDrawer() { hide("scrim"); $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("acctBtn").focus(); }
+function setInert(on) { for (const el of document.querySelectorAll("body > header, body > main, body > .skip")) el.inert = on; }
+function openDrawer() { show("scrim"); $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("drawer").inert = false; setInert(true); $("closeDrawer").focus(); }
+function closeDrawer() { setInert(false); hide("scrim"); $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("drawer").inert = true; $("acctBtn").focus(); }
 $("acctBtn").onclick = openDrawer; $("closeDrawer").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drawer").classList.contains("open")) closeDrawer(); });
 function badge(id, on) { $(id).textContent = on ? t("connected") : t("notConnected"); $(id).classList.toggle("on", on); }
@@ -2091,7 +2119,7 @@ function guideAction(act, connected) {
       <input id="gTok" type="password" autocomplete="off" placeholder="${T(GT.tok)}" />
       <div style="display:flex;gap:8px"><input id="gAppId" placeholder="App ID (optional)" /><input id="gSecret" type="password" autocomplete="off" placeholder="App secret (optional)" /></div>
       <button class="btn ig" type="button" data-act="ig-connect">${T(GT.igGo)}</button>
-      <p class="err" id="gErr"></p></div>`;
+      <p class="err" id="gErr" aria-live="polite"></p></div>`;
   return "";
 }
 $("gLang").addEventListener("click", (e) => { const b = e.target.closest("button[data-l]"); if (!b) return; gLang = b.dataset.l; localStorage.setItem("rc-guide-lang", gLang); renderGuide(); });

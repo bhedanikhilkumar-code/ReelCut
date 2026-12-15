@@ -13,6 +13,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `SECURITY.md`, `pip-audit` in CI and Dependabot.
 
 ### Changed
+- Accessibility: a "Skip to main content" link, arrow-key navigation between the Style / Settings / Pro tabs,
+  keyboard focus kept inside the Accounts panel while it is open, a visible focus ring on the language picker,
+  screen-reader labels in Hindi and Gujarati too, and error messages that are read out. Grey and orange text is a
+  little darker so it meets WCAG AA contrast; a few controls no longer stick out of their boxes by a few pixels.
 - Uploaded .mov / .mkv files are rewrapped as MP4 without re-encoding when their codecs allow, so long uploads
   start much sooner and every clip is encoded only once; other files are still converted as before.
 - Jobs started together share one Whisper model load instead of loading it twice.
