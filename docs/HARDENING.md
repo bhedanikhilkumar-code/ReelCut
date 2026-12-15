@@ -88,7 +88,7 @@ Baseline (`3b71fee`): 248 tests, 92% line coverage.
       Optional guards; no behaviour change
 
 ## 3. End-to-end smoke test
-- [ ] CI renders a synthetic FFmpeg video (testsrc + sine) through the pipeline with Whisper mocked and checks
+- [x] CI renders a synthetic FFmpeg video (testsrc + sine) through the pipeline with Whisper mocked and checks
       the vertical MP4 with ffprobe
 
 ## 4. Performance

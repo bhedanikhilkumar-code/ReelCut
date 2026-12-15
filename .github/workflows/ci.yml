@@ -66,9 +66,11 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
-      - name: Install FFmpeg
+      - name: Install FFmpeg (render tests and the end-to-end smoke test)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -hide_banner -version | head -n 1
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: Run tests (Linux, with coverage)

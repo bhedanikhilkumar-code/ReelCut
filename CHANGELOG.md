@@ -35,6 +35,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `pyproject.toml` (ruff, pytest, coverage, mypy config), `requirements-dev.txt`, `.editorconfig`,
   issue / PR templates, `CODE_OF_CONDUCT.md`, this changelog, mypy over the whole `app` package.
 - Test suite grown from 186 to 248+ tests.
+- End-to-end smoke test: a synthetic FFmpeg video (testsrc + sine) runs through the real pipeline with Whisper
+  mocked, and ffprobe checks the vertical 1080x1920 H.264/AAC output and its length.
 
 ## [0.7.0] - 2026-12-14
 

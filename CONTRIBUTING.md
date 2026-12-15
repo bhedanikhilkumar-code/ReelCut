@@ -40,6 +40,10 @@ pytest -q --cov=app           # tests with a coverage report
 ```
 All tests and the lint must pass before you push. CI (GitHub Actions, `.github/workflows/ci.yml`) runs ruff, then pytest on Python 3.10, 3.11 and 3.12 (Ubuntu, with coverage) and on Windows (Python 3.12, the same subset the installer build runs) for every push and PR. Tests never hit the network: downloads, Whisper, LLM and YouTube calls are mocked.
 
+`tests/test_e2e_smoke.py` is the end-to-end check: it makes a 30-second synthetic video with FFmpeg
+(`testsrc` + a sine tone), runs the real pipeline with Whisper mocked, and checks the 1080x1920 MP4 with ffprobe.
+It needs `ffmpeg` and `ffprobe` on PATH and skips itself otherwise: `pytest -q tests/test_e2e_smoke.py`.
+
 ## CLI
 ```bash
 python -m app.cli "https://youtu.be/VIDEO_ID" -n 3 -l hi -a 9:16 -c karaoke -o out/
