@@ -74,7 +74,9 @@ rest of the code, add a real end-to-end render to CI, speed up repeated jobs and
 Same rules: one focused commit per item, new options default **off**, cloud features use your own keys only,
 new UI text in English, Hindi and Gujarati.
 
-Baseline (`3b71fee`): 248 tests, 92% line coverage.
+Baseline (`3b71fee`): 248 tests, 92% line coverage, mypy on 17 modules.
+After this pass: 308 tests, 92% line coverage (4167 statements, up from 3777), mypy on the whole `app` package
+(59 modules), an end-to-end FFmpeg render in CI, and PRO-PLAN at 62 done · 2 partial · 11 not possible.
 
 ## 1. Pro rows (docs/PRO-PLAN.md)
 - [x] F4 – several named accounts for YouTube and Instagram
