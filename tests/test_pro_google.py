@@ -26,7 +26,7 @@ def test_not_connected_or_old_token(env, monkeypatch):
     c, job = env
     assert c.get(f"/jobs/{job.id}/stats").status_code == 409
     assert c.get("/jobs/trends/youtube").status_code == 409
-    monkeypatch.setattr(publisher, "is_authorized", lambda: True)
+    monkeypatch.setattr(publisher, "is_authorized", lambda *a: True)
     publisher.token_path().parent.mkdir(parents=True, exist_ok=True)
     publisher.token_path().write_text(json.dumps({"scopes": publisher.SCOPES}))
     r = c.post(f"/jobs/{job.id}/clips/0/drive")

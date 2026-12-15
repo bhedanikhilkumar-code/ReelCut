@@ -72,7 +72,7 @@ def test_publish_requires_connection(client):
 
 def test_publish_endpoint(client, monkeypatch):
     job = _done_job()
-    monkeypatch.setattr(publisher, "is_authorized", lambda: True)
+    monkeypatch.setattr(publisher, "is_authorized", lambda *a: True)
     monkeypatch.setattr(publisher, "upload_short",
                         lambda *a, **k: publisher.PublishResult("xyz", "https://youtube.com/shorts/xyz"))
     res = client.post(f"/jobs/{job.id}/clips/0/publish", json={"privacy": "unlisted"})

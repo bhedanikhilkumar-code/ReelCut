@@ -6,14 +6,18 @@ One-time setup:
 2. Run ``python -m app.cli auth-youtube --client-secrets client_secret.json``.
    The token is saved to ``<storage>/youtube_token.json`` and refreshed automatically.
 
+Several channels (Pro F4): the first one is the "main" account; more channels are connected
+under a name you pick and saved as ``<storage>/youtube_accounts/<name>.json``.
+
 Uploads of 60 s or less in a vertical/square format are treated as Shorts by YouTube;
 ``#Shorts`` is also added to the title/description.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from app.core.config import settings
 
@@ -33,12 +37,36 @@ class PublishResult:
     url: str
 
 
-def token_path() -> Path:
-    return settings.storage_dir / "youtube_token.json"
+MAIN = "main"
 
 
-def is_authorized() -> bool:
-    return token_path().exists()
+def account_slug(name: str | None) -> str:
+    """File-safe account name; empty or "main" means the main account."""
+    slug = re.sub(r"[^A-Za-z0-9_-]+", "_", (name or "").strip())[:40].strip("_")
+    return slug if slug and slug.lower() != MAIN else MAIN
+
+
+def _extra_dir() -> Path:
+    return settings.storage_dir / "youtube_accounts"
+
+
+def token_path(account: str | None = None) -> Path:
+    slug = account_slug(account)
+    if slug == MAIN:
+        return settings.storage_dir / "youtube_token.json"
+    return _extra_dir() / f"{slug}.json"
+
+
+def is_authorized(account: str | None = None) -> bool:
+    return token_path(account).exists()
+
+
+def accounts() -> list[str]:
+    """Connected channel names: "main" first, then the extra ones."""
+    names = [MAIN] if token_path().exists() else []
+    if _extra_dir().is_dir():
+        names += sorted(f.stem for f in _extra_dir().glob("*.json"))
+    return names
 
 
 def authorize(client_secrets: Path, port: int = 0) -> Path:
@@ -56,7 +84,7 @@ def authorize(client_secrets: Path, port: int = 0) -> Path:
 # The user uploads the client_secret.json from Google Cloud once, then clicks
 # "Connect YouTube". Google redirects back to /youtube/callback on this computer.
 
-_pending: dict[str, object] = {}  # OAuth state -> Flow (keeps the PKCE verifier)
+_pending: dict[str, tuple[Any, str]] = {}  # OAuth state -> (Flow with the PKCE verifier, account name)
 
 
 def client_path() -> Path:
@@ -91,56 +119,70 @@ def _flow(redirect_uri: str):
     return Flow.from_client_secrets_file(str(client_path()), SCOPES + EXTRA_SCOPES, redirect_uri=redirect_uri)
 
 
-def start_auth(redirect_uri: str) -> str:
-    """Return Google's consent URL for the browser to open."""
+def start_auth(redirect_uri: str, account: str | None = None) -> str:
+    """Return Google's consent URL for the browser to open (``account`` names an extra channel)."""
     if not has_client():
         raise PublishError("Upload your client_secret.json first.")
     flow = _flow(redirect_uri)
-    url, state = flow.authorization_url(access_type="offline", prompt="consent", include_granted_scopes="true")
-    _pending[state] = flow
+    # select_account lets Google offer a different channel / Google account for an extra connection.
+    url, state = flow.authorization_url(access_type="offline", prompt="consent select_account",
+                                        include_granted_scopes="true")
+    _pending[state] = (flow, account_slug(account))
     return url
 
 
-def finish_auth(state: str, code: str) -> None:
-    flow = _pending.pop(state, None)
-    if flow is None:
+def finish_auth(state: str, code: str) -> str:
+    """Save the token for the account that started this sign-in and return its name."""
+    pending = _pending.pop(state, None)
+    if pending is None:
         raise PublishError("This sign-in link expired. Click Connect YouTube again.")
+    flow, account = pending
     try:
         flow.fetch_token(code=code)
     except Exception as exc:
         raise PublishError(f"Google sign-in failed: {exc}") from exc
-    token_path().parent.mkdir(parents=True, exist_ok=True)
-    token_path().write_text(flow.credentials.to_json(), encoding="utf-8")
+    path = token_path(account)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(flow.credentials.to_json(), encoding="utf-8")
+    return account
 
 
-def disconnect() -> None:
-    token_path().unlink(missing_ok=True)
+def disconnect(account: str | None = None) -> None:
+    token_path(account).unlink(missing_ok=True)
 
 
-def granted_scopes() -> set[str]:
+def _require(account: str | None) -> Path:
+    path = token_path(account)
+    if not path.exists():
+        if account_slug(account) != MAIN:
+            raise PublishError(f"No YouTube account called {account}")
+        raise PublishError("YouTube is not connected yet")
+    return path
+
+
+def granted_scopes(account: str | None = None) -> set[str]:
     import json as _json
 
     try:
-        data = _json.loads(token_path().read_text(encoding="utf-8"))
+        data = _json.loads(token_path(account).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return set()
     sc = data.get("scopes") or data.get("scope") or SCOPES
     return set(sc.split() if isinstance(sc, str) else sc)
 
 
-def credentials(need: str | None = None):
+def credentials(need: str | None = None, account: str | None = None):
     """Saved Google credentials, refreshed. ``need`` is a scope the call requires."""
-    if not is_authorized():
-        raise PublishError("YouTube is not connected yet")
-    if need and need not in granted_scopes():
+    path = _require(account)
+    if need and need not in granted_scopes(account):
         raise PublishError("Reconnect YouTube once to allow stats, trends and Google Drive (Disconnect, then Connect)")
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
 
-    creds = Credentials.from_authorized_user_file(str(token_path()), sorted(granted_scopes()))
+    creds = Credentials.from_authorized_user_file(str(path), sorted(granted_scopes(account)))
     if not creds.valid and creds.refresh_token:
         creds.refresh(Request())
-        token_path().write_text(creds.to_json(), encoding="utf-8")
+        path.write_text(creds.to_json(), encoding="utf-8")
     return creds
 
 
@@ -183,17 +225,20 @@ def drive_upload(path: Path, name: str, folder: str = "ReelCut") -> str:
     return f.get("webViewLink") or f"https://drive.google.com/file/d/{f['id']}/view"
 
 
-def _service():
-    if not is_authorized():
+def _service(account: str | None = None):
+    if not is_authorized(account):
+        if account_slug(account) != MAIN:
+            raise PublishError(f"No YouTube account called {account}")
         raise PublishError("YouTube is not connected. Run: python -m app.cli auth-youtube --client-secrets client_secret.json")
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
 
-    creds = Credentials.from_authorized_user_file(str(token_path()), SCOPES)
+    path = token_path(account)
+    creds = Credentials.from_authorized_user_file(str(path), SCOPES)
     if not creds.valid and creds.refresh_token:
         creds.refresh(Request())
-        token_path().write_text(creds.to_json(), encoding="utf-8")
+        path.write_text(creds.to_json(), encoding="utf-8")
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
@@ -216,13 +261,13 @@ def shorts_body(title: str, description: str, hashtags: list[str], privacy: Priv
 
 def upload_short(
     video: Path, title: str, description: str, hashtags: list[str],
-    privacy: Privacy = "private", language: str | None = None, service=None,
+    privacy: Privacy = "private", language: str | None = None, service=None, account: str | None = None,
 ) -> PublishResult:
     from googleapiclient.http import MediaFileUpload
 
     if not video.exists():
         raise PublishError(f"Clip not found: {video}")
-    yt = service or _service()
+    yt = service or _service(account)
     body = shorts_body(title, description, hashtags, privacy, language)
     media = MediaFileUpload(str(video), mimetype="video/mp4", chunksize=-1, resumable=True)
     request = yt.videos().insert(part="snippet,status", body=body, media_body=media)

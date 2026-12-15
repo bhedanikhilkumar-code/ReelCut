@@ -130,6 +130,10 @@ ReelCut can upload clips to your own channel with one click. Set it up once (abo
 
 Clips upload as **private** first, so you can check them in YouTube Studio before making them public.
 
+**More than one channel?** After the first one is connected, type a name (for example `gaming`) under
+**Add another channel** in the same card and sign in with that channel's Google account. When you **Schedule**
+a clip you can pick which channel posts it.
+
 ---
 
 ## Post directly to Instagram Reels (optional)
@@ -148,6 +152,8 @@ You need an Instagram **Professional account** (Business or Creator) that is **l
 **B. Connect inside ReelCut**
 1. Click **Accounts** at the top right. In the **Instagram Reels** card, paste the token and click **Connect Instagram**.
 2. The card shows **Connected** and **Posting as @yourname**. Every finished clip has a **Post as Reel** button.
+3. **More Instagram accounts:** in **Accounts → More platforms**, choose **Instagram**, type a name, paste that
+   account's token and click **Connect**. Pick the account when you **Schedule** a clip.
 3. Click it and confirm. Uploading takes 1 to 2 minutes, then the button turns into an **On Instagram** link to your new Reel.
 
 Tip: for your first try, post a short, safe test clip.

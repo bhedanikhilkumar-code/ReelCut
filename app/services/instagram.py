@@ -10,12 +10,16 @@ Two kinds of access token are supported:
   ``video_url`` for these, so set ``REELCUT_PUBLIC_URL`` to an address where this
   ReelCut server is reachable from the internet.
 
+Several accounts (Pro F4): the first one is "main" (``<storage>/instagram.json``); more accounts are
+saved under a name you pick in ``<storage>/instagram_accounts/<name>.json``.
+
 Flow: create a REELS container → upload / let Meta fetch the video → wait until the
 container is ``FINISHED`` → ``media_publish`` → read the permalink.
 """
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -47,19 +51,43 @@ class Account:
         return FB_GRAPH if self.mode == "facebook" else IG_GRAPH
 
 
-def account_path() -> Path:
-    return settings.storage_dir / "instagram.json"
+MAIN = "main"
 
 
-def load_account() -> Account | None:
+def account_slug(name: str | None) -> str:
+    """File-safe account name; empty or "main" means the main account."""
+    slug = re.sub(r"[^A-Za-z0-9_-]+", "_", (name or "").strip())[:40].strip("_")
+    return slug if slug and slug.lower() != MAIN else MAIN
+
+
+def _extra_dir() -> Path:
+    return settings.storage_dir / "instagram_accounts"
+
+
+def account_path(name: str | None = None) -> Path:
+    slug = account_slug(name)
+    if slug == MAIN:
+        return settings.storage_dir / "instagram.json"
+    return _extra_dir() / f"{slug}.json"
+
+
+def load_account(name: str | None = None) -> Account | None:
     try:
-        return Account(**json.loads(account_path().read_text(encoding="utf-8")))
+        return Account(**json.loads(account_path(name).read_text(encoding="utf-8")))
     except (FileNotFoundError, ValueError, TypeError):
         return None
 
 
-def disconnect() -> None:
-    account_path().unlink(missing_ok=True)
+def accounts() -> list[str]:
+    """Connected account names: "main" first, then the extra ones."""
+    names = [MAIN] if account_path().exists() else []
+    if _extra_dir().is_dir():
+        names += sorted(f.stem for f in _extra_dir().glob("*.json"))
+    return names
+
+
+def disconnect(name: str | None = None) -> None:
+    account_path(name).unlink(missing_ok=True)
 
 
 def _check(res: httpx.Response) -> dict:
@@ -83,7 +111,7 @@ def exchange_long_lived(token: str, app_id: str, app_secret: str, http: httpx.Cl
 
 
 def connect(token: str, app_id: str | None = None, app_secret: str | None = None,
-            http: httpx.Client | None = None) -> Account:
+            http: httpx.Client | None = None, name: str | None = None) -> Account:
     """Find the Instagram professional account behind ``token`` and save it."""
     token = token.strip()
     if not token:
@@ -107,8 +135,9 @@ def connect(token: str, app_id: str | None = None, app_secret: str | None = None
             )
         ig = linked[0]
         acc = Account(token, ig["id"], ig.get("username", ""), "facebook")
-    account_path().parent.mkdir(parents=True, exist_ok=True)
-    account_path().write_text(json.dumps(acc.__dict__), encoding="utf-8")
+    path = account_path(name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(acc.__dict__), encoding="utf-8")
     return acc
 
 
@@ -146,11 +175,13 @@ def _wait_finished(acc: Account, container: str, http: httpx.Client, timeout: fl
 
 def publish_reel(
     video: Path, caption: str, share_to_feed: bool = True, public_url: str | None = None,
-    http: httpx.Client | None = None, timeout: float = 300, poll: float = 3,
+    http: httpx.Client | None = None, timeout: float = 300, poll: float = 3, account: str | None = None,
 ) -> str:
     """Upload ``video`` as a Reel and return its permalink."""
-    acc = load_account()
+    acc = load_account(account)
     if acc is None:
+        if account_slug(account) != MAIN:
+            raise InstagramError(f"No Instagram account called {account}")
         raise InstagramError("Instagram is not connected yet.")
     if not video.exists():
         raise InstagramError(f"Clip not found: {video}")

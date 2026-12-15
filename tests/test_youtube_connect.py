@@ -21,7 +21,7 @@ def client(tmp_path, monkeypatch):
 
 
 def test_status_starts_disconnected(client):
-    assert client.get("/youtube/status").json() == {"connected": False, "has_client": False}
+    assert client.get("/youtube/status").json() == {"connected": False, "has_client": False, "accounts": []}
 
 
 def test_rejects_wrong_file(client):
@@ -54,7 +54,7 @@ def test_callback_saves_token(client):
         def fetch_token(self, code):
             assert code == "abc"
 
-    publisher._pending["st"] = FakeFlow()
+    publisher._pending["st"] = (FakeFlow(), "main")
     res = client.get("/youtube/callback?state=st&code=abc", follow_redirects=False)
     assert res.headers["location"] == "/?youtube=connected"
     assert client.get("/youtube/status").json()["connected"] is True

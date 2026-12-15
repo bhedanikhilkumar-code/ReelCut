@@ -78,7 +78,7 @@ new UI text in English, Hindi and Gujarati.
 Baseline (`3b71fee`): 248 tests, 92% line coverage.
 
 ## 1. Pro rows (docs/PRO-PLAN.md)
-- [ ] F4 – several named accounts for YouTube and Instagram
+- [x] F4 – several named accounts for YouTube and Instagram
 - [ ] F3 – Pinterest posting with your own app token (off by default)
 - [ ] C19 – Reddit-to-reel: public post JSON → script → Piper voice if installed, else captions only over your own background video
 - [ ] A5 – visual clip signals with cheap OpenCV heuristics (scene changes, motion, faces)

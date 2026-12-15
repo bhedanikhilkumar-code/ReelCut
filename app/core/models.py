@@ -182,6 +182,7 @@ class InstagramConnect(BaseModel):
     token: str
     app_id: str | None = None
     app_secret: str | None = None
+    name: str | None = Field(None, max_length=40)  # extra account name; empty = main account
 
 
 class ClipOut(BaseModel):

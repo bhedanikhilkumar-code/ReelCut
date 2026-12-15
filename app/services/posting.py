@@ -23,11 +23,13 @@ def _clip(job, n: int):
 def youtube(job, n: int, account: str | None = None, privacy: str = "private") -> str:
     from app.services import publisher
 
-    if not publisher.is_authorized():
+    if not publisher.is_authorized(account):
+        if publisher.account_slug(account) != publisher.MAIN:
+            raise PostError(f"No YouTube account called {account}")
         raise PostError("YouTube is not connected yet")
     clip, path = _clip(job, n)
     res = publisher.upload_short(path, clip.title or job.title, clip.description or "", clip.hashtags, privacy,
-                                 job.options.language)
+                                 job.options.language, account=account)
     clip.youtube_url = res.url
     return res.url
 
@@ -35,12 +37,14 @@ def youtube(job, n: int, account: str | None = None, privacy: str = "private") -
 def instagram(job, n: int, account: str | None = None, **_) -> str:
     from app.services import instagram as ig
 
-    if ig.load_account() is None:
+    if ig.load_account(account) is None:
+        if ig.account_slug(account) != ig.MAIN:
+            raise PostError(f"No Instagram account called {account}")
         raise PostError("Instagram is not connected yet")
     clip, path = _clip(job, n)
     public = f"{settings.public_url.rstrip('/')}/jobs/{job.id}/clips/{n}/video" if settings.public_url else None
     caption = (clip.posts or {}).get("instagram") or ig.build_caption(clip.title or job.title, clip.description or "", clip.hashtags)
-    clip.instagram_url = ig.publish_reel(path, caption, True, public)
+    clip.instagram_url = ig.publish_reel(path, caption, True, public, account=account)
     return clip.instagram_url
 
 

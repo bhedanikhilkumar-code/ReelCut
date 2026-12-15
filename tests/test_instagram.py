@@ -118,7 +118,7 @@ def test_api_routes(monkeypatch):
     monkeypatch.setattr(instagram, "connect", lambda *a, **k: instagram.account_path().write_text(
         json.dumps({"token": "t", "ig_user_id": "1", "username": "nikhil", "mode": "facebook"})))
     assert client.post("/instagram/connect", json={"token": "EAAx"}).json() == {
-        "connected": True, "username": "nikhil", "mode": "facebook"}
+        "connected": True, "username": "nikhil", "mode": "facebook", "accounts": ["main"]}
     monkeypatch.setattr(instagram, "publish_reel", lambda *a, **k: "https://www.instagram.com/reel/xyz/")
     res = client.post(f"/jobs/{job.id}/clips/0/instagram", json={})
     assert res.json()["clips"][0]["instagram_url"] == "https://www.instagram.com/reel/xyz/"

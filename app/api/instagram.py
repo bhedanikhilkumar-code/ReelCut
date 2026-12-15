@@ -12,7 +12,7 @@ router = APIRouter(prefix="/instagram", tags=["instagram"])
 def _status() -> dict:
     acc = instagram.load_account()
     return {"connected": acc is not None, "username": acc.username if acc else None,
-            "mode": acc.mode if acc else None}
+            "mode": acc.mode if acc else None, "accounts": instagram.accounts()}
 
 
 @router.get("/status")
@@ -23,7 +23,7 @@ def status() -> dict:
 @router.post("/connect")
 def connect(body: InstagramConnect) -> dict:
     try:
-        instagram.connect(body.token, body.app_id, body.app_secret)
+        instagram.connect(body.token, body.app_id, body.app_secret, name=body.name)
     except instagram.InstagramError as exc:
         raise HTTPException(422, str(exc)) from exc
     except Exception as exc:  # network problems
@@ -32,6 +32,6 @@ def connect(body: InstagramConnect) -> dict:
 
 
 @router.post("/disconnect")
-def disconnect() -> dict:
-    instagram.disconnect()
+def disconnect(account: str | None = None) -> dict:
+    instagram.disconnect(account)
     return _status()

@@ -106,7 +106,7 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | C22 | AI image B-roll (OpenAI-compatible images API) | Edit & Audio | `broll.ai_image` | S4 | `broll_source`="ai" | user key | mocked | [x] |
 | F2 | TikTok posting (Content Posting API) | Publish + accounts | `services/social.tiktok` | after | env token | httpx | mocked | [x] (TikTok Content Posting API; unaudited apps post privately) |
 | F3 | Facebook Page, Threads, LinkedIn, X, Bluesky, Pinterest | Publish | `services/social.*` | after | tokens | httpx | mocked | [~] (Facebook Page Reels, Threads, LinkedIn, X, Bluesky done; Pinterest not done) |
-| F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [~] (any number of named accounts for the six new platforms; YouTube and Instagram still one each) |
+| F4 | Multiple accounts per platform | Accounts drawer | named accounts store | – | – | – | api | [x] (any number of named accounts on every platform; extra YouTube channels via Google sign-in with a name, extra Instagram accounts by token) |
 | F5 | Post analytics (YouTube stats) | Results | `publisher.stats` | – | – | google | mocked | [x] (YouTube views, likes, comments; Instagram insights not done) |
 | F6 | Trend analysis (YouTube most popular) | Clipping | `publisher.trending` | – | – | google | mocked | [x] (YouTube most-popular chart per region) |
 | E4 | Save to Google Drive | Export | `services/drive` | after | OAuth drive.file | google | mocked | [x] |

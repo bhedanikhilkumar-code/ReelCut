@@ -23,7 +23,9 @@ Interactive docs: `http://127.0.0.1:8000/docs` while ReelCut runs.
 | `GET /jobs/{id}/zip` · `/export.edl` · `/export.fcpxml` · `/transcript` | Downloads |
 | `GET /jobs/{id}/clips/{n}/video` · `/srt` · `/thumb` | One clip's files |
 | `POST /jobs/{id}/clips/{n}/share` | Share page with download and embed code |
-| `POST /jobs/{id}/clips/{n}/publish` · `/instagram` | Post now |
+| `POST /jobs/{id}/clips/{n}/publish` · `/instagram` | Post now (main account) |
+| `POST /jobs/{id}/clips/{n}/post/{platform}?account=NAME` | Post now with a named account (any platform) |
+| `GET /accounts` · `GET/POST /accounts/{platform}` · `DELETE /accounts/{platform}/{name}` | Named accounts (never the tokens). YouTube channels are added with `GET /youtube/connect?account=NAME` |
 | `GET/POST /music`, `/fonts`, `/media`; `GET/PUT/DELETE /presets/{name}` | Libraries and presets |
 
 All options are listed under `JobOptions` in `/docs`; every Pro option is off unless you send it.

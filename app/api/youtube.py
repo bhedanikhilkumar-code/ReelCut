@@ -11,7 +11,8 @@ router = APIRouter(prefix="/youtube", tags=["youtube"])
 
 @router.get("/status")
 def status() -> dict:
-    return {"connected": publisher.is_authorized(), "has_client": publisher.has_client()}
+    return {"connected": publisher.is_authorized(), "has_client": publisher.has_client(),
+            "accounts": publisher.accounts()}
 
 
 @router.post("/client", status_code=201)
@@ -30,9 +31,10 @@ def _callback_url(request: Request) -> str:
 
 
 @router.get("/connect")
-def connect(request: Request) -> RedirectResponse:
+def connect(request: Request, account: str | None = None) -> RedirectResponse:
+    """Start Google sign-in; ``account`` connects an extra channel under that name."""
     try:
-        url = publisher.start_auth(_callback_url(request))
+        url = publisher.start_auth(_callback_url(request), account)
     except publisher.PublishError as exc:
         raise HTTPException(409, str(exc)) from exc
     return RedirectResponse(url)
@@ -50,6 +52,6 @@ def callback(state: str = "", code: str = "", error: str = ""):
 
 
 @router.post("/disconnect")
-def disconnect() -> dict:
-    publisher.disconnect()
+def disconnect(account: str | None = None) -> dict:
+    publisher.disconnect(account)
     return status()

@@ -606,35 +606,60 @@ def list_accounts() -> dict:
     """Connected account names per platform (never the tokens)."""
     from app.services import social
 
-    out = social.accounts()
-    out["_fields"] = social.FIELDS
+    out: dict = social.accounts()
+    for platform, names in (("youtube", publisher.accounts()), ("instagram", instagram.accounts())):
+        if names:
+            out[platform] = names
+    out["_fields"] = {**social.FIELDS, "instagram": ["token"]}
     return out
+
+
+def _platform_accounts(platform: str) -> list[str]:
+    from app.services import social
+
+    if platform == "youtube":
+        return publisher.accounts()
+    if platform == "instagram":
+        return instagram.accounts()
+    return social.accounts(platform)
 
 
 @accounts_router.get("/{platform}")
 def list_platform_accounts(platform: str) -> list[str]:
-    from app.services import social
-
-    return social.accounts(platform)
+    return _platform_accounts(platform)
 
 
 @accounts_router.post("/{platform}", status_code=201)
 def add_account(platform: str, body: AccountCreate) -> list[str]:
+    """Add a named account. YouTube channels connect with Google sign-in instead (GET /youtube/connect?account=)."""
     from app.services import social
 
+    if platform == "youtube":
+        raise HTTPException(422, "Connect YouTube channels with Google sign-in: /youtube/connect?account=NAME")
     try:
-        social.save_account(platform, body.name, body.fields)
-    except social.SocialError as exc:
-        raise HTTPException(422, str(exc)) from exc
-    return social.accounts(platform)
+        if platform == "instagram":
+            instagram.connect(body.fields.get("token", ""), body.fields.get("app_id") or None,
+                              body.fields.get("app_secret") or None, name=body.name)
+        else:
+            social.save_account(platform, body.name, body.fields)
+    except (social.SocialError, instagram.InstagramError) as exc:
+        raise HTTPException(422, redact(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 - network problems reaching Instagram
+        raise HTTPException(502, redact(exc)) from exc
+    return _platform_accounts(platform)
 
 
 @accounts_router.delete("/{platform}/{name}")
 def remove_account(platform: str, name: str) -> list[str]:
     from app.services import social
 
-    social.delete_account(platform, name)
-    return social.accounts(platform)
+    if platform == "youtube":
+        publisher.disconnect(name)
+    elif platform == "instagram":
+        instagram.disconnect(name)
+    else:
+        social.delete_account(platform, name)
+    return _platform_accounts(platform)
 
 
 @accounts_router.post("/keys/pexels", status_code=204)
