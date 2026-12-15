@@ -81,7 +81,7 @@ Baseline (`3b71fee`): 248 tests, 92% line coverage.
 - [x] F4 – several named accounts for YouTube and Instagram
 - [x] F3 – Pinterest posting with your own app token (off by default)
 - [x] C19 – Reddit-to-reel: public post JSON → script → Piper voice if installed, else captions only over your own background video
-- [ ] A5 – visual clip signals with cheap OpenCV heuristics (scene changes, motion, faces)
+- [x] A5 – visual clip signals with cheap OpenCV heuristics (scene changes, motion, faces)
 
 ## 2. Types
 - [ ] mypy over renderer, pipeline, social, publisher and the jobs router (no behaviour change)

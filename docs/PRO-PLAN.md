@@ -77,7 +77,7 @@ after:   thumbnail, platform posts, ZIP / EDL / FCPXML, webhook, publish / sched
 | A2 | Virality score per clip (with Hook 40 % / Pacing 35 % / Engagement 25 % breakdown, High/Medium/Low) | Results + review badge | `selector.virality` 0-100 | analyse | – | – | score | [x] (score, tier and Hook/Pacing/Engagement bars on every clip) |
 | A3 | Re-run clipping with a new prompt | Results "Find again" | `POST /jobs/{id}/reselect` | analyse | – | – | api | [x] |
 | A4 | Prompt-to-clip (topic search) + Clip Type templates | Clipping | `ai_picker` prompt / keyword boost | analyse | `clip_prompt`=None | LLM optional | pick | [x] |
-| A5 | Clipping by sound peaks / emotion (laughter, loudness) | Clipping | `selector` signal | analyse | `clip_signal`="speech" | numpy | pick | [~] (loudness and laughter/emotion signals; no visual object or genre models) |
+| A5 | Clipping by sound peaks / emotion (laughter, loudness) | Clipping | `selector` signal, `services/visual` | analyse | `clip_signal`="speech" (+"visual", "faces") | numpy, OpenCV | pick | [x] (loudness, laughter/emotion, and visual heuristics: motion + scene cuts for action/gaming/sports, Haar faces for talking-head/reaction moments; no object-class or genre ML models) |
 | A6 | Title / description / hashtags + per-platform post rewrite | Results "Copy for…" | `metadata.platform_posts` | after | `platform_posts`=False | LLM optional | posts | [x] |
 | C16 | Thumbnail generator | Export + result card | `services/thumbnail` | after | `thumbnail`=False | OpenCV, FFmpeg | jpg | [x] |
 | H1 | 99 transcription languages | Languages | `transcriber` any Whisper code | analyse | `language` any code | – | validate | [x] |

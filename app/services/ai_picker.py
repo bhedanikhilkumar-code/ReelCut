@@ -63,6 +63,7 @@ def pick_clips(
     clip_type: str = "auto",
     prompt: str | None = None,
     signal: str = "speech",
+    visual=None,
 ) -> tuple[list[Clip], str]:
     """Return (clips, method) where method is ``"llm"`` or ``"heuristic"``."""
     if llm.is_enabled():
@@ -90,4 +91,5 @@ def pick_clips(
             log.warning("LLM returned no usable clips, falling back to heuristic")
         except (llm.LLMError, KeyError, TypeError, ValueError) as exc:
             log.warning("LLM picker failed (%s), falling back to heuristic", exc)
-    return select_clips(transcript, count, min_len, max_len, energy, focus_terms(clip_type, prompt), signal), "heuristic"
+    return select_clips(transcript, count, min_len, max_len, energy, focus_terms(clip_type, prompt), signal,
+                         visual), "heuristic"

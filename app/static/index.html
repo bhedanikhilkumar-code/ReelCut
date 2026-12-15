@@ -756,7 +756,7 @@ const svg = (d, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 const PRO_SPEC = [
   { id:"clipping", icon:"clip", items:[
     { key:"clip_type", type:"select", def:"auto", opts:[["auto", "ctAuto"], ["viral", "ctViral"], ["educational", "ctEdu"], ["funny", "ctFunny"], ["story", "ctStory"], ["motivational", "ctMotiv"], ["podcast", "ctPod"], ["product", "ctProduct"]] },
-    { key:"clip_signal", type:"select", def:"speech", opts:[["speech", "sgSpeech"], ["energy", "sgEnergy"], ["emotion", "sgEmotion"]] },
+    { key:"clip_signal", type:"select", def:"speech", opts:[["speech", "sgSpeech"], ["energy", "sgEnergy"], ["emotion", "sgEmotion"], ["visual", "sgVisual"], ["faces", "sgFaces"]] },
     { key:"clip_prompt", type:"text", def:"", ph:"promptPh", hint:"promptS", wide:true },
     { type:"watch", wide:true },
     { type:"trends", wide:true },
@@ -1283,6 +1283,8 @@ Object.assign(UI, {
   ctMotiv: ["Motivational", "प्रेरणादायक", "પ્રેરણાદાયી"], ctPod: ["Podcast Q&A", "पॉडकास्ट सवाल-जवाब", "પૉડકાસ્ટ સવાલ-જવાબ"], ctProduct: ["Product and offers", "प्रोडक्ट और ऑफ़र", "પ્રોડક્ટ અને ઑફર"],
   clip_signal: ["Find moments by", "पल किससे ढूँढें", "પળો શેનાથી શોધવી"], sgSpeech: ["What is said", "क्या बोला गया", "શું બોલાયું"],
   sgEnergy: ["Loud, excited parts", "ज़ोरदार, जोशीले हिस्से", "જોરદાર, જોશીલા ભાગ"], sgEmotion: ["Laughter and emotion", "हँसी और भावना", "હાસ્ય અને લાગણી"],
+  sgVisual: ["Action on screen (motion, scene changes)", "स्क्रीन पर एक्शन (हलचल, सीन बदलना)", "સ્ક્રીન પર ઍક્શન (હલનચલન, સીન બદલાવ)"],
+  sgFaces: ["Faces on camera", "कैमरे पर चेहरे", "કૅમેરા પર ચહેરા"],
   clip_prompt: ["Find clips about", "इस बारे में क्लिप ढूँढें", "આ વિશે ક્લિપ શોધો"], promptPh: ["e.g. pricing, the morning routine", "जैसे कीमत, सुबह की आदतें", "જેમ કે કિંમત, સવારની ટેવો"],
   promptS: ["Uses the AI model when set up, otherwise matches these words in the transcript", "AI मॉडल हो तो उससे, नहीं तो ट्रांसक्रिप्ट में इन शब्दों से", "AI મૉડલ હોય તો તેનાથી, નહીં તો ટ્રાન્સક્રિપ્ટમાં આ શબ્દોથી"],
   findAgain: ["Find other clips", "दूसरी क्लिप ढूँढें", "બીજી ક્લિપ શોધો"], find: ["Find", "ढूँढें", "શોધો"],

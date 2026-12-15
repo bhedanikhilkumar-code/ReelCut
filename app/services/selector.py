@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from app.services.audio import window_energy
 from app.services.transcriber import Segment, Transcript
+from app.services.visual import VisualSignals, window_score
 
 HOOK_WORDS = {
     # English
@@ -78,12 +79,14 @@ def select_clips(
     energy: list[float] | None = None,
     focus: list[str] | None = None,
     signal: str = "speech",
+    visual: VisualSignals | None = None,
 ) -> list[Clip]:
     """Return up to ``count`` best non-overlapping clips, sorted by start time.
 
     ``energy`` (per-second loudness 0..1) adds up to 2 points for lively audio.
     ``focus`` terms (from a prompt or clip type) add up to 18 points, so they outweigh hooks; ``signal`` "energy"
-    favours loud, excited moments and "emotion" favours laughter and exclamations.
+    favours loud, excited moments and "emotion" favours laughter and exclamations; with ``visual`` signals,
+    "visual" favours motion and scene changes and "faces" favours time with someone on camera (up to 8 points).
     """
     focus = [f.lower() for f in (focus or []) if f]
     candidates = []
@@ -95,6 +98,8 @@ def select_clips(
             score += min(18.0, 6.0 * focus_hits(t, focus))
         if signal == "emotion":
             score += min(12.0, 2.0 * emotion_hits(t))
+        if visual is not None:
+            score += window_score(visual, s, e, signal)
         candidates.append(Clip(start=s, end=e, score=score, text=t))
     candidates.sort(key=lambda c: c.score, reverse=True)
 

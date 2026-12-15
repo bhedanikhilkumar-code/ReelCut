@@ -86,8 +86,9 @@ def analyse(job: Job) -> Job:
 def select(job: Job, transcript: Transcript, energy: list[float]) -> Job:
     """Pick clips (honouring clip type, prompt and signal) and score their viral potential."""
     opts = job.options
+    vis = visual_signals(job) if opts.clip_signal in ("visual", "faces") else None
     clips, method = pick_clips(transcript, opts.clips, opts.min_len, opts.max_len, energy,
-                               clip_type=opts.clip_type, prompt=opts.clip_prompt, signal=opts.clip_signal)
+                               clip_type=opts.clip_type, prompt=opts.clip_prompt, signal=opts.clip_signal, visual=vis)
     outs = []
     for i, c in enumerate(clips):
         meta = metadata.generate_meta(c.text, transcript.language)
@@ -95,6 +96,23 @@ def select(job: Job, transcript: Transcript, energy: list[float]) -> Job:
         outs.append(ClipOut(index=i, start=c.start, end=c.end, score=c.score, text=c.text, viral=viral, **meta.as_dict()))
     store.update(job, clips=outs, method=method)
     return job
+
+
+def visual_signals(job: Job):
+    """Motion / cut / face samples for the job's source (cached in visual.json); None when they cannot be read."""
+    from app.services import visual
+
+    cache = store.job_dir(job.id) / "visual.json"
+    try:
+        if cache.exists():
+            return visual.VisualSignals.load(cache)
+        vis = visual.analyse(_source_path(job))
+        if vis.motion:
+            vis.save(cache)
+        return vis
+    except Exception as exc:  # noqa: BLE001 - visual signals are a bonus; text picking still works
+        log.warning("Visual signals unavailable for job %s: %s", job.id, exc)
+        return None
 
 
 def reselect(job: Job) -> Job:

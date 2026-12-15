@@ -54,7 +54,7 @@ class JobOptions(BaseModel):
     auto_edit: bool = False  # one switch: cut silences and fillers, zoom, emoji, key words, clean audio, fades
     clip_type: Literal["auto", "viral", "educational", "funny", "story", "motivational", "podcast", "product"] = "auto"
     clip_prompt: str | None = Field(None, max_length=300)  # "find clips about pricing"
-    clip_signal: Literal["speech", "energy", "emotion"] = "speech"
+    clip_signal: Literal["speech", "energy", "emotion", "visual", "faces"] = "speech"
     resolution: Literal[1080, 1440, 2160] = 1080
     fps: Literal[0, 24, 25, 30, 50, 60] = 0  # 0 = same as the source
     remove_silence: bool = False

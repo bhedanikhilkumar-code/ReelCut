@@ -170,7 +170,8 @@ Other clip apps charge for these. In ReelCut they are free and run on your compu
 Open the **Pro** tab next to Settings. Everything starts switched off, so nothing changes until you turn it on.
 
 - **Clipping:** clip types (viral, educational, funny, story, podcast Q&A …), "find clips about …", a viral score with
-  Hook / Pacing / Engagement for every clip, Find other clips, auto-clip new videos from a channel, YouTube trends,
+  Hook / Pacing / Engagement for every clip, find moments by what is said, loudness, laughter, action on screen or
+  faces on camera, Find other clips, auto-clip new videos from a channel, YouTube trends,
   **Reddit post to reel** (paste a public post link, pick your own background video; read aloud if Piper is installed).
 - **Captions:** your colours and font, word animations, auto emoji, key-word highlight, curse-word censor with bleep,
   your own spellings for names, translation, 99 spoken languages.
