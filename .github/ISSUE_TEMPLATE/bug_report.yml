@@ -27,7 +27,7 @@ body:
     attributes:
       label: ReelCut version
       description: Shown at http://localhost:8000/health (the "version" field)
-      placeholder: "0.7.0"
+      placeholder: "0.8.0"
     validations:
       required: true
   - type: dropdown

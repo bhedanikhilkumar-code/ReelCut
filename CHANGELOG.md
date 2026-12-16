@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-16
+
+**Python 3.12 or newer is now required.** Python 3.10 and 3.11 are no longer supported; the Windows installer
+bundles Python 3.12 as before.
+
 ### Security
 - Job ids from the URL are validated, so `/jobs/%2e%2e` can no longer read files outside the storage folder.
 - Upload size limits (`REELCUT_MAX_UPLOAD_MB`, `REELCUT_MAX_ASSET_MB`), a 2048-character cap on links and caps on option lists.
@@ -92,7 +97,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - English / Hindi / Gujarati language switch in the UI.
 - Five new caption style presets and a new logo mark.
 
-[Unreleased]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/bhedanikhilkumar-code/ReelCut/compare/v0.5.0...v0.6.0
