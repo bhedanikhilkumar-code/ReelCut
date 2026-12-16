@@ -20,6 +20,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Uploaded .mov / .mkv files are rewrapped as MP4 without re-encoding when their codecs allow, so long uploads
   start much sooner and every clip is encoded only once; other files are still converted as before.
 - Jobs started together share one Whisper model load instead of loading it twice.
+- Accounts panel: Tab and Shift+Tab now wrap inside it and never reach the page behind; Escape closes it and puts
+  focus back on whatever opened it (the Accounts button, the connect banner or a post button).
+- Minimum versions raised: faster-whisper 1.2.1, httpx 0.29, OpenCV 5.1 (was held below 5), Google API client
+  2.204.1, google-auth-oauthlib 1.5; extras argostranslate 1.11 and piper-tts 1.9.1. Newer FastAPI, Uvicorn,
+  pydantic-settings, yt-dlp, python-multipart, Pillow and NumPy minimums wait until Python 3.10 support ends;
+  pip already installs their newest versions on Python 3.12.
 - `REELCUT_MAX_JOBS` caps how many jobs analyse or render at the same time (off by default).
 
 ### Fixed
@@ -47,6 +53,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Test suite grown from 186 to 308 tests.
 - End-to-end smoke test: a synthetic FFmpeg video (testsrc + sine) runs through the real pipeline with Whisper
   mocked, and ffprobe checks the vertical 1080x1920 H.264/AAC output and its length.
+- GitHub Actions bumped to actions/checkout v7, actions/setup-python v7 and actions/upload-artifact v7;
+  pytest 9.2 and pytest-cov 7.1 for development.
+- `docs/PIPELINE.md` parity table brought up to date with `docs/PRO-PLAN.md`.
 
 ## [0.7.0] - 2026-12-14
 

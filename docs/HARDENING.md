@@ -110,3 +110,24 @@ After this pass: 308 tests, 92% line coverage (4167 statements, up from 3777), m
 - [x] Headless screenshots in EN / HI / GU show nothing wraps, overflows or breaks — `scripts/ui_check.py`
       (Playwright): 262 findings before, 0 after, across light / dark × desktop / phone × 4 screens × 3 languages;
       `tests/test_ui_i18n.py` guards the translations and a11y hooks in CI
+
+---
+
+# Phase 3
+
+Leftovers after Phase 2: dependency updates, stale docs and one accessibility gap. Same rules as before.
+
+Baseline and result (`15bceb0` → this pass): 308 tests, 92% line coverage, ruff, mypy and pip-audit clean.
+
+- [x] Dependency updates from the Dependabot PRs applied directly on `main` — `9ba9f3f`: Actions checkout /
+      setup-python / upload-artifact → v7 (ci.yml and release.yml, workflow logic unchanged); Python minimums
+      raised where the new release still supports Python 3.10 (faster-whisper, httpx, OpenCV 5, Google API
+      client, google-auth-oauthlib, pytest, pytest-cov, argostranslate, piper-tts). Kept back: fastapi, uvicorn,
+      pydantic-settings, yt-dlp, python-multipart, pillow (need Python ≥ 3.11) and numpy (needs ≥ 3.12), since
+      CI and mypy still target 3.10
+- [x] `docs/PIPELINE.md` parity table matches `docs/PRO-PLAN.md`; every "planned" row is done — `3fa43e7`
+- [x] Accounts drawer focus trap: Tab / Shift+Tab wrap inside it, everything else is `inert`, Escape closes it
+      and returns focus to the opener; checked with Playwright in EN / HI / GU, `scripts/ui_check.py` output
+      unchanged — `0c630b0`
+- [x] CHANGELOG Unreleased and this checklist updated
+
