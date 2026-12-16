@@ -8,6 +8,10 @@ updates:
     groups:
       python-deps:
         patterns: ["*"]
+    ignore:
+      # OpenCV 5 removed CascadeClassifier and the bundled Haar cascades that face tracking uses.
+      - dependency-name: opencv-python-headless
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

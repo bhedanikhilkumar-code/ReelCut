@@ -5,7 +5,16 @@ import pytest
 
 cv2 = pytest.importorskip("cv2")
 
-from app.services.face_tracker import choose_layout, face_focus_x  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from app.services.face_tracker import choose_layout, face_focus_x, haar_file  # noqa: E402
+
+
+def test_bundled_face_model_exists():
+    # OpenCV 5 dropped CascadeClassifier and the bundled Haar cascades; face tracking (and the installer's
+    # --check smoke test) needs both, so OpenCV stays on 4.x.
+    assert hasattr(cv2, "CascadeClassifier")
+    assert Path(haar_file()).exists()
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")

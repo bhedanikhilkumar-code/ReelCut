@@ -24,7 +24,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
   focus back on whatever opened it (the Accounts button, the connect banner or a post button).
 - **Python 3.12 or newer is now required** (3.10 and 3.11 are no longer supported). `start.sh` / `start.bat` say
   so when an older Python is found; the Windows installer already bundles Python 3.12.
-- Minimum versions raised: faster-whisper 1.2.1, httpx 0.29, OpenCV 5.1 (was held below 5), Google API client
+- Minimum versions raised: faster-whisper 1.2.1, httpx 0.29, OpenCV 4.14, Google API client
   2.204.1, google-auth-oauthlib 1.5, FastAPI 0.168, Uvicorn 0.56, pydantic-settings 2.16.4, yt-dlp 2026.12.12,
   python-multipart 0.0.34, Pillow 13 and NumPy 2.5.5; extras argostranslate 1.11 and piper-tts 1.9.1.
 - `REELCUT_MAX_JOBS` caps how many jobs analyse or render at the same time (off by default).
