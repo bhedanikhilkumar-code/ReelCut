@@ -1,10 +1,11 @@
 # Tool configuration for ReelCut (ruff, pytest, coverage, mypy).
 # ReelCut is an app, not a library: dependencies live in requirements.txt (runtime) and
 # requirements-dev.txt (developer tools), which the installer, Docker image and CI use.
+# Requires Python 3.12 or newer.
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py312"
 extend-exclude = ["storage", "packaging", "build", "dist"]
 
 [tool.ruff.lint]
@@ -40,7 +41,7 @@ exclude_also = [
 ]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 plugins = ["pydantic.mypy"]
 ignore_missing_imports = true
 follow_imports = "silent"

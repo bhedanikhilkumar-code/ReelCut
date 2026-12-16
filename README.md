@@ -46,7 +46,7 @@ Your clips are saved in `%LOCALAPPDATA%\ReelCut`. To remove ReelCut, use **Setti
 </details>
 
 ### Mac / Linux
-1. Install Python 3 and FFmpeg (Mac: `brew install python ffmpeg`, Ubuntu: `sudo apt install python3 python3-venv ffmpeg`).
+1. Install Python 3.12 or newer and FFmpeg (Mac: `brew install python ffmpeg`, Ubuntu 24.04 or newer: `sudo apt install python3 python3-venv ffmpeg`).
 2. Download the ZIP as above and extract it.
 3. Open Terminal in that folder and run `./start.sh`.
 4. Open **http://localhost:8000** in your browser.

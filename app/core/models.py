@@ -1,13 +1,13 @@
 """Pydantic models shared by the API, pipeline and CLI."""
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     queued = "queued"
     downloading = "downloading"
     transcribing = "transcribing"

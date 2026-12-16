@@ -1,5 +1,5 @@
 """Scheduler, posting router and channel auto-import."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -26,12 +26,12 @@ def test_schedule_api_and_run_due(env, monkeypatch):
     c, job = env
     posted = []
     monkeypatch.setitem(posting.PLATFORMS, "youtube", lambda j, n, a, **k: posted.append((j.id, n, a)) or "https://youtu.be/x")
-    soon = (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()
+    soon = (datetime.now(UTC) + timedelta(minutes=5)).isoformat()
     assert c.post("/schedule", json={"job_id": job.id, "n": 0, "platform": "youtube", "when": "2026-12-12T10:00:00"}).status_code == 422
     assert c.post("/schedule", json={"job_id": job.id, "n": 0, "platform": "myspace", "when": soon}).status_code == 422
     item = c.post("/schedule", json={"job_id": job.id, "n": 0, "platform": "youtube", "when": soon, "account": "brand2"}).json()
     assert scheduler.run_due() == []  # not due yet
-    done = scheduler.run_due(datetime.now(timezone.utc) + timedelta(minutes=6))
+    done = scheduler.run_due(datetime.now(UTC) + timedelta(minutes=6))
     assert done[0]["status"] == "posted" and posted == [(job.id, 0, "brand2")]
     assert c.get("/schedule").json()[0]["url"] == "https://youtu.be/x"
     assert c.delete(f"/schedule/{item['id']}").status_code == 404  # already posted
@@ -45,7 +45,7 @@ def test_failed_post_is_recorded(env, monkeypatch):
         raise posting.PostError("YouTube is not connected yet")
 
     monkeypatch.setitem(posting.PLATFORMS, "youtube", boom)
-    scheduler.add(job.id, 0, "youtube", datetime.now(timezone.utc).isoformat())
+    scheduler.add(job.id, 0, "youtube", datetime.now(UTC).isoformat())
     assert scheduler.run_due()[0]["error"] == "YouTube is not connected yet"
 
 

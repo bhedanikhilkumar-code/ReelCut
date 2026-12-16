@@ -23,7 +23,7 @@ docs/PIPELINE.md       architecture notes
 ```
 
 ## Dev setup
-Needs Python 3.10+ and FFmpeg on your `PATH`.
+Needs Python 3.12+ and FFmpeg on your `PATH`.
 ```bash
 git clone https://github.com/bhedanikhilkumar-code/ReelCut.git && cd ReelCut
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -38,7 +38,7 @@ ruff check app tests          # lint (config in pyproject.toml)
 mypy                          # types for the whole app package (config in pyproject.toml)
 pytest -q --cov=app           # tests with a coverage report
 ```
-All tests and the lint must pass before you push. CI (GitHub Actions, `.github/workflows/ci.yml`) runs ruff, then pytest on Python 3.10, 3.11 and 3.12 (Ubuntu, with coverage) and on Windows (Python 3.12, the same subset the installer build runs) for every push and PR. Tests never hit the network: downloads, Whisper, LLM and YouTube calls are mocked.
+All tests and the lint must pass before you push. CI (GitHub Actions, `.github/workflows/ci.yml`) runs ruff, then pytest on Python 3.12 and 3.13 (Ubuntu, with coverage) and on Windows (Python 3.12, the same subset the installer build runs) for every push and PR. Tests never hit the network: downloads, Whisper, LLM and YouTube calls are mocked.
 
 `tests/test_e2e_smoke.py` is the end-to-end check: it makes a 30-second synthetic video with FFmpeg
 (`testsrc` + a sine tone), runs the real pipeline with Whisper mocked, and checks the 1080x1920 MP4 with ffprobe.

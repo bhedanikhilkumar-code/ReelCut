@@ -5,7 +5,7 @@ import json
 import logging
 import secrets
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.core import store
@@ -64,7 +64,7 @@ def run_due(now: datetime | None = None) -> list[dict]:
     """Post everything that is due. Returns the items handled this time."""
     from app.services import posting
 
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     done = []
     with _lock:
         items = load()

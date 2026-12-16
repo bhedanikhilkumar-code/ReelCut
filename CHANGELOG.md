@@ -22,10 +22,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Jobs started together share one Whisper model load instead of loading it twice.
 - Accounts panel: Tab and Shift+Tab now wrap inside it and never reach the page behind; Escape closes it and puts
   focus back on whatever opened it (the Accounts button, the connect banner or a post button).
+- **Python 3.12 or newer is now required** (3.10 and 3.11 are no longer supported). `start.sh` / `start.bat` say
+  so when an older Python is found; the Windows installer already bundles Python 3.12.
 - Minimum versions raised: faster-whisper 1.2.1, httpx 0.29, OpenCV 5.1 (was held below 5), Google API client
-  2.204.1, google-auth-oauthlib 1.5; extras argostranslate 1.11 and piper-tts 1.9.1. Newer FastAPI, Uvicorn,
-  pydantic-settings, yt-dlp, python-multipart, Pillow and NumPy minimums wait until Python 3.10 support ends;
-  pip already installs their newest versions on Python 3.12.
+  2.204.1, google-auth-oauthlib 1.5, FastAPI 0.168, Uvicorn 0.56, pydantic-settings 2.16.4, yt-dlp 2026.12.12,
+  python-multipart 0.0.34, Pillow 13 and NumPy 2.5.5; extras argostranslate 1.11 and piper-tts 1.9.1.
 - `REELCUT_MAX_JOBS` caps how many jobs analyse or render at the same time (off by default).
 
 ### Fixed
@@ -47,13 +48,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
   video, read aloud with Piper when it is installed (Pro → Clipping).
 
 ### Developer
-- CI: ruff lint, pytest with coverage on Python 3.10–3.12 (Ubuntu) and Windows, pip cache.
+- CI: ruff lint, pytest with coverage on Python 3.12 and 3.13 (Ubuntu) and Windows, pip cache.
 - `pyproject.toml` (ruff, pytest, coverage, mypy config), `requirements-dev.txt`, `.editorconfig`,
   issue / PR templates, `CODE_OF_CONDUCT.md`, this changelog, mypy over the whole `app` package.
 - Test suite grown from 186 to 308 tests.
 - End-to-end smoke test: a synthetic FFmpeg video (testsrc + sine) runs through the real pipeline with Whisper
   mocked, and ffprobe checks the vertical 1080x1920 H.264/AAC output and its length.
-- GitHub Actions bumped to actions/checkout v7, actions/setup-python v7 and actions/upload-artifact v7;
+- GitHub Actions bumped to actions/checkout v7, actions/setup-python v7, actions/upload-artifact v7 and
+  softprops/action-gh-release v3;
   pytest 9.2 and pytest-cov 7.1 for development.
 - `docs/PIPELINE.md` parity table brought up to date with `docs/PRO-PLAN.md`.
 
