@@ -1,6 +1,6 @@
 # Developer tools (CI installs these on top of requirements.txt)
 -r requirements.txt
-pytest>=8.3
-pytest-cov>=5
+pytest>=9.2.0
+pytest-cov>=7.1.0
 ruff==0.17.7
 mypy==2.4.1
