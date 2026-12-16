@@ -1883,11 +1883,36 @@ async function postNow(sel) {
 }
 
 /* ---------- accounts drawer ---------- */
-function setInert(on) { for (const el of document.querySelectorAll("body > header, body > main, body > .skip")) el.inert = on; }
-function openDrawer() { show("scrim"); $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("drawer").inert = false; setInert(true); $("closeDrawer").focus(); }
-function closeDrawer() { setInert(false); hide("scrim"); $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("drawer").inert = true; $("acctBtn").focus(); }
+// While the drawer is open everything else on the page is inert (dialogs and toasts excepted: a confirm box can
+// open on top of the drawer), and Tab / Shift+Tab wrap inside the drawer so focus never reaches the page body.
+let drawerOpener = null;
+function setInert(on) { for (const el of document.body.children) if (el.id !== "drawer" && el.tagName !== "DIALOG" && el.id !== "toasts" && el.tagName !== "SCRIPT") el.inert = on; }
+function drawerFocusables() {
+  return [...$("drawer").querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && !el.closest("details:not([open]) > :not(summary)"));
+}
+function openDrawer() {
+  const a = document.activeElement; drawerOpener = a && a !== document.body && !$("drawer").contains(a) ? a : $("acctBtn");
+  show("scrim"); $("drawer").classList.add("open"); $("drawer").setAttribute("aria-hidden", "false"); $("drawer").inert = false; setInert(true); $("closeDrawer").focus();
+}
+function closeDrawer() {
+  setInert(false); hide("scrim"); $("drawer").classList.remove("open"); $("drawer").setAttribute("aria-hidden", "true"); $("drawer").inert = true;
+  const back = drawerOpener && drawerOpener.isConnected && drawerOpener.getClientRects().length ? drawerOpener : $("acctBtn"); drawerOpener = null; back.focus();
+}
 $("acctBtn").onclick = openDrawer; $("closeDrawer").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("drawer").classList.contains("open")) closeDrawer(); });
+document.addEventListener("keydown", (e) => {
+  if (!$("drawer").classList.contains("open") || document.querySelector("dialog[open]")) return;  // a dialog on top handles its own keys
+  if (e.key === "Escape") { e.preventDefault(); closeDrawer(); return; }
+  if (e.key !== "Tab") return;
+  const f = drawerFocusables(); if (!f.length) { e.preventDefault(); return; }
+  const first = f[0], last = f[f.length - 1], cur = document.activeElement;
+  if (!$("drawer").contains(cur)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (e.shiftKey && cur === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && cur === last) { e.preventDefault(); first.focus(); }
+});
+$("drawer").addEventListener("focusout", (e) => {  // focus pushed out some other way (a removed button): pull it back in
+  if ($("drawer").classList.contains("open") && e.relatedTarget && !$("drawer").contains(e.relatedTarget) && !e.relatedTarget.closest("dialog")) $("closeDrawer").focus();
+});
 function badge(id, on) { $(id).textContent = on ? t("connected") : t("notConnected"); $(id).classList.toggle("on", on); }
 
 async function loadYouTube() {
